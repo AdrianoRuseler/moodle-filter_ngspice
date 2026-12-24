@@ -84,4 +84,6 @@ Tests:
     vendor/bin/phpunit -c filter/ngspice                 # in Moodle, after setting up its PHPUnit site
     vendor/bin/behat --tags=@filter_ngspice              # in Moodle, after setting up its Behat site
 
-.github/workflows/moodle-ci.yml runs all of them, and Moodle's code style checks, on every push and pull request.
+.github/workflows/moodle-ci.yml runs all of them, and Moodle's code style checks, on every push and pull request with
+Moodle 5.3, PHP 8.4 and PostgreSQL. To test every supported Moodle, from 4.5 to 5.3, start it by hand: Actions > Moodle Plugin
+CI > Run workflow. Do this before a release.

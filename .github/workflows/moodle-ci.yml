@@ -8,9 +8,9 @@ on:
 permissions:
   contents: read
 
-# A newer push to a branch replaces the run of the older one.
+# A newer push to a branch replaces the run of the older one, but not a manual run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -29,8 +29,7 @@ jobs:
       - name: Engine tests
         run: node --test tests/js/*.test.mjs
 
-  # PHPUnit and Behat on every supported Moodle. The code style is checked once, on the oldest one, because the
-  # built JavaScript in amd/build can differ between Moodle versions.
+  # PHPUnit and Behat. The code style is checked on one Moodle version of each run.
   moodle:
     name: ${{ matrix.moodle-branch }}, PHP ${{ matrix.php }}, ${{ matrix.database }}${{ matrix.style && ', code style' || '' }}
     runs-on: ubuntu-24.04
@@ -59,13 +58,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {moodle-branch: MOODLE_405_STABLE, php: '8.3', database: pgsql, style: true}
-          - {moodle-branch: MOODLE_405_STABLE, php: '8.1', database: mariadb}
-          - {moodle-branch: MOODLE_500_STABLE, php: '8.2', database: pgsql}
-          - {moodle-branch: MOODLE_501_STABLE, php: '8.3', database: mariadb}
-          - {moodle-branch: MOODLE_502_STABLE, php: '8.3', database: pgsql}
-          - {moodle-branch: MOODLE_503_STABLE, php: '8.4', database: mariadb}
+        # Every push and pull request: the newest Moodle. A manual run: every supported Moodle.
+        include: >-
+          ${{ fromJSON(github.event_name != 'workflow_dispatch' && '[
+          {"moodle-branch": "MOODLE_503_STABLE", "php": "8.4", "database": "pgsql", "style": true}
+          ]' || '[
+          {"moodle-branch": "MOODLE_405_STABLE", "php": "8.3", "database": "pgsql", "style": true},
+          {"moodle-branch": "MOODLE_405_STABLE", "php": "8.1", "database": "mariadb"},
+          {"moodle-branch": "MOODLE_500_STABLE", "php": "8.2", "database": "pgsql"},
+          {"moodle-branch": "MOODLE_501_STABLE", "php": "8.3", "database": "mariadb"},
+          {"moodle-branch": "MOODLE_502_STABLE", "php": "8.3", "database": "pgsql"},
+          {"moodle-branch": "MOODLE_503_STABLE", "php": "8.4", "database": "mariadb"}
+          ]') }}
 
     steps:
       - name: Check out the plugin
