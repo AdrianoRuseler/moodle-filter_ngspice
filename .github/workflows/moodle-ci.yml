@@ -29,8 +29,7 @@ jobs:
       - name: Engine tests
         run: node --test tests/js/*.test.mjs
 
-  # PHPUnit and Behat on every supported Moodle. The code style is checked once, on the oldest one, because the
-  # built JavaScript in amd/build can differ between Moodle versions.
+  # PHPUnit and Behat. The code style is checked on one Moodle version of each run.
   moodle:
     name: ${{ matrix.moodle-branch }}, PHP ${{ matrix.php }}, ${{ matrix.database }}${{ matrix.style && ', code style' || '' }}
     runs-on: ubuntu-24.04
