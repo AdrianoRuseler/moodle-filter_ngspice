@@ -150,7 +150,8 @@ define([], function() {
     const read = (netlist) => {
         const plots = [];
         const wrong = [];
-        const rest = netlist.split(/\r?\n/).filter((line, i) => {
+        // An empty comment takes the place of a plot command, so that ngspice counts the lines as the person sees them.
+        const rest = netlist.split(/\r?\n/).map((line, i) => {
             const m = i ? /^\s*\.?plot(?:\s+(.*))?$/i.exec(line) : null;
             if (m) {
                 const plot = readPlot((m[1] || '').trim());
@@ -160,7 +161,7 @@ define([], function() {
                     wrong.push(line.trim());
                 }
             }
-            return !m;
+            return m ? '*' : line;
         });
         return {netlist: plain(rest.join('\n')), plots, wrong};
     };
