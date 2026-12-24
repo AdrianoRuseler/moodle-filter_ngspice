@@ -35,15 +35,20 @@ define([], function() {
 
     const round = (v, digits) => Number(v.toPrecision(digits || 4)).toString().replace('.', decimal);
 
-    const withUnit = (v, unit) => {
+    const withUnit = (v, unit, digits) => {
         const p = prefix(v);
-        return `${round(v / p[0])} ${p[1]}${unit}`.trim();
+        return `${round(v / p[0], digits)} ${p[1]}${unit}`.trim();
     };
+
+    // The same, but dB, degrees and numbers without a unit get no prefix.
+    const full = (v, unit, digits) => (unit === 'dB' || unit === '\u00b0' || !unit ? `${round(v, digits)} ${unit}`.trim() :
+        withUnit(v, unit, digits));
 
     return {
         prefix,
         round,
         withUnit,
+        full,
         setDecimal: (separator) => {
             decimal = separator || '.';
         },

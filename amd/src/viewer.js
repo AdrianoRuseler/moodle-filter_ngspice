@@ -21,7 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
-    'filter_ngspice/chart', 'filter_ngspice/numbers'], function(Str, Schematic, Editor, Plots, Chart, Numbers) {
+    'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid'],
+function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
     const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
@@ -30,15 +31,16 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
         'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot',
         'badvalue', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
         'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'edit',
-        'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart', 'high', 'hint',
-        'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc',
-        'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low', 'measurements', 'mirror',
-        'model', 'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename', 'noground', 'noparts',
+        'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart', 'gridascending',
+        'griddescending', 'gridfirst', 'gridlast', 'gridnext', 'gridpage', 'gridprevious', 'gridrows', 'hidepoints', 'high', 'hint',
+        'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc', 'kinddcsweep',
+        'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low', 'measurements', 'mirror', 'model',
+        'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename', 'noground', 'noparts',
         'nosweepsource', 'nothingtopaste', 'offset', 'ontime', 'openpin', 'partam', 'partc', 'partd', 'partgnd',
-        'parti', 'partl', 'partlabel', 'partled', 'partname', 'partnmos', 'partnpn', 'partopamp', 'partpmos',
-        'partpnp', 'partr', 'parts', 'partv', 'partzener', 'paste', 'pasteskipped', 'period', 'plotfailed', 'redo',
-        'reset', 'rotate', 'run', 'running', 'select', 'selectedcount', 'shape', 'source', 'spicetext', 'startempty',
-        'step', 'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo', 'value', 'voltage', 'wire',
+        'parti', 'partl', 'partlabel', 'partled', 'partname', 'partnmos', 'partnpn', 'partopamp', 'partpmos', 'partpnp',
+        'partr', 'parts', 'partv', 'partzener', 'paste', 'pasteskipped', 'period', 'plotfailed', 'redo', 'reset',
+        'rotate', 'run', 'running', 'select', 'selectedcount', 'shape', 'showpoints', 'signal', 'source', 'spicetext',
+        'startempty', 'step', 'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo', 'value', 'voltage', 'wire',
         'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
     ];
     // Raise this when vendor/worker.js changes: browsers keep the old file otherwise.
@@ -95,7 +97,33 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
             step: spiceNumber(words[7])};
     };
 
-    const show = async(out, raw, netlist, hidden, texts, plots) => {
+    const gridFolder = () => workerUrl.replace(/[^/]*$/, 'gridjs');
+
+    // A button that shows the numbers behind the plots. The choice is kept in view for the next run.
+    const pointsButton = async(out, columns, view, texts) => {
+        const button = el('button', 'btn btn-secondary btn-sm mb-2');
+        button.type = 'button';
+        const place = el('div');
+        // A screen reader would read the whole table again after each change of page.
+        place.setAttribute('aria-live', 'off');
+        const update = async() => {
+            button.textContent = view.points ? texts.hidepoints : texts.showpoints;
+            button.setAttribute('aria-expanded', String(view.points));
+            place.hidden = !view.points;
+            if (view.points && !place.firstChild) {
+                await DataGrid.draw(gridFolder(), place, columns, texts);
+            }
+        };
+        button.addEventListener('click', () => {
+            view.points = !view.points;
+            return update();
+        });
+        out.append(button, place);
+        await update();
+    };
+
+    const show = async(out, raw, netlist, view, texts, plots) => {
+        const hidden = view.hidden;
         // The results of plot commands, in the order of their expressions.
         const custom = {};
         raw.data.forEach((d) => {
@@ -111,20 +139,28 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
         const result = Object.assign({}, raw, {data: raw.data.filter((d) => !/[#.]|ngplot\d/.test(d.name))});
         const units = {voltage: 'V', current: 'A'};
         if (result.numPoints === 1) {
-            const table = el('table', 'table table-sm w-auto');
+            const names = [];
+            const values = [];
+            const shown = [];
+            const add = (name, v, unit) => {
+                names.push(name);
+                values.push(v);
+                shown.push(withUnit(v, unit));
+            };
             result.data.forEach((d) => {
-                const row = el('tr');
                 const v = d.values[0];
-                row.append(el('th', '', d.name),
-                    el('td', '', withUnit(typeof v === 'object' ? Math.hypot(v.real, v.img) : v, units[d.type] || '')));
-                table.append(row);
+                add(d.name, typeof v === 'object' ? Math.hypot(v.real, v.img) : v, units[d.type] || '');
             });
-            [].concat(...wanted.map((p) => p.items)).filter((item) => item.data).forEach((item) => {
-                const row = el('tr');
-                row.append(el('th', '', item.name), el('td', '', withUnit(item.data.values[0], Plots.unitOf(item.name))));
-                table.append(row);
-            });
-            out.append(table);
+            [].concat(...wanted.map((p) => p.items)).filter((item) => item.data)
+                .forEach((item) => add(item.name, item.data.values[0], Plots.unitOf(item.name)));
+            const place = el('div');
+            place.style.maxWidth = '420px';
+            out.append(place);
+            // The rows hold numbers, so that sorting puts 5 mV before 1 V.
+            await DataGrid.draw(gridFolder(), place, [
+                {name: texts.signal, values: names, show: (v) => v},
+                {name: texts.value, values: values.map((v, n) => ({valueOf: () => v, text: shown[n]})), show: (v) => v.text},
+            ], texts);
             return;
         }
         const ChartJs = await Chart.load();
@@ -160,9 +196,28 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
             }
             return {name, colour, curves};
         };
+        // The columns of the table with data points: the axis, the second source of a nested sweep, and all that is plotted.
+        const columns = [];
+        const addColumn = (name, values, unit) => {
+            if (!columns.some((c) => c.name === name)) {
+                columns.push({name, values: values.map((v) => (isFinite(v) ? v : null)),
+                    show: (v) => (v === null ? '\u2013' : Numbers.full(v, unit, 6))});
+            }
+        };
+        addColumn(x.name, xs, x.unit);
+        if (starts.length > 1) {
+            let turn = -1;
+            addColumn(sweep.outer, xs.map((v, i) => {
+                turn += starts[turn + 1] === i ? 1 : 0;
+                return sweep.start + turn * sweep.step;
+            }), sourceUnit(sweep.outer));
+        }
         ['voltage', 'current'].forEach((type) => {
-            const signals = result.data.slice(1).filter((d) => d.type === type).map((d, n) => toSignal(d.name, Array.from(d.values)
-                .map((v) => (complex ? 20 * Math.log10(Math.hypot(v.real, v.img)) : v)), n));
+            const signals = result.data.slice(1).filter((d) => d.type === type).map((d, n) => {
+                const values = Array.from(d.values).map((v) => (complex ? 20 * Math.log10(Math.hypot(v.real, v.img)) : v));
+                addColumn(complex ? `${d.name} (dB)` : d.name, values, complex ? 'dB' : units[type]);
+                return toSignal(d.name, values, n);
+            });
             if (signals.length) {
                 Chart.draw(ChartJs, out, {title: texts[type], unit: complex ? 'dB' : units[type], x, signals}, hidden);
             }
@@ -192,6 +247,8 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
             const signals = items.map((item, n) => Object.assign(toSignal(item.name, numbers(item), n, across),
                 {key: `${number}:${item.name}`}));
             const found = items.map((item) => Plots.unitOf(item.name));
+            (p.across ? [p.across] : []).concat(items)
+                .forEach((item) => addColumn(item.name, numbers(item), Plots.unitOf(item.name)));
             const axis = Object.assign({}, x, across ? {name: p.vs, unit: Plots.unitOf(p.vs), log: false} : {});
             axis.name = p.xlabel || axis.name;
             const limit = (values) => {
@@ -210,6 +267,7 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
                 signals,
             }, hidden);
         });
+        await pointsButton(out, columns, view, texts);
     };
 
     // The results of .meas lines, which ngspice prints as "name = value at= value".
@@ -236,7 +294,8 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
 
     // The Run button. source() gives the netlist, or throws an Error with a text for the student.
     const runner = (out, texts, source) => {
-        const hidden = new Set();
+        // What the person chose to see, kept between runs.
+        const view = {hidden: new Set(), points: false};
         const run = el('button', 'btn btn-primary btn-sm me-2 mr-2', texts.run);
         run.type = 'button';
         out.setAttribute('aria-live', 'polite');
@@ -257,7 +316,7 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
                 }
                 if (answer.result && answer.result.numPoints) {
                     showMeasurements(out, answer.info || '', texts);
-                    await show(out, answer.result, netlist, hidden, texts, plots);
+                    await show(out, answer.result, netlist, view, texts, plots);
                 } else {
                     out.append(el('p', 'alert alert-danger', texts.nodata));
                 }
