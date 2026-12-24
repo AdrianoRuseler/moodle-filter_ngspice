@@ -26,7 +26,8 @@ The first line is always the title. Include one analysis: .op, .dc, .ac or .tran
 
 Tick the boxes under a plot to show or hide signals. Point at a curve to read its values. The plots use the Chart.js that comes with Moodle. "Show data points" lists the
 numbers behind the plots in a table (Tabulator) that can be sorted and copied to a spreadsheet; an .op analysis gives such a table at once.
-"Download CSV" saves the same numbers with twelve digits, and with the separators of the person's language, for a spreadsheet. A nested sweep draws one labelled curve per value:
+"Download CSV" saves the same numbers with twelve digits, and with the separators of the person's language, for a spreadsheet.
+"Show log" and "Download log" give what ngspice wrote, also when a simulation fails. A nested sweep draws one labelled curve per value:
 `.dc VDS 0 5 0.05 VGS 2 4 1`.
 
 ## Drawing mode

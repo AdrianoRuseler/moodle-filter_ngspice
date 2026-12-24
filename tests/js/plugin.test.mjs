@@ -7,6 +7,7 @@ const S = load('schematic');
 const P = load('plots');
 const N = load('numbers');
 const C = load('csv');
+const L = load('log');
 
 const DIVIDER = `part V V1 5 8 0 12
 part GND - 5 12 0
@@ -105,4 +106,12 @@ test('a CSV file opens in a spreadsheet of any language', () => {
         'time (s),(-i(v1)) (A),v(a) (dB),"max(v(a),v(b))"\r\n0,0.3,-3.5,1\r\n0.000001,,1,2\r\n');
     assert.equal(C.write(columns, ',', ';').split('\r\n')[1], '0;0,3;-3,5;1');
     assert.equal(C.write(columns, ',', ',').split('\r\n')[1], '0;0,3;-3,5;1');
+});
+
+test('the log keeps the words of ngspice, without its prompts', () => {
+    const info = 'ngspice 1 -> ngspice 2 -> \nNote: No compatibility mode selected!\n\n\nCircuit: rc\n\n' +
+        "ngspice 3 -> Doing analysis\nWarning: no such vector ngplot0.\n  could not find a valid modelname\n" +
+        'ngspice 4 -> binary raw file "out.raw"\n';
+    assert.equal(L.tidy(info, 'ngspice-45.2'),
+        'ngspice-45.2\n\nCircuit: rc\n\nDoing analysis\n  could not find a valid modelname\n');
 });
