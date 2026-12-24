@@ -3,7 +3,7 @@
   <library>
     <location>vendor/ngspice</location>
     <name>ngspice (compiled to WebAssembly by tools/ngspice-wasm/build.sh)</name>
-    <version>45.2</version>
+    <version>47</version>
     <license>BSD-3-Clause</license>
     <repository>https://sourceforge.net/projects/ngspice/</repository>
   </library>

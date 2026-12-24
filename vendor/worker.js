@@ -1,6 +1,6 @@
 // Runs ngspice (WebAssembly) outside the page, so that a long simulation can be stopped.
 // Raise ?v= together with WORKER_VERSION in amd/src/viewer.js when ngspice or engine.js changes.
-import {Simulation} from './ngspice/engine.js?v=5';
+import {Simulation} from './ngspice/engine.js?v=6';
 
 const sim = new Simulation();
 const clean = (list) => list.map(String).filter((m) => m.trim());

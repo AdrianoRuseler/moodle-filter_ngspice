@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {load, simulate} from './load.mjs';
+import {Simulation} from '../../vendor/ngspice/engine.js';
 
 const S = load('schematic');
 const P = load('plots');
@@ -185,4 +186,20 @@ test('ngspice counts the lines as the person sees them', async() => {
     const {netlist, plots} = P.read('Lines\nV1 in 0\nplot v(in)\n+ 5\n* note\n\nQ1 in in 0 nomodel\n.op\n.end\n');
     assert.equal(plots.length, 1);
     assert.match((await simulate(netlist).catch((e) => ({info: String(e)}))).info, /Error on line 7 /);
+});
+
+test('an error in an expression gives the line that the person sees', async() => {
+    // This error ends ngspice, so it needs an engine of its own.
+    const sim = new Simulation();
+    await sim.start();
+    sim.setNetList('Lines\nV1 a 0 1\n* note\nR1 a 0 {nope}\n.op\n.end\n');
+    await assert.rejects(sim.runSim());
+    assert.match(sim.getInfo(), /netlist line no\. 4\b/i);
+});
+
+test('the frequency of the carrier comes first in SFFM', async() => {
+    const {values} = await simulate('FM\nV1 out 0 SFFM(0 1 10k 5 500)\nR1 out 0 1k\n.tran 1u 4m 0 1u\n.end');
+    const time = values('time');
+    const out = values('v(out)');
+    time.forEach((t, i) => near(out[i], Math.sin(2 * Math.PI * 1e4 * t + 5 * Math.sin(2 * Math.PI * 500 * t)), 1e-6));
 });

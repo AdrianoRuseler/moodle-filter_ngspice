@@ -2,7 +2,7 @@
 
 [Português](pt_br/README.md)
 
-Circuits to copy into a Moodle page, for every simulation and every extra SPICE line that works with the ngspice 45.2 of this plugin.
+Circuits to copy into a Moodle page, for every simulation and every extra SPICE line that works with the ngspice 47 of this plugin.
 
 1. Copy a block, from `<pre` to `</pre>`.
 2. In Moodle, edit a page and open its HTML source (in TinyMCE: Tools > Source code).
