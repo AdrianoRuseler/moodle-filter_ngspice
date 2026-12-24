@@ -35,7 +35,7 @@ Feature: Simulate circuits in a page
     Given I am on the "Netlist" "page activity" page logged in as student1
     Then "//span[@class='filter-ngspice-title'][text()='Divider']" "xpath_element" should exist
     And "//span[@class='filter-ngspice-command'][text()='.op']" "xpath_element" should exist
-    And I set the field "SPICE netlist" to "New title"
+    And I set the field with xpath "//textarea[contains(@class, 'filter-ngspice-code-area')]" to "New title"
     And "//span[@class='filter-ngspice-title'][text()='New title']" "xpath_element" should exist
     And "//span[@class='filter-ngspice-command']" "xpath_element" should not exist
     And I press "Reset"
