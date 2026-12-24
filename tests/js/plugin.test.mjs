@@ -5,6 +5,7 @@ import {load, simulate} from './load.mjs';
 
 const S = load('schematic');
 const P = load('plots');
+const N = load('numbers');
 
 const DIVIDER = `part V V1 5 8 0 12
 part GND - 5 12 0
@@ -85,4 +86,12 @@ test('plot commands are read, and unsafe ones refused', () => {
 test('plots get the right unit', () => {
     Object.entries({'v(in)-v(out)': 'V', '-v(a)*i(v1)': 'W', 'v(a)/i(v1)': '\u03a9', 'i(v1)': 'A', 'db(v(out))': 'dB',
         'ph(v(out))': '\u00b0', 'v(out)/v(in)': ''}).forEach(([expression, unit]) => assert.equal(P.unitOf(expression), unit, expression));
+});
+
+test('numbers get a prefix and the decimal separator of the language', () => {
+    assert.deepEqual([N.withUnit(0.0025, 'A'), N.withUnit(1e5, ''), N.withUnit(-0.8365, 'V'), N.withUnit(0, 'V')],
+        ['2.5 mA', '100 k', '-836.5 mV', '0 V']);
+    N.setDecimal(',');
+    assert.equal(N.withUnit(1500, 'Hz'), '1,5 kHz');
+    N.setDecimal('.');
 });

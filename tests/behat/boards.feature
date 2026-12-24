@@ -22,6 +22,7 @@ Feature: Simulate circuits in a page
       | page     | Netlist | C1     | 1             | <pre class="ngspice-netlist">Divider<br>V1 in 0 12<br>R1 in out 1k<br>R2 out 0 2k<br>.op<br>.end</pre>                                                                                                                                          |
       | page     | Sim     | C1     | 1             | <pre class="ngspice-sim">part V V1 5 8 0 12<br>part GND - 5 12 0<br>part LABEL - 14 8 0 out<br>part R R1 9 6 0 1k<br>part R R2 14 10 1 2k<br>wire 5 10 5 12 h<br>wire 5 6 7 6 h<br>wire 11 6 14 8 h<br>wire 14 12 5 12 h<br>.op</pre>              |
       | page     | Draw    | C1     | 1             | <pre class="ngspice-draw">.op</pre>                                                                                                                                                                                                             |
+      | page     | Sweep   | C1     | 1             | <pre class="ngspice-netlist">Low-pass<br>V1 in 0 PULSE(0 5 0 1u 1u 5m 10m)<br>R1 in out 1k<br>C1 out 0 1u<br>.tran 10u 5m<br>.plot tran v(in)-v(out) title "Resistor"<br>.end</pre>                                                             |
 
   Scenario: A student simulates a netlist
     Given I am on the "Netlist" "page activity" page logged in as student1
@@ -48,3 +49,14 @@ Feature: Simulate circuits in a page
     Given I am on the "Draw" "page activity" page logged in as student1
     When I press "Run simulation"
     Then I should see "The board is empty"
+
+  Scenario: The results of a simulation over time are plotted
+    Given I am on the "Sweep" "page activity" page logged in as student1
+    When I press "Run simulation"
+    Then "canvas[aria-label='Voltage (V)']" "css_element" should exist in the ".filter-ngspice" "css_element"
+    And "canvas[aria-label='Current (mA)']" "css_element" should exist in the ".filter-ngspice" "css_element"
+    And "canvas[aria-label='Resistor (V)']" "css_element" should exist in the ".filter-ngspice" "css_element"
+    # A signal that is hidden stays hidden in the next run.
+    And I set the field "v(in)" to "0"
+    And I press "Run simulation"
+    And the field "v(in)" matches value "0"

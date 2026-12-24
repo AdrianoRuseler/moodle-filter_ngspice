@@ -20,8 +20,9 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots'],
-function(Str, Schematic, Editor, Plots) {
+define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
+    'filter_ngspice/chart', 'filter_ngspice/numbers'], function(Str, Schematic, Editor, Plots, Chart, Numbers) {
+    const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
     const COLOURS = ['#0f6cbf', '#c2410c', '#15803d', '#7e22ce', '#b91c1c', '#0e7490'];
@@ -82,24 +83,6 @@ function(Str, Schematic, Editor, Plots) {
         return node;
     };
 
-    const PREFIXES = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, '\u00b5'], [1e-9, 'n'], [1e-12, 'p'],
-        [1e-15, 'f']];
-
-    // The SI prefix that suits a value: 0.002 gives [1e-3, 'm'].
-    const prefix = (v) => {
-        const size = Math.abs(v) * (1 + 1e-9);
-        return PREFIXES.find((p) => size >= p[0]) || [1, ''];
-    };
-
-    // The decimal separator of the person's language: 1.5 or 1,5.
-    let decimal = '.';
-    const round = (v, digits) => Number(v.toPrecision(digits || 4)).toString().replace('.', decimal);
-
-    const withUnit = (v, unit) => {
-        const p = prefix(v);
-        return `${round(v / p[0])} ${p[1]}${unit}`.trim();
-    };
-
     const sourceUnit = (name) => ({v: 'V', i: 'A', r: '\u03a9', t: '\u00b0C'}[name[0].toLowerCase()] || '');
 
     // Reads the .dc line: the swept source and, in a nested sweep, the second source and its values.
@@ -112,143 +95,7 @@ function(Str, Schematic, Editor, Plots) {
             step: spiceNumber(words[7])};
     };
 
-    // Round tick values (1, 2 or 5 times a power of ten) inside a range.
-    const ticks = (lo, hi) => {
-        const raw = (hi - lo) / 5;
-        const power = Math.pow(10, Math.floor(Math.log10(raw)));
-        const step = [1, 2, 5, 10].find((m) => m * power >= raw * 0.999) * power;
-        const list = [];
-        for (let i = Math.ceil(lo / step - 1e-6); i * step <= hi + step * 1e-6; i++) {
-            list.push(i * step);
-        }
-        return list;
-    };
-
-    const svgEl = (tag, attrs, text) => {
-        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-        Object.keys(attrs).forEach((k) => node.setAttribute(k, attrs[k]));
-        if (text !== undefined) {
-            node.textContent = text;
-        }
-        return node;
-    };
-
-    const range = (values) => {
-        let [lo, hi] = [Infinity, -Infinity];
-        values.forEach((v) => {
-            if (isFinite(v)) {
-                lo = Math.min(lo, v);
-                hi = Math.max(hi, v);
-            }
-        });
-        if (lo > hi) {
-            return [-1, 1];
-        }
-        const spread = Math.abs(hi) * 0.1 || 1;
-        return hi - lo > Math.abs(hi) * 1e-9 ? [lo, hi] : [lo - spread, hi + spread];
-    };
-
-    // Draws the curves. Axis x: {name, unit, log}. Each curve: {xs, values, colour, label}.
-    const draw = (title, unit, x, curves) => {
-        const labelled = curves.some((c) => c.label);
-        const [W, H, L, R, T, B] = [640, 260, 60, labelled ? 90 : 16, 24, 40];
-        const tx = (v) => (x.log ? Math.log10(v) : v);
-        const flat = (key) => [].concat(...curves.map((c) => Array.from(c[key])));
-        const [x0, x1] = x.limit || range(flat('xs').map(tx));
-        const seen = x.limit ? [].concat(...curves.map((c) => Array.from(c.values)
-            .filter((v, i) => tx(c.xs[i]) >= x0 && tx(c.xs[i]) <= x1))) : flat('values');
-        let [y0, y1] = x.ylimit || range(seen);
-        const pad = x.ylimit ? 0 : (y1 - y0) * 0.05;
-        y0 -= pad;
-        y1 += pad;
-        const px = (v) => L + (tx(v) - x0) / (x1 - x0) * (W - L - R);
-        const py = (v) => H - B - (v - y0) / (y1 - y0) * (H - T - B);
-        // Values without a unit get a factor only when they are very small or large.
-        const scale = (size, u) => (u || size < 1e-2 || size >= 1e5 ? prefix(size) : [1, '']);
-        const yp = unit === 'dB' || unit === '\u00b0' ? [1, ''] : scale(Math.max(Math.abs(y0 + pad), Math.abs(y1 - pad)), unit);
-        const xp = x.log ? [1, ''] : scale(Math.max(Math.abs(x0), Math.abs(x1)), x.unit);
-        // Without a unit a prefix alone would be a riddle: 0.001 is shown as a factor.
-        const named = (name, p, u) => {
-            if (u) {
-                return `${name} (${p[1]}${u})`;
-            }
-            return p[0] === 1 ? name : `${name} (\u00d7${p[0].toExponential(0)})`;
-        };
-        const heading = named(title, yp, unit);
-        const clipId = 'ngspice-clip-' + Math.random().toString(36).slice(2);
-        const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': heading,
-            style: 'max-width:760px;background:#fff;font:12px sans-serif'});
-        svg.append(svgEl('text', {x: L, y: 15, fill: '#222'}, heading));
-        const clip = svgEl('clipPath', {id: clipId});
-        clip.append(svgEl('rect', {x: L, y: T - 1, width: W - L - R, height: H - T - B + 2}));
-        svg.append(clip);
-        let xt = ticks(x0, x1);
-        if (x.log) {
-            const decades = xt.filter((t) => Math.abs(t - Math.round(t)) < 1e-6);
-            xt = (decades.length > 1 ? decades : xt).map((t) => Math.pow(10, t));
-        }
-        xt.forEach((t) => {
-            svg.append(svgEl('path', {d: `M${px(t)} ${T}V${H - B}`, stroke: '#ddd'}));
-            svg.append(svgEl('text', {x: px(t), y: H - B + 15, 'text-anchor': 'middle', fill: '#444'},
-                x.log ? withUnit(t, '') : round(t / xp[0])));
-        });
-        ticks(y0, y1).forEach((t) => {
-            svg.append(svgEl('path', {d: `M${L} ${py(t)}H${W - R}`, stroke: Math.abs(t) < (y1 - y0) * 1e-6 ? '#999' : '#ddd'}));
-            svg.append(svgEl('text', {x: L - 6, y: py(t) + 4, 'text-anchor': 'end', fill: '#444'}, round(t / yp[0])));
-        });
-        svg.append(svgEl('text', {x: (W + L - R) / 2, y: H - 6, 'text-anchor': 'middle', fill: '#444'},
-            named(x.name, xp, x.unit)));
-        const used = [];
-        curves.forEach((c) => {
-            const d = Array.from(c.values).map((v, i) => (isFinite(v) ? `${px(c.xs[i]).toFixed(1)} ${py(v).toFixed(1)}` : null))
-                .filter((point) => point).join('L');
-            if (!d) {
-                return;
-            }
-            svg.append(svgEl('path', {d: 'M' + d, fill: 'none', stroke: c.colour, 'stroke-width': 2,
-                'clip-path': `url(#${clipId})`}));
-            const y = py(c.values[c.values.length - 1]) + 4;
-            if (c.label && isFinite(y) && y > T && y < H - B + 8 && !used.some((other) => Math.abs(other - y) < 11)) {
-                used.push(y);
-                svg.append(svgEl('text', {x: W - R + 5, y, fill: c.colour}, c.label));
-            }
-        });
-        return svg;
-    };
-
-    // A plot with a check box for each signal. The choice is kept in hidden for the next run.
-    const plot = (title, unit, x, signals, hidden) => {
-        const figure = el('div', 'mb-3');
-        const area = el('div');
-        const legend = el('div', 'small');
-        const redraw = () => {
-            const visible = signals.filter((s) => !hidden.has(s.key || s.name));
-            area.replaceChildren(draw(title, unit, x, [].concat(...visible.map((s) => s.curves))));
-        };
-        signals.forEach((s) => {
-            const label = el('label', 'me-3 mr-3 mb-0');
-            const box = el('input', 'me-1 mr-1');
-            box.type = 'checkbox';
-            box.checked = !hidden.has(s.key || s.name);
-            box.style.accentColor = s.colour;
-            label.style.color = s.colour;
-            label.append(box, s.name);
-            box.addEventListener('change', () => {
-                if (box.checked) {
-                    hidden.delete(s.key || s.name);
-                } else {
-                    hidden.add(s.key || s.name);
-                }
-                redraw();
-            });
-            legend.append(label);
-        });
-        redraw();
-        figure.append(area, legend);
-        return figure;
-    };
-
-    const show = (out, raw, netlist, hidden, texts, plots) => {
+    const show = async(out, raw, netlist, hidden, texts, plots) => {
         // The results of plot commands, in the order of their expressions.
         const custom = {};
         raw.data.forEach((d) => {
@@ -280,6 +127,7 @@ function(Str, Schematic, Editor, Plots) {
             out.append(table);
             return;
         }
+        const ChartJs = await Chart.load();
         const complex = result.dataType === 'complex';
         const first = result.data[0];
         const xs = Array.from(first.values).map((v) => (complex ? v.real : v));
@@ -316,7 +164,7 @@ function(Str, Schematic, Editor, Plots) {
             const signals = result.data.slice(1).filter((d) => d.type === type).map((d, n) => toSignal(d.name, Array.from(d.values)
                 .map((v) => (complex ? 20 * Math.log10(Math.hypot(v.real, v.img)) : v)), n));
             if (signals.length) {
-                out.append(plot(texts[type], complex ? 'dB' : units[type], x, signals, hidden));
+                Chart.draw(ChartJs, out, {title: texts[type], unit: complex ? 'dB' : units[type], x, signals}, hidden);
             }
         });
 
@@ -351,12 +199,16 @@ function(Str, Schematic, Editor, Plots) {
                 return a < b ? [a, b] : null;
             };
             const [horizontal, vertical] = [limit(p.xlimit), limit(p.ylimit)];
-            axis.limit = horizontal && axis.log ? horizontal.map((v) => Math.log10(Math.max(v, xs[0]))) : horizontal;
+            axis.limit = horizontal && axis.log ? horizontal.map((v) => Math.max(v, xs[0])) : horizontal;
             axis.ylimit = vertical;
             const title = p.title || p.ylabel || items.map((item) => item.name).join(', ');
-            out.append(plot(title.length > 70 ? `${title.slice(0, 69)}\u2026` : title,
-                found.every((u) => u === found[0]) ? found[0] : '',
-                axis, signals, hidden));
+            Chart.draw(ChartJs, out, {
+                title: title.length > 70 ? `${title.slice(0, 69)}\u2026` : title,
+                unit: found.every((u) => u === found[0]) ? found[0] : '',
+                x: axis,
+                across: Boolean(across),
+                signals,
+            }, hidden);
         });
     };
 
@@ -390,21 +242,22 @@ function(Str, Schematic, Editor, Plots) {
         out.setAttribute('aria-live', 'polite');
         run.addEventListener('click', async() => {
             run.disabled = true;
-            out.replaceChildren(el('p', 'text-muted', texts.running));
+            Chart.clear(out);
+            out.append(el('p', 'text-muted', texts.running));
             try {
                 const {netlist, plots, wrong} = Plots.read(source().trim() + '\n');
                 if (wrong.length) {
                     throw new Error(wrong.map((line) => texts.badplot.replace('%', () => line)).join('\n'));
                 }
                 const answer = await simulate(netlist, [].concat(...plots.map((p) => p.expressions.concat(p.vs || []))));
-                out.replaceChildren();
+                Chart.clear(out);
                 const messages = answer.messages.filter((m) => !/ngplot\d/.test(m));
                 if (messages.length) {
                     out.append(el('pre', 'alert alert-warning', messages.join('\n')));
                 }
                 if (answer.result && answer.result.numPoints) {
                     showMeasurements(out, answer.info || '', texts);
-                    show(out, answer.result, netlist, hidden, texts, plots);
+                    await show(out, answer.result, netlist, hidden, texts, plots);
                 } else {
                     out.append(el('p', 'alert alert-danger', texts.nodata));
                 }
@@ -412,7 +265,8 @@ function(Str, Schematic, Editor, Plots) {
                 const text = reason === 'timeout' ? texts.timeout : reason.message || String(reason);
                 const box = el('p', 'alert alert-danger', text);
                 box.style.whiteSpace = 'pre-line';
-                out.replaceChildren(box);
+                Chart.clear(out);
+                out.append(box);
             }
             run.disabled = false;
         });
@@ -485,7 +339,7 @@ function(Str, Schematic, Editor, Plots) {
         const out = el('div', 'mt-2');
         box.append(area, runner(out, texts, () => area.value), resetButton(texts, () => {
             area.value = original;
-            out.replaceChildren();
+            Chart.clear(out);
         }), copyButton(texts.copynetlist, texts, () => area.value), out);
         pre.replaceWith(box);
     };
@@ -551,7 +405,7 @@ function(Str, Schematic, Editor, Plots) {
         if (!options.readonly) {
             box.append(resetButton(texts, () => {
                 editor.reset();
-                out.replaceChildren();
+                Chart.clear(out);
             }));
         }
         if (!options.readonly) {
@@ -576,7 +430,7 @@ function(Str, Schematic, Editor, Plots) {
     const loadTexts = () => {
         loading = loading || Str.get_strings(STRINGS.map((key) => ({key, component: 'filter_ngspice'})).concat(
             {key: 'decsep', component: 'langconfig'})).then((values) => {
-            decimal = values[STRINGS.length] || '.';
+            Numbers.setDecimal(values[STRINGS.length]);
             const texts = {};
             STRINGS.forEach((key, i) => {
                 texts[key] = values[i];
