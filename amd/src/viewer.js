@@ -1,10 +1,24 @@
-// This program is free software: you can redistribute it and/or modify it under the terms of the
-// GNU General Public License as published by the Free Software Foundation, version 3 or later.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Editable ngspice circuits.
  *
- * @module filter_ngspice/viewer
+ * @module     filter_ngspice/viewer
+ * @copyright  2026 Adriano Ruseler
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots'],
 function(Str, Schematic, Editor, Plots) {
@@ -12,17 +26,19 @@ function(Str, Schematic, Editor, Plots) {
     const TIMEOUT = 30000;
     const COLOURS = ['#0f6cbf', '#c2410c', '#15803d', '#7e22ce', '#b91c1c', '#0e7490'];
     const STRINGS = [
-        'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot', 'badvalue', 'plotfailed', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded', 'measurements',
-        'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'edit', 'exitfullscreen', 'frequency', 'from',
-        'fullscreen', 'nothingtopaste', 'paste', 'pasteskipped', 'selectedcount',
-        'fromfrequency', 'gain', 'givenpart', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac',
-        'kindacsweep', 'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran',
-        'level', 'low', 'mirror', 'model', 'modelexample', 'netlist', 'noacsource', 'nodata', 'nodename', 'noground',
-        'noparts', 'nosweepsource', 'offset', 'ontime', 'openpin', 'partam', 'partc', 'partd',
-        'partgnd', 'parti', 'partl', 'partlabel', 'partled', 'partname', 'partnmos', 'partnpn', 'partopamp',
-        'partpmos', 'partpnp', 'partr', 'parts', 'partv', 'partzener', 'period', 'redo', 'reset', 'rotate',
-        'run', 'running', 'select', 'shape', 'source', 'spicetext', 'startempty', 'step', 'stoptime',
-        'supply', 'timeout', 'to', 'tofrequency', 'undo', 'value', 'voltage', 'wire', 'moveview', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole', 'zenervoltage',
+        'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot',
+        'badvalue', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
+        'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'edit',
+        'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart', 'high', 'hint',
+        'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc',
+        'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low', 'measurements', 'mirror',
+        'model', 'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename', 'noground', 'noparts',
+        'nosweepsource', 'nothingtopaste', 'offset', 'ontime', 'openpin', 'partam', 'partc', 'partd', 'partgnd',
+        'parti', 'partl', 'partlabel', 'partled', 'partname', 'partnmos', 'partnpn', 'partopamp', 'partpmos',
+        'partpnp', 'partr', 'parts', 'partv', 'partzener', 'paste', 'pasteskipped', 'period', 'plotfailed', 'redo',
+        'reset', 'rotate', 'run', 'running', 'select', 'selectedcount', 'shape', 'source', 'spicetext', 'startempty',
+        'step', 'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo', 'value', 'voltage', 'wire',
+        'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
     ];
     // Raise this when vendor/worker.js changes: browsers keep the old file otherwise.
     const WORKER_VERSION = 3;
@@ -118,7 +134,7 @@ function(Str, Schematic, Editor, Plots) {
     };
 
     const range = (values) => {
-        let lo = Infinity, hi = -Infinity;
+        let [lo, hi] = [Infinity, -Infinity];
         values.forEach((v) => {
             if (isFinite(v)) {
                 lo = Math.min(lo, v);
@@ -135,7 +151,7 @@ function(Str, Schematic, Editor, Plots) {
     // Draws the curves. Axis x: {name, unit, log}. Each curve: {xs, values, colour, label}.
     const draw = (title, unit, x, curves) => {
         const labelled = curves.some((c) => c.label);
-        const W = 640, H = 260, L = 60, R = labelled ? 90 : 16, T = 24, B = 40;
+        const [W, H, L, R, T, B] = [640, 260, 60, labelled ? 90 : 16, 24, 40];
         const tx = (v) => (x.log ? Math.log10(v) : v);
         const flat = (key) => [].concat(...curves.map((c) => Array.from(c[key])));
         const [x0, x1] = x.limit || range(flat('xs').map(tx));
@@ -152,7 +168,12 @@ function(Str, Schematic, Editor, Plots) {
         const yp = unit === 'dB' || unit === '\u00b0' ? [1, ''] : scale(Math.max(Math.abs(y0 + pad), Math.abs(y1 - pad)), unit);
         const xp = x.log ? [1, ''] : scale(Math.max(Math.abs(x0), Math.abs(x1)), x.unit);
         // Without a unit a prefix alone would be a riddle: 0.001 is shown as a factor.
-        const named = (name, p, u) => (u ? `${name} (${p[1]}${u})` : p[0] === 1 ? name : `${name} (\u00d7${p[0].toExponential(0)})`);
+        const named = (name, p, u) => {
+            if (u) {
+                return `${name} (${p[1]}${u})`;
+            }
+            return p[0] === 1 ? name : `${name} (\u00d7${p[0].toExponential(0)})`;
+        };
         const heading = named(title, yp, unit);
         const clipId = 'ngspice-clip-' + Math.random().toString(36).slice(2);
         const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': heading,
@@ -262,7 +283,8 @@ function(Str, Schematic, Editor, Plots) {
         const complex = result.dataType === 'complex';
         const first = result.data[0];
         const xs = Array.from(first.values).map((v) => (complex ? v.real : v));
-        const x = {name: {time: texts.axistime, frequency: texts.axisfrequency}[first.type] || first.name, unit: {time: 's', frequency: 'Hz'}[first.type] || '', log: complex && xs[0] > 0};
+        const x = {name: {time: texts.axistime, frequency: texts.axisfrequency}[first.type] || first.name,
+            unit: {time: 's', frequency: 'Hz'}[first.type] || '', log: complex && xs[0] > 0};
         const sweep = /sweep/i.test(first.name) ? readSweep(netlist) : null;
         const starts = [0];
         if (sweep) {
@@ -294,7 +316,7 @@ function(Str, Schematic, Editor, Plots) {
             const signals = result.data.slice(1).filter((d) => d.type === type).map((d, n) => toSignal(d.name, Array.from(d.values)
                 .map((v) => (complex ? 20 * Math.log10(Math.hypot(v.real, v.img)) : v)), n));
             if (signals.length) {
-                out.append(plot(type === 'voltage' ? texts.voltage : texts.current, complex ? 'dB' : units[type], x, signals, hidden));
+                out.append(plot(texts[type], complex ? 'dB' : units[type], x, signals, hidden));
             }
         });
 
@@ -304,8 +326,9 @@ function(Str, Schematic, Editor, Plots) {
             if (complex) {
                 return values.every((v) => !v.img) ? values.map((v) => v.real) : values.map((v) => Math.hypot(v.real, v.img));
             }
-            // mean() and its like give one value, which ngspice fills up with zeros.
-            const single = /\b(mean|avg|vecmax|vecmin|maximum|minimum|length)\s*\(/i.test(item.name) && values.slice(1).every((v) => v === 0);
+            // The function mean() and its like give one value, which ngspice fills up with zeros.
+            const single = /\b(mean|avg|vecmax|vecmin|maximum|minimum|length)\s*\(/i.test(item.name) &&
+                values.slice(1).every((v) => v === 0);
             return single ? values.map(() => values[0]) : values;
         };
         wanted.forEach((p, number) => {
@@ -318,7 +341,8 @@ function(Str, Schematic, Editor, Plots) {
                 return;
             }
             const across = p.across ? cut(numbers(p.across)) : null;
-            const signals = items.map((item, n) => Object.assign(toSignal(item.name, numbers(item), n, across), {key: `${number}:${item.name}`}));
+            const signals = items.map((item, n) => Object.assign(toSignal(item.name, numbers(item), n, across),
+                {key: `${number}:${item.name}`}));
             const found = items.map((item) => Plots.unitOf(item.name));
             const axis = Object.assign({}, x, across ? {name: p.vs, unit: Plots.unitOf(p.vs), log: false} : {});
             axis.name = p.xlabel || axis.name;
@@ -330,7 +354,8 @@ function(Str, Schematic, Editor, Plots) {
             axis.limit = horizontal && axis.log ? horizontal.map((v) => Math.log10(Math.max(v, xs[0]))) : horizontal;
             axis.ylimit = vertical;
             const title = p.title || p.ylabel || items.map((item) => item.name).join(', ');
-            out.append(plot(title.length > 70 ? `${title.slice(0, 69)}\u2026` : title, found.every((u) => u === found[0]) ? found[0] : '',
+            out.append(plot(title.length > 70 ? `${title.slice(0, 69)}\u2026` : title,
+                found.every((u) => u === found[0]) ? found[0] : '',
                 axis, signals, hidden));
         });
     };
@@ -349,7 +374,8 @@ function(Str, Schematic, Editor, Plots) {
         table.append(caption);
         found.forEach((m) => {
             const row = el('tr');
-            const more = m[3].trim().replace(/=\s*/g, ' = ').replace(/[+-]?\d[\d.]*(?:e[+-]?\d+)?/gi, (v) => withUnit(Number(v), ''));
+            const more = m[3].trim().replace(/[=]\s*/g, ' = ')
+                .replace(/[+-]?\d[\d.]*(?:e[+-]?\d+)?/gi, (v) => withUnit(Number(v), ''));
             row.append(el('th', '', m[1]), el('td', '', withUnit(Number(m[2]), '')), el('td', 'text-muted', more));
             table.append(row);
         });
@@ -423,7 +449,8 @@ function(Str, Schematic, Editor, Plots) {
             const on = fills || document.fullscreenElement === box;
             button.textContent = on ? texts.exitfullscreen : texts.fullscreen;
             Object.assign(box.style, {background: on ? '#fff' : '', overflow: on ? 'auto' : '', margin: on ? '0' : ''});
-            Object.assign(box.style, fills ? {position: 'fixed', inset: '0', zIndex: 10000} : {position: '', inset: '', zIndex: ''});
+            Object.assign(box.style, fills ? {position: 'fixed', inset: '0', zIndex: 10000} :
+                {position: '', inset: '', zIndex: ''});
             document.body.style.overflow = fills ? 'hidden' : '';
             // Leaves room for the parts above and the fields below.
             Object.assign(board.style, {height: on ? 'calc(100vh - 400px)' : '', minHeight: on ? '280px' : ''});
@@ -467,7 +494,7 @@ function(Str, Schematic, Editor, Plots) {
     const store = (index, original) => {
         let hash = 0;
         for (let i = 0; i < original.length; i++) {
-            hash = (hash * 31 + original.charCodeAt(i)) | 0;
+            hash = (hash * 31 + original.charCodeAt(i)) | 0; // eslint-disable-line no-bitwise
         }
         const user = window.M && window.M.cfg && window.M.cfg.userId || 0;
         const key = `filter_ngspice:${user}:${location.pathname}${location.search}:${index}:${hash}`;
@@ -572,7 +599,8 @@ function(Str, Schematic, Editor, Plots) {
                 {code: pre.dataset.ngspiceCode ? 'ngspice-draw' : '', share: true}));
             // The server marks the boards by what this person can do: see text_filter.php.
             document.querySelectorAll('pre.ngspice-sim').forEach((pre, i) => (pre.dataset.ngspiceEdit ?
-                board(pre, `sim${i}`, {code: pre.dataset.ngspiceCode ? 'ngspice-sim' : '', share: true}) : board(pre, `values${i}`, {fixed: true})));
+                board(pre, `sim${i}`, {code: pre.dataset.ngspiceCode ? 'ngspice-sim' : '', share: true}) :
+                board(pre, `values${i}`, {fixed: true})));
             document.querySelectorAll('pre.ngspice-netlist').forEach((pre) => build(pre, texts));
         },
         // For other plugins, such as qtype_ngspice.

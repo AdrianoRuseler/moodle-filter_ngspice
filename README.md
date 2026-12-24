@@ -1,5 +1,7 @@
 # filter_ngspice
 
+[![Moodle Plugin CI](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml/badge.svg)](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml)
+
 Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (eecircuit-engine 1.9.0, ngspice 45.2).
 Everything runs in the student's browser. It does not grade. A student's own drawing is kept only in
 that student's browser.
@@ -67,6 +69,19 @@ such as IS=2.5n N=1.75; empty goes back to the generic model. Op-amps know GAIN,
 The question type qtype_ngspice uses this plugin for its drawing board and grades on the server.
 
 ## Change the code
-Edit the files in amd/src (schematic.js: nodes and netlist, editor.js: board, viewer.js: page and plots), then run
-`npx grunt amd` in Moodle, or copy each file to amd/build/NAME.min.js and name the module:
-define('filter_ngspice/NAME', [...], ...). Purge the caches afterwards.
+
+Edit the files in amd/src, then build them inside a Moodle 4.5 checkout with the plugin in filter/ngspice:
+
+    npm ci
+    cd filter/ngspice && npx grunt amd
+
+Commit amd/build too: the workflow fails when it does not match amd/src. Raise WORKER_VERSION in amd/src/viewer.js when
+vendor/worker.js changes.
+
+Tests:
+
+    node --test tests/js/*.test.mjs                      # drawings, plot commands and ngspice, without Moodle
+    vendor/bin/phpunit -c filter/ngspice                 # in Moodle, after setting up its PHPUnit site
+    vendor/bin/behat --tags=@filter_ngspice              # in Moodle, after setting up its Behat site
+
+.github/workflows/moodle-ci.yml runs all of them, and Moodle's code style checks, on every push and pull request.
