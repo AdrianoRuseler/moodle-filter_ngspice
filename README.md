@@ -27,7 +27,7 @@ The first line is always the title. Include one analysis: .op, .dc, .ac, .tran, 
 circuits to copy for every analysis and every extra SPICE line, also [in Portuguese](samples/pt_br/README.md).
 
 The netlist is coloured while it is edited: the title, comments, part names, nodes, values, models and dot commands each have
-their own colour. No setting is needed.
+their own colour. No setting is needed. The lines are numbered as ngspice counts them, so "Error on line 5" is line 5 of the box.
 
 Tick the boxes under a plot to show or hide signals. Point at a curve to read its values. The plots use the Chart.js that comes with Moodle. "Show data points" lists the
 numbers behind the plots in a table (Tabulator) that can be sorted and copied to a spreadsheet; an .op analysis gives such a table at once.

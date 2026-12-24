@@ -148,7 +148,7 @@ test('the results of .tf, .sens, .pz, .noise and .disto are read', async() => {
 
 test('accents do not stop ngspice', async() => {
     const {netlist, plots} = P.read('Divisor de tens\u00e3o\nV1 a 0 1\nR1 a sa\u00edda 1k\nC1 sa\u00edda 0 10\u00b5\nplot v(sa\u00edda) title "Sa\u00edda"\n.op\n.end');
-    assert.equal(netlist, 'Divisor de tensao\nV1 a 0 1\nR1 a saida 1k\nC1 saida 0 10u\n.op\n.end');
+    assert.equal(netlist, 'Divisor de tensao\nV1 a 0 1\nR1 a saida 1k\nC1 saida 0 10u\n*\n.op\n.end');
     assert.deepEqual([plots[0].expressions, plots[0].title], [['v(saida)'], 'Sa\u00edda']);
     near((await simulate(netlist, plots[0].expressions)).value('v(saida)'), 1, 1e-6);
 });
@@ -179,4 +179,10 @@ test('a netlist is split into kinds, and stays the same text', () => {
     }).forEach(([line, expected]) => assert.equal(kinds(line), expected, line));
     assert.deepEqual(H.tokens(''), []);
     assert.deepEqual(H.tokens('\n\nTitle').at(-1), ['title', 'Title']);
+});
+
+test('ngspice counts the lines as the person sees them', async() => {
+    const {netlist, plots} = P.read('Lines\nV1 in 0\nplot v(in)\n+ 5\n* note\n\nQ1 in in 0 nomodel\n.op\n.end\n');
+    assert.equal(plots.length, 1);
+    assert.match((await simulate(netlist).catch((e) => ({info: String(e)}))).info, /Error on line 7 /);
 });

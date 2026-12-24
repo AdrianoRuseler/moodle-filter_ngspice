@@ -37,6 +37,8 @@
     white-space: pre-wrap;
     overflow-wrap: break-word;
     tab-size: 8;
+    /* Room for the line numbers. */
+    padding-inline-start: calc(var(--filter-ngspice-digits, 2) * 1ch + 1.5rem);
 }
 
 .filter-ngspice-code .filter-ngspice-code-back {
@@ -47,6 +49,26 @@
     left: 0;
     height: auto;
     overflow: hidden;
+}
+
+.filter-ngspice-code .filter-ngspice-code-back::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--filter-ngspice-digits, 2) * 1ch + 1rem);
+    background: rgba(128, 128, 128, 0.12);
+}
+
+.filter-ngspice-code-line {
+    position: relative;
+}
+
+.filter-ngspice-code-line::before {
+    content: attr(data-line);
+    position: absolute;
+    inset-inline-end: calc(100% + 1rem);
+    color: #5b6776;
 }
 
 .filter-ngspice-code .filter-ngspice-code-area,
@@ -103,6 +125,7 @@
     color: #d8b4fe;
 }
 
+[data-bs-theme="dark"] .filter-ngspice-code-line::before,
 [data-bs-theme="dark"] .filter-ngspice-comment {
     color: #a3adba;
 }
@@ -129,9 +152,13 @@
     color: #86efac;
 }
 
-/* High contrast: the browser chooses the colours, so the text area shows its own letters. */
+/* High contrast: the browser chooses the colours, so the text area shows its own letters over the line numbers. */
 @media (forced-colors: active) {
-    .filter-ngspice-code .filter-ngspice-code-back {
-        display: none;
+    .filter-ngspice-code-line {
+        visibility: hidden;
+    }
+
+    .filter-ngspice-code-line::before {
+        visibility: visible;
     }
 }

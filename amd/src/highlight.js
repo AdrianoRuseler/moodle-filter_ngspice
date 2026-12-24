@@ -169,8 +169,8 @@ define([], function() {
     };
 
     /**
-     * Puts colours behind a text area. The text area stays the one that is edited, copied and read aloud: only its letters
-     * are transparent, over a copy with colours.
+     * Puts colours and line numbers behind a text area. The text area stays the one that is edited, copied and read aloud:
+     * only its letters are transparent, over a copy with colours.
      *
      * @param {HTMLTextAreaElement} area
      * @returns {Object} {root: the element to put in the page, update: call it after a script changes the text}
@@ -178,6 +178,8 @@ define([], function() {
     const attach = (area) => {
         const root = document.createElement('div');
         root.className = 'filter-ngspice-code mb-2';
+        // A netlist is read from left to right in every language.
+        root.dir = 'ltr';
         const back = document.createElement('div');
         back.className = 'filter-ngspice-code-back form-control';
         back.setAttribute('aria-hidden', 'true');
@@ -195,15 +197,32 @@ define([], function() {
             text.style.transform = `translate(${-area.scrollLeft}px, ${-area.scrollTop}px)`;
         };
         const update = () => {
-            text.replaceChildren(...tokens(area.value).map(([kind, piece]) => {
-                if (!kind) {
-                    return document.createTextNode(piece);
+            const lines = [];
+            const addLine = () => {
+                const line = document.createElement('div');
+                line.className = 'filter-ngspice-code-line';
+                // The style sheet shows the number, so that it is not part of the text.
+                line.dataset.line = lines.push(line);
+            };
+            addLine();
+            tokens(area.value).forEach(([kind, piece]) => {
+                const line = lines[lines.length - 1];
+                if (piece === '\n') {
+                    line.append(piece);
+                    addLine();
+                } else if (kind) {
+                    const span = document.createElement('span');
+                    span.className = `filter-ngspice-${kind}`;
+                    span.textContent = piece;
+                    line.append(span);
+                } else {
+                    line.append(piece);
                 }
-                const span = document.createElement('span');
-                span.className = `filter-ngspice-${kind}`;
-                span.textContent = piece;
-                return span;
-            }));
+            });
+            // Gives the last line its height when it is empty.
+            lines[lines.length - 1].append('\n');
+            text.replaceChildren(...lines);
+            root.style.setProperty('--filter-ngspice-digits', Math.max(2, String(lines.length).length));
             align();
         };
         area.addEventListener('input', update);
