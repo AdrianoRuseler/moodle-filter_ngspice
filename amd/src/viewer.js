@@ -22,8 +22,8 @@
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
     'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid', 'filter_ngspice/csv',
-    'filter_ngspice/log', 'filter_ngspice/special'],
-function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Special) {
+    'filter_ngspice/log', 'filter_ngspice/special', 'filter_ngspice/highlight'],
+function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Special, Highlight) {
     const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
@@ -502,15 +502,16 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
     const build = (pre, texts) => {
         const original = pre.innerText.replace(/\u00a0/g, ' ').trim();
         const box = el('div', 'filter-ngspice border rounded p-2 mb-3');
-        const area = el('textarea', 'form-control mb-2');
-        area.style.fontFamily = 'monospace';
+        const area = el('textarea', 'form-control');
         area.rows = original.split('\n').length + 1;
         area.spellcheck = false;
         area.setAttribute('aria-label', texts.netlist);
         area.value = original;
+        const code = Highlight.attach(area);
         const out = el('div', 'mt-2');
-        box.append(area, runner(out, texts, () => area.value), resetButton(texts, () => {
+        box.append(code.root, runner(out, texts, () => area.value), resetButton(texts, () => {
             area.value = original;
+            code.update();
             clear(out);
         }), copyButton(texts.copynetlist, texts, () => area.value), out);
         pre.replaceWith(box);

@@ -32,6 +32,16 @@ Feature: Simulate circuits in a page
     Then I should see "v(out)"
     And I should see "8 V"
 
+  Scenario: A netlist has colours, also after a change
+    Given I am on the "Netlist" "page activity" page logged in as student1
+    Then "//span[@class='filter-ngspice-title'][text()='Divider']" "xpath_element" should exist
+    And "//span[@class='filter-ngspice-command'][text()='.op']" "xpath_element" should exist
+    And I set the field with xpath "//textarea[contains(@class, 'filter-ngspice-code-area')]" to "New title"
+    And "//span[@class='filter-ngspice-title'][text()='New title']" "xpath_element" should exist
+    And "//span[@class='filter-ngspice-command']" "xpath_element" should not exist
+    And I press "Reset"
+    And "//span[@class='filter-ngspice-title'][text()='Divider']" "xpath_element" should exist
+
   Scenario: A student can simulate on a simulation board, but not draw
     Given I am on the "Sim" "page activity" page logged in as student1
     When I press "Run simulation"

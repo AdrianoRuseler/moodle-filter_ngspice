@@ -8,6 +8,7 @@ const P = load('plots');
 const N = load('numbers');
 const C = load('csv');
 const L = load('log');
+const H = load('highlight');
 const X = load('special');
 
 const DIVIDER = `part V V1 5 8 0 12
@@ -150,4 +151,32 @@ test('accents do not stop ngspice', async() => {
     assert.equal(netlist, 'Divisor de tensao\nV1 a 0 1\nR1 a saida 1k\nC1 saida 0 10u\n.op\n.end');
     assert.deepEqual([plots[0].expressions, plots[0].title], [['v(saida)'], 'Sa\u00edda']);
     near((await simulate(netlist, plots[0].expressions)).value('v(saida)'), 1, 1e-6);
+});
+
+test('a netlist is split into kinds, and stays the same text', () => {
+    const kinds = (lines) => {
+        const text = `R1 is a title\n${lines}`;
+        const list = H.tokens(text);
+        assert.equal(list.map((t) => t[1]).join(''), text);
+        assert.deepEqual(list[0], ['title', 'R1 is a title']);
+        return list.slice(1).filter(([kind]) => kind).map(([kind, piece]) => `${kind}:${piece}`).join(' ');
+    };
+    Object.entries({
+        'R1 1 out- 4.7k ; load': 'part:R1 node:1 node:out- number:4.7k comment:; load',
+        'V1 in 0 DC 1 SIN(0 5 1e3)': 'part:V1 node:in node:0 keyword:DC number:1 function:SIN number:0 number:5 number:1e3',
+        'D1 a 0 1N4148': 'part:D1 node:a node:0 model:1N4148',
+        '.model 1N4148 D(IS=2.5n)': 'command:.model model:1N4148 function:D param:IS number:2.5n',
+        'Q1 c b e bc547 2': 'part:Q1 node:c node:b node:e model:bc547 number:2',
+        'Q1 c b e s bc547': 'part:Q1 node:c node:b node:e node:s model:bc547',
+        'X1 a b\n* note\n+ c amp gain = 2': 'part:X1 node:a node:b comment:* note keyword:+ node:c model:amp param:gain number:2',
+        "E1 out 0 VOL='2*v(in,0)'": 'part:E1 node:out node:0 param:VOL number:2 function:v node:in node:0',
+        'E1 out 0 in 0 10': 'part:E1 node:out node:0 node:in node:0 number:10',
+        'F1 out 0 V1 5 $ gain': 'part:F1 node:out node:0 part:V1 number:5 comment:$ gain',
+        'K1 L1 L2 0.99// tight': 'part:K1 part:L1 part:L2 number:0.99 comment:// tight',
+        '.tran 10u 5m uic': 'command:.tran number:10u number:5m keyword:uic',
+        'plot i(v1) title "a ; b"': 'command:plot function:i part:v1 string:"a ; b"',
+        '# old': 'comment:# old',
+    }).forEach(([line, expected]) => assert.equal(kinds(line), expected, line));
+    assert.deepEqual(H.tokens(''), []);
+    assert.deepEqual(H.tokens('\n\nTitle').at(-1), ['title', 'Title']);
 });
