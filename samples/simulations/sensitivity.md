@@ -11,16 +11,25 @@ V1 in 0 12
 R1 in out 1k
 R2 out 0 2k
 .sens v(out)
-plot r1
-plot r2
-plot r1*1k/100
+plot r1*1k/100 r2*2k/100
 .end</pre>
 ```
 
-The table has many rows with 0. Sort it by value, or use `plot` lines with the names of the parts, as here:
+- `r1` = -2.667 mV/Ω: 1 Ω more in R1 gives 2.667 mV less.
+- `r1*1k/100` = -26.67 m: 1 % more in R1 gives 26.67 mV less. In a `plot` line the name of a part is its sensitivity.
 
-- `r1` = -2.667 m: 1 Ω more in R1 gives 2.667 mV less.
-- `r1*1k/100` = -26.67 m: 1 % more in R1 gives 26.67 mV less.
+For transistors and diodes the table also has the values of their models, such as `q1:bf`, when they have an effect.
 
-Against frequency, `.sens v(out) ac dec 10 10 100k` also works, but draws a curve for every property of every part. Add for example
-`plot mag(r1)*1k` for the one you need.
+## Against frequency
+
+```html
+<pre class="ngspice-netlist">Sensitivity of a low-pass
+V1 in 0 DC 1 AC 1
+R1 in out 1k
+C1 out 0 100n
+.sens v(out) ac dec 20 10 100k
+plot mag(r1)*1k mag(c1)*100n title "Effect of R1 and C1"
+.end</pre>
+```
+
+The last plot is the size times the value of each part. Both curves are the same: only the product of R1 and C1 matters.

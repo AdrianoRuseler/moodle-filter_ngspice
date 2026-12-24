@@ -1,5 +1,7 @@
 # Samples
 
+[Português](pt_br/README.md)
+
 Circuits to copy into a Moodle page, for every simulation and every extra SPICE line that works with the ngspice 45.2 of this plugin.
 
 1. Copy a block, from `<pre` to `</pre>`.
@@ -7,26 +9,25 @@ Circuits to copy into a Moodle page, for every simulation and every extra SPICE 
 3. Paste, save, and click "Run simulation" on the page.
 
 Blocks with `ngspice-netlist` show a netlist. Blocks with `ngspice-draw` show a drawing board; their `spice` lines are what is in the field
-"Extra SPICE lines" under the board, where the word `spice` is not needed.
+"Extra SPICE lines" under the board, where the word `spice` is not needed. For an analysis other than `.op`, `.tran`, `.ac` and `.dc` on a
+board, choose "SPICE text" as the analysis.
 
 The test `tests/js/samples.test.mjs` runs every block in this folder.
 
 ## Simulations
 
-| Sample | Command | Shows | In Moodle |
-|---|---|---|---|
-| [operating-point](simulations/operating-point.md) | `.op` | voltages and currents at rest | full |
-| [dc-sweep](simulations/dc-sweep.md) | `.dc` | source, two sources, resistor, temperature | full |
-| [transient](simulations/transient.md) | `.tran` | time, with every kind of source signal | full |
-| [ac-sweep](simulations/ac-sweep.md) | `.ac` | frequency: `dec`, `oct`, `lin` | full |
-| [noise](simulations/noise.md) | `.noise` | noise spectrum | partly |
-| [transfer-function](simulations/transfer-function.md) | `.tf` | gain and resistances | partly |
-| [sensitivity](simulations/sensitivity.md) | `.sens` | effect of each value | partly |
-| [pole-zero](simulations/pole-zero.md) | `.pz` | poles and zeros | partly |
-| [distortion](simulations/distortion.md) | `.disto` | harmonics | partly |
-| [s-parameters](simulations/s-parameters.md) | `.sp` | two-port parameters | partly |
-
-"Partly": ngspice calculates it, but the plugin was made for the first four. The sample says what to look out for.
+| Sample | Command | Shows |
+|---|---|---|
+| [operating-point](simulations/operating-point.md) | `.op` | voltages and currents at rest |
+| [dc-sweep](simulations/dc-sweep.md) | `.dc` | source, two sources, resistor, temperature |
+| [transient](simulations/transient.md) | `.tran` | time, with every kind of source signal |
+| [ac-sweep](simulations/ac-sweep.md) | `.ac` | frequency: `dec`, `oct`, `lin` |
+| [noise](simulations/noise.md) | `.noise` | noise spectrum |
+| [transfer-function](simulations/transfer-function.md) | `.tf` | gain and resistances |
+| [sensitivity](simulations/sensitivity.md) | `.sens` | effect of each value |
+| [pole-zero](simulations/pole-zero.md) | `.pz` | poles and zeros |
+| [distortion](simulations/distortion.md) | `.disto` | harmonics |
+| [s-parameters](simulations/s-parameters.md) | `.sp` | two-port parameters |
 
 Use one analysis in each circuit. With several, only the last result is shown.
 
@@ -51,7 +52,7 @@ grade of a quiz.
 | Line | What happens |
 |---|---|
 | `.step`, `.pss` | not in this ngspice. For steps use a `.dc` sweep with two sources, a resistor or the temperature |
-| `.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.pz`, `.disto`, `.sens`, `.sp` as an extra line | refused: choose the analysis in the fields of the board. "Other" takes any of them |
+| `.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.pz`, `.disto`, `.sens`, `.sp` as an extra line | refused: choose the analysis in the fields of the board. "SPICE text" takes any of them |
 | `.include`, `.inc`, `.lib`, `.endl` | refused on boards: there are no files. Paste the `.model` or `.subckt` lines instead |
 | `.control`, `.endc`, `.end`, `.title` | refused on boards |
 | `.print`, `.four`, `.width`, `.csparam` | accepted, but nothing is shown |

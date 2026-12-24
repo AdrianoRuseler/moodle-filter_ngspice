@@ -17,12 +17,12 @@ RE e 0 100
 Q1 c b e QN
 .model QN NPN(BF=150 IS=1e-14 VAF=100)
 .disto dec 10 100 1meg
-plot mag(disto1.v(c)) title "Second harmonic at the collector"
-plot mag(disto2.v(c)) title "Third harmonic at the collector"
+plot mag(disto1.v(c)) mag(disto2.v(c)) title "Harmonics at the collector"
 .end</pre>
 ```
 
-`disto1.` is the second harmonic and `disto2.` the third. The first two plots, which the plugin draws by itself, also show the third.
+There is one plot for the second harmonic and one for the third, in dB. The last plot has both in volts: in `plot` lines
+`disto1.` is the second harmonic and `disto2.` the third.
 
-With `F2OVERF1`, for example `.disto dec 10 100 1meg 0.9`, and `DISTOF2` at the source, two signals are mixed. Then `disto1.` is at the
-sum of the frequencies, `disto2.` at their difference, and `disto3.` at 2 F1 - F2.
+With `F2OVERF1`, for example `.disto dec 10 100 1meg 0.9`, and `DISTOF2` at the source, two signals are mixed. Then the plots are for the
+sum of the frequencies, their difference, and 2 F1 - F2.

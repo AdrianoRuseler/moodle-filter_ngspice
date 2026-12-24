@@ -22,8 +22,9 @@ In the HTML source of a page:
     .tran 10u 5m
     .end</pre>
 
-The first line is always the title. Include one analysis: .op, .dc, .ac or .tran. The folder [samples](samples/README.md) has
-circuits to copy for every analysis and every extra SPICE line.
+The first line is always the title. Include one analysis: .op, .dc, .ac, .tran, .noise, .tf, .sens,
+.pz, .disto or .sp. The folder [samples](samples/README.md) has
+circuits to copy for every analysis and every extra SPICE line, also [in Portuguese](samples/pt_br/README.md).
 
 The netlist is coloured while it is edited: the title, comments, part names, nodes, values, models and dot commands each have
 their own colour. No setting is needed.

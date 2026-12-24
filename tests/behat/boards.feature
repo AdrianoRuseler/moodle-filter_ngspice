@@ -24,6 +24,7 @@ Feature: Simulate circuits in a page
       | page     | Draw    | C1     | 1             | <pre class="ngspice-draw">.op</pre>                                                                                                                                                                                                             |
       | page     | Sweep   | C1     | 1             | <pre class="ngspice-netlist">Low-pass<br>V1 in 0 PULSE(0 5 0 1u 1u 5m 10m)<br>R1 in out 1k<br>C1 out 0 1u<br>.tran 10u 5m<br>.plot tran v(in)-v(out) title "Resistor"<br>.end</pre>                                                             |
       | page     | Wrong   | C1     | 1             | <pre class="ngspice-netlist">Wrong model<br>V1 in 0 5<br>Q1 in in 0 nomodel<br>.op<br>.end</pre>                                                                                                                                                |
+      | page     | Gain    | C1     | 1             | <pre class="ngspice-netlist">Divisor de tensão<br>V1 in 0 10<br>R1 in out 1k<br>R2 out 0 3k<br>.tf v(out) V1<br>.end</pre>                                                                                                                      |
 
   Scenario: A student simulates a netlist
     Given I am on the "Netlist" "page activity" page logged in as student1
@@ -103,3 +104,10 @@ Feature: Simulate circuits in a page
     And I press "Run simulation"
     And I press "Show log"
     And I should see "circuit not parsed" in the ".filter-ngspice-log" "css_element"
+
+  Scenario: Gain and resistances have their units, also with accents in the title
+    Given I am on the "Gain" "page activity" page logged in as student1
+    When I press "Run simulation"
+    Then I should see "Input resistance" in the ".filter-ngspice .tabulator" "css_element"
+    And I should see "4 kΩ" in the ".filter-ngspice .tabulator" "css_element"
+    And I should see "750 Ω" in the ".filter-ngspice .tabulator" "css_element"
