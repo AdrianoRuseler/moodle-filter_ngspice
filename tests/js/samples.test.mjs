@@ -10,9 +10,21 @@ const folder = new URL('../../samples/', import.meta.url);
 const files = readdirSync(folder, {recursive: true}).map(String).filter((name) => name.endsWith('.md')).sort();
 const text = (html) => html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
+const read = (file) => readFileSync(new URL(file, folder), 'utf8');
+const blocksOf = (source) => [...source.matchAll(/```html\n<pre class="ngspice-(\w+)">([\s\S]*?)<\/pre>\n```/g)];
+
+test('the translation has the same circuits', () => {
+    const english = files.filter((file) => !file.startsWith('pt_br'));
+    assert.deepEqual(files.filter((file) => file.startsWith('pt_br')), english.map((file) => `pt_br/${file}`));
+    // Only the first line of a netlist and the texts of plots are in another language.
+    const plain = (file) => blocksOf(read(file)).map(([, kind, code]) =>
+        (kind === 'netlist' ? code.slice(code.indexOf('\n')) : code).replace(/"[^"]*"/g, '""'));
+    english.forEach((file) => assert.deepEqual(plain(`pt_br/${file}`), plain(file), file));
+});
+
 files.forEach((file) => {
-    const source = readFileSync(new URL(file, folder), 'utf8');
-    const blocks = [...source.matchAll(/```html\n<pre class="ngspice-(\w+)">([\s\S]*?)<\/pre>\n```/g)];
+    const source = read(file);
+    const blocks = blocksOf(source);
     test(`${file} has only complete blocks`, () => {
         assert.equal(blocks.length, (source.match(/^```html$/gm) || []).length);
     });

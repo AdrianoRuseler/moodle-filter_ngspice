@@ -22,8 +22,9 @@ In the HTML source of a page:
     .tran 10u 5m
     .end</pre>
 
-The first line is always the title. Include one analysis: .op, .dc, .ac or .tran. The folder [samples](samples/README.md) has
-circuits to copy for every analysis and every extra SPICE line.
+The first line is always the title. Include one analysis: .op, .dc, .ac, .tran, .noise, .tf, .sens,
+.pz, .disto or .sp. The folder [samples](samples/README.md) has
+circuits to copy for every analysis and every extra SPICE line, also [in Portuguese](samples/pt_br/README.md).
 
 Tick the boxes under a plot to show or hide signals. Point at a curve to read its values. The plots use the Chart.js that comes with Moodle. "Show data points" lists the
 numbers behind the plots in a table (Tabulator) that can be sorted and copied to a spreadsheet; an .op analysis gives such a table at once.
