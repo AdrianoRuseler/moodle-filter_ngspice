@@ -1,0 +1,27 @@
+/* Tables with values: the look of the site's own Bootstrap theme, on top of vendor/tabulator. */
+.filter-ngspice-table .tabulator {
+    font-size: inherit;
+    border-width: 1px 0;
+}
+
+.filter-ngspice-table .tabulator .tabulator-header .tabulator-col {
+    border-right: 0;
+}
+
+.filter-ngspice-table .tabulator .tabulator-header,
+.filter-ngspice-table .tabulator .tabulator-header .tabulator-col {
+    color: inherit;
+}
+
+.filter-ngspice-table .tabulator .tabulator-row .tabulator-cell {
+    border-right: 0;
+}
+
+.filter-ngspice-table .tabulator .tabulator-header .tabulator-col.tabulator-range-selected {
+    background-color: var(--bs-primary, var(--primary, #0f6cbf));
+    color: #fff;
+}
+
+.filter-ngspice-table .tabulator .tabulator-range-overlay .tabulator-range {
+    border-color: var(--bs-primary, var(--primary, #0f6cbf));
+}

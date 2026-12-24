@@ -8,10 +8,10 @@
     <repository>https://github.com/eelab-dev/EEcircuit-engine</repository>
   </library>
   <library>
-    <location>vendor/gridjs</location>
-    <name>Grid.js</name>
-    <version>6.2.0</version>
+    <location>vendor/tabulator</location>
+    <name>Tabulator</name>
+    <version>6.7.1</version>
     <license>MIT</license>
-    <repository>https://github.com/grid-js/gridjs</repository>
+    <repository>https://github.com/olifolkerd/tabulator</repository>
   </library>
 </libraries>

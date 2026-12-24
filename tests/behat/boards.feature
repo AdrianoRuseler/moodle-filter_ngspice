@@ -64,18 +64,17 @@ Feature: Simulate circuits in a page
   Scenario: The values of an operating point are in a table
     Given I am on the "Netlist" "page activity" page logged in as student1
     When I press "Run simulation"
-    Then "8 V" "text" should exist in the ".filter-ngspice .gridjs" "css_element"
+    Then "8 V" "text" should exist in the ".filter-ngspice .tabulator" "css_element"
     And I should not see "Show data points"
     And "Download CSV" "button" should exist in the ".filter-ngspice" "css_element"
 
   Scenario: The data points of a simulation over time can be shown
     Given I am on the "Sweep" "page activity" page logged in as student1
     When I press "Run simulation"
-    Then ".gridjs-table" "css_element" should not exist
+    Then ".tabulator" "css_element" should not exist
     And "Download CSV" "button" should exist in the ".filter-ngspice" "css_element"
     And I press "Show data points"
-    And I should see "v(in)-v(out)" in the ".filter-ngspice .gridjs-thead" "css_element"
-    And I should see "Rows" in the ".filter-ngspice .gridjs-footer" "css_element"
-    And I press "Page 2"
+    And I should see "v(in)-v(out)" in the ".filter-ngspice .tabulator-header" "css_element"
+    And I should see "0 s" in the ".filter-ngspice .tabulator-tableholder" "css_element"
     And I press "Hide data points"
-    And ".gridjs-table" "css_element" should not be visible
+    And ".tabulator" "css_element" should not be visible

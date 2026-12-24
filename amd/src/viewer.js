@@ -31,8 +31,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
         'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot',
         'badvalue', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
         'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'downloadcsv',
-        'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart',
-        'gridascending', 'griddescending', 'gridfirst', 'gridlast', 'gridnext', 'gridpage', 'gridprevious', 'gridrows',
+        'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart', 'gridhint',
         'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac', 'kindacsweep',
         'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low',
         'measurements', 'mirror', 'model', 'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename',
@@ -97,7 +96,13 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
             step: spiceNumber(words[7])};
     };
 
-    const gridFolder = () => workerUrl.replace(/[^/]*$/, 'gridjs');
+    // Empties the results of the last run.
+    const clear = (out) => {
+        DataGrid.clear(out);
+        Chart.clear(out);
+    };
+
+    const gridFolder = () => workerUrl.replace(/[^/]*$/, 'tabulator');
 
     const csvButton = (columns, texts) => {
         const button = el('button', 'btn btn-secondary btn-sm mb-2', texts.downloadcsv);
@@ -168,7 +173,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
             // The rows hold numbers, so that sorting puts 5 mV before 1 V.
             await DataGrid.draw(gridFolder(), place, [
                 {name: texts.signal, values: names, show: (v) => v},
-                {name: texts.value, values: values.map((v, n) => ({valueOf: () => v, text: shown[n]})), show: (v) => v.text},
+                {name: texts.value, values, show: (v, row) => shown[row]},
             ], texts);
             const download = csvButton([{name: texts.signal, values: names}, {name: texts.value, values},
                 {name: texts.unit, values: unitNames}], texts);
@@ -314,7 +319,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
         out.setAttribute('aria-live', 'polite');
         run.addEventListener('click', async() => {
             run.disabled = true;
-            Chart.clear(out);
+            clear(out);
             out.append(el('p', 'text-muted', texts.running));
             try {
                 const {netlist, plots, wrong} = Plots.read(source().trim() + '\n');
@@ -322,7 +327,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
                     throw new Error(wrong.map((line) => texts.badplot.replace('%', () => line)).join('\n'));
                 }
                 const answer = await simulate(netlist, [].concat(...plots.map((p) => p.expressions.concat(p.vs || []))));
-                Chart.clear(out);
+                clear(out);
                 const messages = answer.messages.filter((m) => !/ngplot\d/.test(m));
                 if (messages.length) {
                     out.append(el('pre', 'alert alert-warning', messages.join('\n')));
@@ -337,7 +342,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
                 const text = reason === 'timeout' ? texts.timeout : reason.message || String(reason);
                 const box = el('p', 'alert alert-danger', text);
                 box.style.whiteSpace = 'pre-line';
-                Chart.clear(out);
+                clear(out);
                 out.append(box);
             }
             run.disabled = false;
@@ -411,7 +416,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
         const out = el('div', 'mt-2');
         box.append(area, runner(out, texts, () => area.value), resetButton(texts, () => {
             area.value = original;
-            Chart.clear(out);
+            clear(out);
         }), copyButton(texts.copynetlist, texts, () => area.value), out);
         pre.replaceWith(box);
     };
@@ -477,7 +482,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
         if (!options.readonly) {
             box.append(resetButton(texts, () => {
                 editor.reset();
-                Chart.clear(out);
+                clear(out);
             }));
         }
         if (!options.readonly) {

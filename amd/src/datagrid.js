@@ -14,30 +14,30 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Shows values in a table with Grid.js, which can be sorted and has pages.
+ * Shows values in a table with Tabulator. The table can be sorted, scrolls, and lets a person copy cells to a spreadsheet.
  *
  * @module     filter_ngspice/datagrid
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define([], function() {
-    // The version of vendor/gridjs. Browsers keep the old files if it does not change.
-    const VERSION = '6.2.0';
-    const PAGE = 20;
+define(['filter_ngspice/csv'], function(Csv) {
+    // The version of vendor/tabulator. Browsers keep the old files if it does not change.
+    const VERSION = '6.7.1';
+    const HEIGHT = 420;
 
-    // Grid.js is loaded for the first table and not with the page.
+    // Tabulator is loaded for the first table and not with the page.
     let loading = null;
     const load = (folder) => {
         const style = () => new Promise((resolve, reject) => {
             const link = document.createElement('link');
             link.rel = 'stylesheet';
-            link.href = `${folder}/mermaid.min.css?v=${VERSION}`;
+            link.href = `${folder}/tabulator_bootstrap5.min.css?v=${VERSION}`;
             link.onload = resolve;
-            link.onerror = () => reject(new Error('Grid.js'));
+            link.onerror = () => reject(new Error('Tabulator'));
             document.head.append(link);
         });
         const script = () => new Promise((resolve, reject) => {
-            require([`${folder}/gridjs.umd.js?v=${VERSION}`], resolve, reject);
+            require([`${folder}/tabulator.min.js?v=${VERSION}`], resolve, reject);
         });
         loading = loading || Promise.all([script(), style()]).then((loaded) => loaded[0]).catch((error) => {
             loading = null;
@@ -46,61 +46,86 @@ define([], function() {
         return loading;
     };
 
+    // The tables on the page, so that a new run can end them.
+    const tables = new Set();
+
+    // Ends the tables in a place.
+    const clear = (out) => tables.forEach((table) => {
+        if (out.contains(table.element)) {
+            tables.delete(table);
+            table.destroy();
+        }
+    });
+
+    // Tabulator reads a string as HTML. Names come from the netlist, so they are given as text.
+    const plain = (text) => document.createTextNode(text);
+
+    const order = (a, b) => {
+        if (a === null || b === null) {
+            return (a === null ? 0 : 1) - (b === null ? 0 : 1);
+        }
+        return typeof a === 'string' ? a.localeCompare(b) : a - b;
+    };
+
     /**
      * Adds a table.
      *
-     * @param {String} folder The address of vendor/gridjs
+     * @param {String} folder The address of vendor/tabulator
      * @param {Element} out The place for the table
-     * @param {Array} columns [{name, values, show}], where show(value) gives the text of a value
+     * @param {Array} columns [{name, values, show}], where show(value, row) gives the text of a value
      * @param {Object} texts The texts in the person's language
-     * @returns {Promise} Done when Grid.js has the table
+     * @returns {Promise} Done when the table can be seen
      */
     const draw = async(folder, out, columns, texts) => {
-        const {Grid} = await load(folder);
+        const Tabulator = await load(folder);
+        const frame = document.createElement('div');
+        frame.className = 'filter-ngspice-table';
         const place = document.createElement('div');
-        // The buttons of Grid.js have no type, so inside a quiz they would send the form.
-        const tame = () => place.querySelectorAll('button:not([type])').forEach((button) => {
-            button.type = 'button';
-        });
-        new MutationObserver(tame).observe(place, {childList: true, subtree: true});
-        out.append(place);
-        const length = columns[0].values.length;
-        const grid = new Grid({
+        place.className = 'table-sm';
+        // Tabulator starts to edit a cell on Enter, and fails when the cells cannot be edited.
+        frame.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.closest('.tabulator-tableholder')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+        frame.append(place);
+        out.append(frame);
+        const wide = columns.length > 2;
+        const table = new Tabulator(place, {
+            data: columns[0].values.map((first, row) => Object.assign({row},
+                ...columns.map((c, i) => ({[`c${i}`]: c.values[row]})))),
+            index: 'row',
+            layout: wide ? 'fitDataFill' : 'fitColumns',
+            maxHeight: HEIGHT,
+            columnDefaults: {resizable: false, sorter: order},
             columns: columns.map((c, i) => ({
-                id: `c${i}`,
-                name: c.name,
-                formatter: (v) => c.show(v),
-                // Room for the name beside the sort arrows.
-                minWidth: `${Math.min(c.name.length * 9 + 48, 320)}px`,
+                title: c.name,
+                field: `c${i}`,
+                // The time, the frequency or the swept source stays in view.
+                frozen: wide && i === 0,
+                titleFormatter: () => plain(c.name),
+                formatter: (cell) => plain(c.show(cell.getValue(), cell.getData().row)),
+                accessorClipboard: (value) => Csv.cell(value, texts.decsep),
             })),
-            data: Array.from({length}, (row, i) => columns.map((c) => c.values[i])),
-            sort: true,
-            pagination: length > PAGE ? {limit: PAGE} : false,
-            style: {
-                th: {padding: '6px 12px', color: '#444'},
-                td: {padding: '4px 12px', whiteSpace: 'nowrap'},
-                footer: {padding: '6px 12px'},
-            },
-            language: {
-                sort: {sortAsc: texts.gridascending, sortDesc: texts.griddescending},
-                pagination: {
-                    previous: texts.gridprevious,
-                    next: texts.gridnext,
-                    firstPage: texts.gridfirst,
-                    lastPage: texts.gridlast,
-                    navigate: (page, pages) => `${texts.gridpage} ${page} / ${pages}`,
-                    page: (page) => `${texts.gridpage} ${page}`,
-                    showing: texts.gridrows,
-                    to: '\u2013',
-                    of: '/',
-                    // Grid.js would put an English word in the place of an empty text.
-                    results: '\u00a0',
-                },
-            },
+            // Drag over cells, or press a heading for the whole column, then Ctrl+C. The arrows in the heading sort.
+            selectableRange: 1,
+            selectableRangeColumns: true,
+            headerSortClickElement: 'icon',
+            clipboard: 'copy',
+            clipboardCopyStyled: false,
+            clipboardCopyRowRange: 'range',
+            clipboardCopyConfig: {columnHeaders: false, rowHeaders: false},
         });
-        grid.render(place);
-        tame();
+        tables.add(table);
+        await new Promise((resolve) => {
+            table.on('tableBuilt', resolve);
+        });
+        const hint = document.createElement('p');
+        hint.className = 'small text-muted mt-1 mb-2';
+        hint.textContent = texts.gridhint;
+        frame.append(hint);
     };
 
-    return {draw};
+    return {draw, clear};
 });
