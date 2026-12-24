@@ -25,6 +25,8 @@ Feature: Simulate circuits in a page
       | page     | Sweep   | C1     | 1             | <pre class="ngspice-netlist">Low-pass<br>V1 in 0 PULSE(0 5 0 1u 1u 5m 10m)<br>R1 in out 1k<br>C1 out 0 1u<br>.tran 10u 5m<br>.plot tran v(in)-v(out) title "Resistor"<br>.end</pre>                                                             |
       | page     | Wrong   | C1     | 1             | <pre class="ngspice-netlist">Wrong model<br>V1 in 0 5<br>Q1 in in 0 nomodel<br>.op<br>.end</pre>                                                                                                                                                |
       | page     | Gain    | C1     | 1             | <pre class="ngspice-netlist">Divisor de tensão<br>V1 in 0 10<br>R1 in out 1k<br>R2 out 0 3k<br>.tf v(out) V1<br>.end</pre>                                                                                                                      |
+      | page     | Corner  | C1     | 1             | <pre class="ngspice-netlist">RC<br>V1 in 0 DC 0 AC 1<br>R1 in out 1k<br>C1 out 0 100n<br>.ac dec 40 1 1meg<br>.meas ac fc WHEN vdb(out)=-3.0103 FALL=1<br>.end</pre>                                                                            |
+      | page     | Noise   | C1     | 1             | <pre class="ngspice-netlist">RC<br>V1 in 0 DC 0 AC 1<br>R1 in out 10k<br>C1 out 0 1n<br>.noise v(out) V1 dec 20 1 10meg<br>.end</pre>                                                                                                           |
 
   Scenario: A student simulates a netlist
     Given I am on the "Netlist" "page activity" page logged in as student1
@@ -111,3 +113,13 @@ Feature: Simulate circuits in a page
     Then I should see "Input resistance" in the ".filter-ngspice .tabulator" "css_element"
     And I should see "4 kΩ" in the ".filter-ngspice .tabulator" "css_element"
     And I should see "750 Ω" in the ".filter-ngspice .tabulator" "css_element"
+
+  Scenario: Measurements and the total noise are in tables
+    Given I am on the "Corner" "page activity" page logged in as student1
+    When I press "Run simulation"
+    Then I should see "Measurements" in the ".filter-ngspice .tabulator-header" "css_element"
+    And I should see "1.592 k" in the ".filter-ngspice .tabulator" "css_element"
+    And I am on the "Noise" "page activity" page
+    And I press "Run simulation"
+    And I should see "Total noise (RMS)" in the ".filter-ngspice .tabulator-header" "css_element"
+    And I should see "2.034 µV" in the ".filter-ngspice .tabulator" "css_element"

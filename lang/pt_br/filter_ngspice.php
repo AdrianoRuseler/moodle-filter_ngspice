@@ -47,6 +47,7 @@ $string['copypagecode'] = 'Copiar código para uma página do Moodle';
 $string['current'] = 'Corrente';
 $string['cut'] = 'Recortar';
 $string['delete'] = 'Excluir';
+$string['details'] = 'Detalhes';
 $string['downloadcsv'] = 'Baixar CSV';
 $string['downloadlog'] = 'Baixar o log';
 $string['edit'] = 'Editar';

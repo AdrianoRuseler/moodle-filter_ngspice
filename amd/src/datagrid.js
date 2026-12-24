@@ -74,9 +74,10 @@ define(['filter_ngspice/csv'], function(Csv) {
      * @param {Element} out The place for the table
      * @param {Array} columns [{name, values, show}], where show(value, row) gives the text of a value
      * @param {Object} texts The texts in the person's language
+     * @param {Boolean} small True for a few results, without the text about copying
      * @returns {Promise} Done when the table can be seen
      */
-    const draw = async(folder, out, columns, texts) => {
+    const draw = async(folder, out, columns, texts, small) => {
         const Tabulator = await load(folder);
         const frame = document.createElement('div');
         frame.className = 'filter-ngspice-table';
@@ -97,7 +98,8 @@ define(['filter_ngspice/csv'], function(Csv) {
                 ...columns.map((c, i) => ({[`c${i}`]: c.values[row]})))),
             index: 'row',
             layout: wide ? 'fitDataFill' : 'fitColumns',
-            maxHeight: HEIGHT,
+            // All results of a small table can be seen without scrolling.
+            maxHeight: small ? false : HEIGHT,
             columnDefaults: {resizable: false, sorter: order},
             columns: columns.map((c, i) => ({
                 title: c.name,
@@ -121,6 +123,9 @@ define(['filter_ngspice/csv'], function(Csv) {
         await new Promise((resolve) => {
             table.on('tableBuilt', resolve);
         });
+        if (small) {
+            return;
+        }
         const hint = document.createElement('p');
         hint.className = 'small text-muted mt-1 mb-2';
         hint.textContent = texts.gridhint;

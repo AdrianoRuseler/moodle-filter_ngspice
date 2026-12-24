@@ -59,7 +59,7 @@ The field under a drawing takes lines such as
     plot v(out) vs v(in) title "Transfer curve" xlimit 0 5
     K1 L1 L2 0.99
 
-Each plot command adds a plot below the voltage and current plots. In netlists write plot or .plot. The results of .meas are shown above the plots, also on netlist pages. On ngspice-sim boards for students and in quizzes only
+Each plot command adds a plot below the voltage and current plots. In netlists write plot or .plot. The results of .meas are in a table above the plots, also on netlist pages. On ngspice-sim boards for students and in quizzes only
 dot commands are accepted. The grading service never uses these lines.
 
 ## Simulation mode

@@ -31,9 +31,9 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
     const STRINGS = [
         'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot',
         'badvalue', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
-        'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'downloadcsv',
-        'downloadlog', 'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain',
-        'givenpart', 'gridhint', 'hidelog', 'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim',
+        'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'details',
+        'downloadcsv', 'downloadlog', 'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen',
+        'gain', 'givenpart', 'gridhint', 'hidelog', 'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim',
         'hintwire', 'imaginarypart', 'inputnoise', 'inputresistance', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc',
         'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low', 'measurements', 'mirror', 'model',
         'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename', 'nodistortion', 'noground',
@@ -140,6 +140,19 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
 
     // A complex value is shown by its size, but one without an imaginary part keeps its sign.
     const single = (v) => (typeof v === 'object' ? v.img && Math.hypot(v.real, v.img) || v.real : v);
+
+    // A small table of results: measurements or the total noise. rows: [{name, value, unit, details}].
+    const showSummary = async(out, title, rows, texts) => {
+        const columns = [{name: title, values: rows.map((r) => r.name), show: (v) => v},
+            {name: texts.value, values: rows.map((r) => r.value), show: (v, row) => withUnit(v, rows[row].unit)}];
+        if (rows.some((r) => r.details)) {
+            columns.push({name: texts.details, values: rows.map((r) => r.details), show: (v) => v});
+        }
+        const place = el('div', 'mb-3');
+        place.style.maxWidth = columns.length > 2 ? '640px' : '420px';
+        out.append(place);
+        await DataGrid.draw(gridFolder(), place, columns, texts, true);
+    };
 
     // Results of one point, as a table: an operating point, .tf, .sens or .pz. items: the results of plot commands.
     const showValues = async(out, kind, result, netlist, items, texts) => {
@@ -271,7 +284,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         };
         const others = result.data.slice(1);
         if (kind === 'noise') {
-            showTotals(out, raw.totals, others, texts);
+            await showTotals(out, raw.totals, others, texts);
             ['onoise_spectrum', 'inoise_spectrum'].forEach((name) => {
                 const found = others.filter((d) => d.name === name);
                 drawGroup(name[0] === 'o' ? texts.outputnoise : texts.inputnoise,
@@ -337,41 +350,29 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
     };
 
     // The results of .meas lines, which ngspice prints as "name = value at= value".
-    const showMeasurements = (out, info, texts) => {
+    const showMeasurements = async(out, info, texts) => {
         const start = info.search(/^\s*Measurements for/m);
         const found = start < 0 ? [] : info.slice(start).split('\n')
             .map((line) => /^(\w[\w.#]*)\s+=\s+([+-]?[\d.]+(?:e[+-]?\d+)?)(.*)$/i.exec(line.trim())).filter((m) => m);
         if (!found.length) {
             return;
         }
-        const table = el('table', 'table table-sm w-auto');
-        const caption = el('caption', 'py-1', texts.measurements);
-        caption.style.cssText = 'caption-side:top;font-size:0.9rem;font-weight:600;color:inherit';
-        table.append(caption);
-        found.forEach((m) => {
-            const row = el('tr');
-            const more = m[3].trim().replace(/[=]\s*/g, ' = ')
-                .replace(/[+-]?\d[\d.]*(?:e[+-]?\d+)?/gi, (v) => withUnit(Number(v), ''));
-            row.append(el('th', '', m[1]), el('td', '', withUnit(Number(m[2]), '')), el('td', 'text-muted', more));
-            table.append(row);
-        });
-        out.append(table);
+        const rows = found.map((m) => ({
+            name: m[1],
+            value: Number(m[2]),
+            unit: '',
+            details: m[3].trim().replace(/[=]\s*/g, ' = ').replace(/[+-]?\d[\d.]*(?:e[+-]?\d+)?/gi, (v) => withUnit(Number(v), '')),
+        }));
+        await showSummary(out, texts.measurements, rows, texts);
     };
 
     // The noise over the whole range of frequencies.
-    const showTotals = (out, totals, data, texts) => {
+    const showTotals = async(out, totals, data, texts) => {
         const input = data.some((d) => d.type === 'current-density') ? 'A' : 'V';
-        const table = el('table', 'table table-sm w-auto');
-        const caption = el('caption', 'py-1', texts.totalnoise);
-        caption.style.cssText = 'caption-side:top;font-size:0.9rem;font-weight:600;color:inherit';
-        table.append(caption);
-        (totals || []).forEach((value, i) => {
-            const row = el('tr');
-            row.append(el('th', '', i ? texts.inputnoise : texts.outputnoise), el('td', '', withUnit(value, i ? input : 'V')));
-            table.append(row);
-        });
-        if (table.rows.length) {
-            out.append(table);
+        const rows = (totals || []).map((value, i) => (
+            {name: i ? texts.inputnoise : texts.outputnoise, value, unit: i ? input : 'V', details: ''}));
+        if (rows.length) {
+            await showSummary(out, texts.totalnoise, rows, texts);
         }
     };
 
@@ -425,7 +426,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
                     out.append(el('pre', 'alert alert-warning', messages.join('\n')));
                 }
                 if (answer.result && answer.result.numPoints) {
-                    showMeasurements(out, answer.info || '', texts);
+                    await showMeasurements(out, answer.info || '', texts);
                     await show(out, answer.result, netlist, view, texts, plots);
                 } else {
                     out.append(el('p', 'alert alert-danger', texts.nodata));
