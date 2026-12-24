@@ -47,7 +47,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
     ];
     // Raise this when vendor/worker.js changes: browsers keep the old file otherwise.
-    const WORKER_VERSION = 4;
+    const WORKER_VERSION = 5;
     let workerUrl = '';
     let worker = null;
     let chain = Promise.resolve();

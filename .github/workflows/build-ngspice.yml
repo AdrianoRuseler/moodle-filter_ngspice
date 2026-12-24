@@ -1,0 +1,77 @@
+name: Build ngspice
+
+on:
+  # Runs when the way ngspice is compiled changes.
+  pull_request:
+    paths:
+      - 'tools/ngspice-wasm/**'
+      - 'vendor/ngspice/engine.js'
+      - '.github/workflows/build-ngspice.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'ngspice version, such as 45.2'
+        required: true
+        default: '45.2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: 4.0.9
+  NGSPICE_VERSION: ${{ inputs.version || '45.2' }}
+
+jobs:
+  build:
+    name: WebAssembly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check the version
+        run: |
+          if ! [[ "$NGSPICE_VERSION" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Not an ngspice version. Write a number such as 45.2."
+            exit 1
+          fi
+
+      - name: Install the build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool bison flex
+
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+
+      - name: Compile ngspice
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          tools/ngspice-wasm/build.sh "$NGSPICE_VERSION"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Kept also when a test fails: a new version of ngspice can need changes in the samples.
+      - name: Keep the compiled files
+        uses: actions/upload-artifact@v7
+        with:
+          name: ngspice-wasm-${{ env.NGSPICE_VERSION }}
+          path: |
+            vendor/ngspice/ngspice.js
+            vendor/ngspice/ngspice.wasm
+            vendor/ngspice/COPYING
+          if-no-files-found: error
+
+      - name: Test the plugin with the compiled files
+        run: node --test tests/js/*.test.mjs

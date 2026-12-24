@@ -2,7 +2,7 @@
 
 [![Moodle Plugin CI](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml/badge.svg)](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml)
 
-Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (eecircuit-engine 1.9.0, ngspice 45.2).
+Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (ngspice 45.2).
 Everything runs in the student's browser. It does not grade. A student's own drawing is kept only in
 that student's browser.
 
@@ -84,7 +84,15 @@ Edit the files in amd/src, then build them inside a Moodle 4.5 checkout with the
     cd filter/ngspice && npx grunt amd
 
 Commit amd/build too: the workflow fails when it does not match amd/src. Raise WORKER_VERSION in amd/src/viewer.js when
-vendor/worker.js changes.
+vendor/worker.js changes, and the same number in vendor/worker.js when ngspice or vendor/ngspice/engine.js changes.
+
+ngspice itself (vendor/ngspice/ngspice.js and ngspice.wasm) is compiled with Emscripten:
+
+    tools/ngspice-wasm/build.sh 45.2
+
+Or without installing anything: Actions > Build ngspice > Run workflow. Put the files of its artifact in vendor/ngspice, raise the
+two numbers above and change the version in thirdpartylibs.xml and at the top of this file. The same workflow also runs on pull
+requests that change the build.
 
 Tests:
 
