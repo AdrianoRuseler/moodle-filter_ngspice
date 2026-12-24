@@ -22,7 +22,8 @@
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
     'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid', 'filter_ngspice/csv',
-    'filter_ngspice/log'], function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log) {
+    'filter_ngspice/log', 'filter_ngspice/special'],
+function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Special) {
     const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
@@ -33,15 +34,17 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
         'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'downloadcsv',
         'downloadlog', 'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain',
         'givenpart', 'gridhint', 'hidelog', 'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim',
-        'hintwire', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine',
-        'kindtran', 'level', 'low', 'measurements', 'mirror', 'model', 'modelexample', 'moveview', 'netlist',
-        'noacsource', 'nodata', 'nodename', 'noground', 'noparts', 'nosweepsource', 'nothingtopaste', 'offset',
-        'ontime', 'openpin', 'partam', 'partc', 'partd', 'partgnd', 'parti', 'partl', 'partlabel', 'partled',
-        'partname', 'partnmos', 'partnpn', 'partopamp', 'partpmos', 'partpnp', 'partr', 'parts', 'partv', 'partzener',
-        'paste', 'pasteskipped', 'period', 'plotfailed', 'redo', 'reset', 'rotate', 'run', 'running', 'select',
-        'selectedcount', 'shape', 'showlog', 'showpoints', 'signal', 'source', 'spicetext', 'startempty', 'step',
-        'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo', 'unit', 'value', 'voltage', 'wire',
-        'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
+        'hintwire', 'imaginarypart', 'inputnoise', 'inputresistance', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc',
+        'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low', 'measurements', 'mirror', 'model',
+        'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename', 'nodistortion', 'noground',
+        'noparts', 'nopoles', 'nosweepsource', 'nothingtopaste', 'offset', 'ontime', 'openpin', 'outputnoise',
+        'outputresistance', 'partam', 'partc', 'partd', 'partgnd', 'parti', 'partl', 'partlabel', 'partled', 'partname',
+        'partnmos', 'partnpn', 'partopamp', 'partpmos', 'partpnp', 'partr', 'parts', 'partv', 'partzener', 'paste',
+        'pasteskipped', 'period', 'plotfailed', 'realpart', 'redo', 'reset', 'rotate', 'run', 'running',
+        'secondharmonic', 'select', 'selectedcount', 'sensitivity', 'shape', 'showlog', 'showpoints', 'signal',
+        'source', 'sparameters', 'spicetext', 'startempty', 'step', 'stoptime', 'supply', 'thirdharmonic', 'timeout',
+        'to', 'tofrequency', 'totalnoise', 'undo', 'unit', 'value', 'voltage', 'wire', 'zenervoltage', 'zoom',
+        'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
     ];
     // Raise this when vendor/worker.js changes: browsers keep the old file otherwise.
     const WORKER_VERSION = 4;
@@ -135,6 +138,53 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
         await update();
     };
 
+    // A complex value is shown by its size, but one without an imaginary part keeps its sign.
+    const single = (v) => (typeof v === 'object' ? v.img && Math.hypot(v.real, v.img) || v.real : v);
+
+    // Results of one point, as a table: an operating point, .tf, .sens or .pz. items: the results of plot commands.
+    const showValues = async(out, kind, result, netlist, items, texts) => {
+        const extra = items.filter((item) => item.data)
+            .map((item) => ({name: item.name, value: single(item.data.values[0]), unit: Plots.unitOf(item.name)}));
+        const units = {voltage: 'V', current: 'A'};
+        // The program ngspice writes 1e20 for a resistance without end.
+        const show = (v, unit) => (v >= 1e19 ? '\u221e' : withUnit(v, unit));
+        const place = el('div');
+        out.append(place);
+        let columns = [];
+        if (kind === 'pz') {
+            const rows = Special.poles(result.data)
+                .concat(extra.map((e) => ({name: e.name, real: e.value, imag: null, hertz: null})));
+            if (!rows.length) {
+                place.append(el('p', 'alert alert-info', texts.nopoles));
+                return;
+            }
+            place.style.maxWidth = '640px';
+            const column = (key, name, unit) => ({name: `${name} (${unit})`, values: rows.map((r) => r[key]),
+                show: (v) => (v === null ? '' : withUnit(v, ''))});
+            columns = [{name: texts.signal, values: rows.map((r) => r.name), show: (v) => v},
+                column('real', texts.realpart, 'rad/s'), column('imag', texts.imaginarypart, 'rad/s'),
+                column('hertz', texts.axisfrequency, 'Hz')];
+        } else {
+            let rows = result.data.map((d) => ({name: d.name, value: single(d.values[0]), unit: units[d.type] || ''}));
+            if (kind === 'tf') {
+                rows = Special.transfer(netlist, result.data).map((r) => Object.assign(r, {name: r.name || texts[r.key]}));
+            } else if (kind === 'sens') {
+                rows = Special.sensitivities(netlist, result.data).map((s) => ({name: s.name, value: s.values[0], unit: s.unit}));
+            }
+            rows = rows.concat(extra);
+            place.style.maxWidth = '420px';
+            // The rows hold numbers, so that sorting puts 5 mV before 1 V.
+            columns = [{name: texts.signal, values: rows.map((r) => r.name), show: (v) => v},
+                {name: kind === 'sens' ? texts.sensitivity : texts.value, values: rows.map((r) => r.value),
+                    show: (v, row) => show(v, rows[row].unit)},
+                {name: texts.unit, values: rows.map((r) => r.unit)}];
+        }
+        await DataGrid.draw(gridFolder(), place, columns.filter((c) => c.show), texts);
+        const download = csvButton(columns, texts);
+        download.classList.add('mt-2');
+        out.append(download);
+    };
+
     const show = async(out, raw, netlist, view, texts, plots) => {
         const hidden = view.hidden;
         // The results of plot commands, in the order of their expressions.
@@ -151,34 +201,10 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
         // Nodes inside a model or subcircuit are not part of the circuit the student sees.
         const result = Object.assign({}, raw, {data: raw.data.filter((d) => !/[#.]|ngplot\d/.test(d.name))});
         const units = {voltage: 'V', current: 'A'};
+        const kind = Special.kindOf(netlist);
         if (result.numPoints === 1) {
-            const names = [];
-            const unitNames = [];
-            const values = [];
-            const shown = [];
-            const add = (name, v, unit) => {
-                names.push(name);
-                unitNames.push(unit);
-                values.push(v);
-                shown.push(withUnit(v, unit));
-            };
-            // A complex value is shown by its size, but one without an imaginary part keeps its sign.
-            const single = (v) => (typeof v === 'object' ? v.img && Math.hypot(v.real, v.img) || v.real : v);
-            result.data.forEach((d) => add(d.name, single(d.values[0]), units[d.type] || ''));
-            [].concat(...wanted.map((p) => p.items)).filter((item) => item.data)
-                .forEach((item) => add(item.name, single(item.data.values[0]), Plots.unitOf(item.name)));
-            const place = el('div');
-            place.style.maxWidth = '420px';
-            out.append(place);
-            // The rows hold numbers, so that sorting puts 5 mV before 1 V.
-            await DataGrid.draw(gridFolder(), place, [
-                {name: texts.signal, values: names, show: (v) => v},
-                {name: texts.value, values, show: (v, row) => shown[row]},
-            ], texts);
-            const download = csvButton([{name: texts.signal, values: names}, {name: texts.value, values},
-                {name: texts.unit, values: unitNames}], texts);
-            download.classList.add('mt-2');
-            out.append(download);
+            // The names of .tf have a # too, such as v1#input_impedance.
+            await showValues(out, kind, kind === 'tf' ? raw : result, netlist, [].concat(...wanted.map((p) => p.items)), texts);
             return;
         }
         const ChartJs = await Chart.load();
@@ -186,7 +212,7 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
         const first = result.data[0];
         const xs = Array.from(first.values).map((v) => (complex ? v.real : v));
         const x = {name: {time: texts.axistime, frequency: texts.axisfrequency}[first.type] || first.name,
-            unit: {time: 's', frequency: 'Hz'}[first.type] || '', log: complex && xs[0] > 0};
+            unit: {time: 's', frequency: 'Hz'}[first.type] || '', log: first.type === 'frequency' && xs[0] > 0};
         const sweep = /sweep/i.test(first.name) ? readSweep(netlist) : null;
         const starts = [0];
         if (sweep) {
@@ -230,16 +256,38 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
                 return sweep.start + turn * sweep.step;
             }), sourceUnit(sweep.outer));
         }
-        ['voltage', 'current'].forEach((type) => {
-            const signals = result.data.slice(1).filter((d) => d.type === type).map((d, n) => {
-                const values = Array.from(d.values).map((v) => (complex ? 20 * Math.log10(Math.hypot(v.real, v.img)) : v));
-                addColumn(complex ? `${d.name} (dB)` : d.name, values, complex ? 'dB' : units[type]);
-                return toSignal(d.name, values, n);
+        const decibels = (values) => Array.from(values).map((v) => (complex ? 20 * Math.log10(Math.hypot(v.real, v.img)) : v));
+        // One plot. Complex results are in dB. The names in the table are the ones that plot commands understand.
+        const drawGroup = (title, unit, found) => {
+            const signals = found.map((d, n) => {
+                const values = decibels(d.values);
+                const name = d.full || d.name;
+                addColumn(complex ? `${name} (dB)` : name, values, complex ? 'dB' : unit);
+                return Object.assign(toSignal(d.name, values, n), {key: name});
             });
             if (signals.length) {
-                Chart.draw(ChartJs, out, {title: texts[type], unit: complex ? 'dB' : units[type], x, signals}, hidden);
+                Chart.draw(ChartJs, out, {title, unit: complex ? 'dB' : unit, x, signals}, hidden);
             }
-        });
+        };
+        const others = result.data.slice(1);
+        if (kind === 'noise') {
+            showTotals(out, raw.totals, others, texts);
+            ['onoise_spectrum', 'inoise_spectrum'].forEach((name) => {
+                const found = others.filter((d) => d.name === name);
+                drawGroup(name[0] === 'o' ? texts.outputnoise : texts.inputnoise,
+                    found[0] ? Special.PER_HERTZ[found[0].type] : '', found);
+            });
+        } else if (kind === 'disto' && raw.harmonics) {
+            raw.harmonics.forEach((h) => drawGroup(texts[h.title] || h.title, '', h.signals));
+            if (raw.harmonics.every((h) => !h.signals.length)) {
+                out.append(el('p', 'alert alert-info', texts.nodistortion));
+            }
+        } else if (kind === 'sens') {
+            drawGroup(texts.sensitivity, '', Special.sensitivities(netlist, others).filter((s) => s.main && s.effect));
+        } else {
+            drawGroup(texts.sparameters, '', others.filter((d) => d.type === 's-param'));
+            ['voltage', 'current'].forEach((type) => drawGroup(texts[type], units[type], others.filter((d) => d.type === type)));
+        }
 
         // Then the plots of plot commands. Complex results, such as v(out) in a frequency sweep, are shown by their size.
         const numbers = (item) => {
@@ -310,6 +358,50 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
         out.append(table);
     };
 
+    // The noise over the whole range of frequencies.
+    const showTotals = (out, totals, data, texts) => {
+        const input = data.some((d) => d.type === 'current-density') ? 'A' : 'V';
+        const table = el('table', 'table table-sm w-auto');
+        const caption = el('caption', 'py-1', texts.totalnoise);
+        caption.style.cssText = 'caption-side:top;font-size:0.9rem;font-weight:600;color:inherit';
+        table.append(caption);
+        (totals || []).forEach((value, i) => {
+            const row = el('tr');
+            row.append(el('th', '', i ? texts.inputnoise : texts.outputnoise), el('td', '', withUnit(value, i ? input : 'V')));
+            table.append(row);
+        });
+        if (table.rows.length) {
+            out.append(table);
+        }
+    };
+
+    // Runs a netlist. Some analyses have results that ngspice gives only when they are asked for by name.
+    const simulateAll = async(netlist, wanted) => {
+        const values = (answer, i) => (answer.result.data.find((d) => new RegExp(`ngplot${i}\\b`).test(d.name)) || {}).values;
+        const totals = Special.totals(netlist);
+        let answer = await simulate(netlist, wanted.concat(totals));
+        if (!answer.result || !answer.result.numPoints) {
+            return answer;
+        }
+        const found = totals.map((name, i) => values(answer, wanted.length + i)).filter((v) => v).map((v) => v[0]);
+        if (Special.kindOf(netlist) === 'disto') {
+            const harmonics = Special.harmonics(netlist, answer.result.data);
+            const signals = [].concat(...harmonics.map((h) => h.signals));
+            const second = await simulate(netlist, wanted.concat(signals.map((s) => s.expression)));
+            if (second.result && second.result.numPoints) {
+                answer = second;
+                signals.forEach((s, i) => Object.assign(s, {full: s.expression, values: values(answer, wanted.length + i)}));
+                harmonics.forEach((h) => {
+                    // The nodes of a supply have no distortion.
+                    h.signals = h.signals.filter((s) => s.values && s.values.some((v) => single(v)));
+                });
+                answer.result.harmonics = harmonics;
+            }
+        }
+        answer.result.totals = found;
+        return answer;
+    };
+
     // The Run button. source() gives the netlist, or throws an Error with a text for the student.
     const runner = (out, texts, source) => {
         // What the person chose to see, kept between runs.
@@ -326,7 +418,7 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
                 if (wrong.length) {
                     throw new Error(wrong.map((line) => texts.badplot.replace('%', () => line)).join('\n'));
                 }
-                const answer = await simulate(netlist, [].concat(...plots.map((p) => p.expressions.concat(p.vs || []))));
+                const answer = await simulateAll(netlist, [].concat(...plots.map((p) => p.expressions.concat(p.vs || []))));
                 clear(out);
                 const messages = answer.messages.filter((m) => !/ngplot\d/.test(m));
                 if (messages.length) {

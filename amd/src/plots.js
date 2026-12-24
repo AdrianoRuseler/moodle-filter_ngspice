@@ -24,6 +24,10 @@ define([], function() {
     const WORDS = {title: 1, xlabel: 1, ylabel: 1, xlimit: 2, xl: 2, ylimit: 2, yl: 2};
     const JOINS = /^(gt|lt|ge|le|eq|ne|and|or|mod)$/i;
 
+    // Text for ngspice, which knows only plain letters: a title such as "Divisor de tens\u00e3o" would stop it for ever.
+    const plain = (text) => text.replace(/[\u00b5\u03bc]/g, 'u').replace(/[\u03a9\u2126]/g, 'ohm').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').replace(/[^\t\r\n -~]/g, '_');
+
     // Splits at spaces, but not inside brackets or quotes. Null when a bracket or quote is not closed.
     const split = (text) => {
         const list = [];
@@ -68,6 +72,9 @@ define([], function() {
         if (/^-?(c?ph|phase|[vi]p)\(.*\)$/.test(e)) {
             return '\u00b0';
         }
+        if (e === 'onoise_spectrum') {
+            return 'V/\u221aHz';
+        }
         if (/^(time|frequency)$/.test(e)) {
             return e === 'time' ? 's' : 'Hz';
         }
@@ -98,7 +105,8 @@ define([], function() {
     const readPlot = (text) => {
         // The program ngspice takes > and < for files, but knows the words gt and lt.
         const swap = {'>=': ' ge ', '<=': ' le ', '<>': ' ne ', '>': ' gt ', '<': ' lt '};
-        const words = split(text.replace(/("[^"]*"|'[^']*')|>=|<=|<>|>|</g, (m, quoted) => quoted || swap[m]));
+        const words = split(text.replace(/("[^"]*"|'[^']*')|>=|<=|<>|>|</g, (m, quoted) => quoted || swap[m])
+            .replace(/("[^"]*"|'[^']*')|[^"']+/g, (m, quoted) => quoted || plain(m)));
         if (!words) {
             return null;
         }
@@ -154,7 +162,7 @@ define([], function() {
             }
             return !m;
         });
-        return {netlist: rest.join('\n'), plots, wrong};
+        return {netlist: plain(rest.join('\n')), plots, wrong};
     };
 
     return {read, unitOf};

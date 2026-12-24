@@ -8,6 +8,7 @@ const P = load('plots');
 const N = load('numbers');
 const C = load('csv');
 const L = load('log');
+const X = load('special');
 
 const DIVIDER = `part V V1 5 8 0 12
 part GND - 5 12 0
@@ -114,4 +115,39 @@ test('the log keeps the words of ngspice, without its prompts', () => {
         'ngspice 4 -> binary raw file "out.raw"\n';
     assert.equal(L.tidy(info, 'ngspice-45.2'),
         'ngspice-45.2\n\nCircuit: rc\n\nDoing analysis\n  could not find a valid modelname\n');
+});
+
+test('the results of .tf, .sens, .pz, .noise and .disto are read', async() => {
+    const [divider, out] = ['x\nV1 in 0 10\nR1 in out 1k\nR2 out 0 3k\n', '\n.end'];
+    const tf = `${divider}.tf v( out ) V1${out}`;
+    const rows = X.transfer(tf, (await simulate(tf)).result.data);
+    assert.deepEqual(rows.map((r) => [r.name || r.key, r.unit]), [['v(out)/V1', ''], ['inputresistance', '\u03a9'], ['outputresistance', '\u03a9']]);
+    [0.75, 4000, 750].forEach((value, i) => near(rows[i].value, value, value * 1e-6));
+
+    const sens = `${divider}.sens v(out)${out}`;
+    const parts = X.sensitivities(sens, (await simulate(sens)).result.data);
+    assert.deepEqual(parts.map((s) => [s.name, s.unit]), [['r1', 'V/\u03a9'], ['r2', 'V/\u03a9'], ['v1', '']]);
+    near(parts[0].values[0], -10 * 3000 / 4000 ** 2, 1e-8);
+
+    const rlc = 'x\nV1 in 0 DC 0 AC 1\nR1 in a 100\nL1 a out 10m\nC1 out 0 1u\n';
+    const poles = X.poles((await simulate(`${rlc}.pz in 0 out 0 vol pz${out}`)).result.data);
+    assert.deepEqual(poles.map((p) => p.name), ['pole(1)', 'pole(2)']);
+    near(poles[0].real, -5000, 0.01);
+    near(poles[0].hertz, 1591.55, 0.01);
+
+    // The noise of an RC filter depends only on C: the root of kT/C.
+    const noise = `x\nV1 in 0 DC 0 AC 1\nR1 in out 10k\nC1 out 0 1n\n.noise v(out) V1 dec 20 1 100meg${out}`;
+    const total = (await simulate(noise, X.totals(noise))).result.data.find((d) => /ngplot0/.test(d.name)).values[0];
+    near(total, Math.sqrt(1.380649e-23 * 300.15 / 1e-9), 2e-8);
+
+    assert.equal(X.harmonics('x\n.disto dec 5 1k 1meg', []).length, 2);
+    assert.equal(X.harmonics('x\n.disto dec 5 1k 1meg 0.9', []).length, 3);
+    assert.equal(X.kindOf('x\n.op\n* .noise v(out) V1'), '');
+});
+
+test('accents do not stop ngspice', async() => {
+    const {netlist, plots} = P.read('Divisor de tens\u00e3o\nV1 a 0 1\nR1 a sa\u00edda 1k\nC1 sa\u00edda 0 10\u00b5\nplot v(sa\u00edda) title "Sa\u00edda"\n.op\n.end');
+    assert.equal(netlist, 'Divisor de tensao\nV1 a 0 1\nR1 a saida 1k\nC1 saida 0 10u\n.op\n.end');
+    assert.deepEqual([plots[0].expressions, plots[0].title], [['v(saida)'], 'Sa\u00edda']);
+    near((await simulate(netlist, plots[0].expressions)).value('v(saida)'), 1, 1e-6);
 });
