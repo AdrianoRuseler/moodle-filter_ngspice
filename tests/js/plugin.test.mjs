@@ -6,6 +6,7 @@ import {load, simulate} from './load.mjs';
 const S = load('schematic');
 const P = load('plots');
 const N = load('numbers');
+const C = load('csv');
 
 const DIVIDER = `part V V1 5 8 0 12
 part GND - 5 12 0
@@ -95,4 +96,13 @@ test('numbers get a prefix and the decimal separator of the language', () => {
     N.setDecimal(',');
     assert.equal(N.withUnit(1500, 'Hz'), '1,5 kHz');
     N.setDecimal('.');
+});
+
+test('a CSV file opens in a spreadsheet of any language', () => {
+    const columns = [{name: 'time', unit: 's', values: [0, 1e-6]}, {name: '-i(v1)', unit: 'A', values: [0.1 + 0.2, null]},
+        {name: 'v(a) (dB)', unit: 'dB', values: [-3.5, 1]}, {name: 'max(v(a),v(b))', unit: '', values: [1, 2]}];
+    assert.equal(C.write(columns, '.', ','),
+        'time (s),(-i(v1)) (A),v(a) (dB),"max(v(a),v(b))"\r\n0,0.3,-3.5,1\r\n0.000001,,1,2\r\n');
+    assert.equal(C.write(columns, ',', ';').split('\r\n')[1], '0;0,3;-3,5;1');
+    assert.equal(C.write(columns, ',', ',').split('\r\n')[1], '0;0,3;-3,5;1');
 });
