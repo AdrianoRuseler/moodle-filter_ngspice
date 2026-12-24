@@ -1,1 +1,72 @@
-# moodle-filter_ngspice
+# filter_ngspice
+
+Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (eecircuit-engine 1.9.0, ngspice 45.2).
+Everything runs in the student's browser. It does not grade. A student's own drawing is kept only in
+that student's browser.
+
+Tested on Moodle 4.5 with Chrome.
+
+## Install
+Site administration > Plugins > Install plugins: upload the zip. Then set "ngspice circuits" to On under
+Plugins > Filters > Manage filters.
+
+## Use
+In the HTML source of a page:
+
+    <pre class="ngspice-netlist">RC step response
+    V1 in 0 PULSE(0 5 0 1n 1n 10m 20m)
+    R1 in out 1k
+    C1 out 0 1u
+    .tran 10u 5m
+    .end</pre>
+
+The first line is always the title. Include one analysis: .op, .dc, .ac or .tran.
+
+Tick the boxes under a plot to show or hide signals. A nested sweep draws one labelled curve per value:
+`.dc VDS 0 5 0.05 VGS 2 4 1`.
+
+## Drawing mode
+
+    <pre class="ngspice-draw">.tran 10u 5m</pre>
+
+shows an empty board; the plugin writes the netlist. To give students a starting circuit, draw it, click "Copy code
+for a Moodle page", and paste that code into the HTML source of a page. Only people who can edit activities
+(moodle/course:manageactivities) see that button.
+
+Drag over an area, or use Shift+click, to select several parts. Ctrl+C, Ctrl+X and Ctrl+V work between boards and pages,
+and the code of a drawing can be pasted into a board. In quizzes, copies stay inside the page.
+
+Zoom with the buttons under the board, Ctrl+mouse wheel, two fingers, or the keys + - 0. Zoomed in, move the view with
+"Move view", the middle mouse button, or Space and drag.
+
+## Extra SPICE lines
+
+The field under a drawing takes lines such as
+
+    .meas tran vmax MAX v(out)
+    .temp 50
+    plot v(in)-v(out)
+    plot v(out) vs v(in) title "Transfer curve" xlimit 0 5
+    K1 L1 L2 0.99
+
+Each plot command adds a plot below the voltage and current plots. In netlists write plot or .plot. The results of .meas are shown above the plots, also on netlist pages. On ngspice-sim boards for students and in quizzes only
+dot commands are accepted. The grading service never uses these lines.
+
+## Simulation mode
+
+    <pre class="ngspice-sim">...code of a drawing...</pre>
+
+is the same board for teachers. Students can only change the values of the parts and the analysis, and run the simulation.
+A teacher is anyone with the capability moodle/course:viewhiddenactivities.
+
+Transistors, diodes, LEDs and op-amps start as generic teaching models. "Model values" of a part takes SPICE parameters
+such as IS=2.5n N=1.75; empty goes back to the generic model. Op-amps know GAIN, GBW, SR, RIN, ROUT and VOS.
+
+## For quizzes
+
+The question type qtype_ngspice uses this plugin for its drawing board and grades on the server.
+
+## Change the code
+Edit the files in amd/src (schematic.js: nodes and netlist, editor.js: board, viewer.js: page and plots), then run
+`npx grunt amd` in Moodle, or copy each file to amd/build/NAME.min.js and name the module:
+define('filter_ngspice/NAME', [...], ...). Purge the caches afterwards.

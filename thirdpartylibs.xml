@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>vendor/eecircuit-engine.js</location>
+    <name>eecircuit-engine (ngspice compiled to WebAssembly)</name>
+    <version>1.9.0</version>
+    <license>MIT</license>
+    <repository>https://github.com/eelab-dev/EEcircuit-engine</repository>
+  </library>
+</libraries>
