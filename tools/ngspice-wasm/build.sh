@@ -4,7 +4,7 @@
 # Use:   tools/ngspice-wasm/build.sh [version]
 set -euo pipefail
 
-VERSION="${1:-45.2}"
+VERSION="${1:-47}"
 REPO="${NGSPICE_REPO:-https://git.code.sf.net/p/ngspice/ngspice}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HERE/../../vendor/ngspice"
@@ -20,6 +20,8 @@ SRC="$WORK/ngspice-$VERSION"
 cd "$SRC"
 # ngspice 47 does not compile without XSPICE: a warning uses a constant that only XSPICE defines. Leave the warning out.
 sed -i '/^#else$/{N;/case OPT_ENH_RSHUNT:/{N;N;d}}' src/spicelib/analysis/cktsopt.c
+# ngspice 47 exchanges the two numbers of "Error in netlist line no. 4, new internal line no. 3": the line of the person is 3.
+sed -i 's/dico->srcline, dico->oldline/dico->oldline, dico->srcline/' src/frontend/numparam/xpressn.c
 [ -x configure ] || ./autogen.sh
 mkdir -p build-wasm
 cd build-wasm

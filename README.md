@@ -2,7 +2,7 @@
 
 [![Moodle Plugin CI](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml/badge.svg)](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml)
 
-Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (ngspice 45.2).
+Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (ngspice 47).
 Everything runs in the student's browser. It does not grade. A student's own drawing is kept only in
 that student's browser.
 
@@ -88,7 +88,7 @@ vendor/worker.js changes, and the same number in vendor/worker.js when ngspice o
 
 ngspice itself (vendor/ngspice/ngspice.js and ngspice.wasm) is compiled with Emscripten:
 
-    tools/ngspice-wasm/build.sh 45.2
+    tools/ngspice-wasm/build.sh 47
 
 Or without installing anything: Actions > Build ngspice > Run workflow. Put the files of its artifact in vendor/ngspice, raise the
 two numbers above and change the version in thirdpartylibs.xml and at the top of this file. The same workflow also runs on pull

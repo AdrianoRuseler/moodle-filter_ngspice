@@ -2,7 +2,7 @@
 
 [English](../README.md)
 
-Circuitos para copiar para uma página do Moodle, para cada simulação e cada linha SPICE extra que funciona com o ngspice 45.2 deste plugin.
+Circuitos para copiar para uma página do Moodle, para cada simulação e cada linha SPICE extra que funciona com o ngspice 47 deste plugin.
 
 1. Copie um bloco, de `<pre` até `</pre>`.
 2. No Moodle, edite uma página e abra o código HTML (no TinyMCE: Ferramentas > Código fonte).

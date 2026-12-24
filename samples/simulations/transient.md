@@ -52,19 +52,21 @@ R1 in 0 1k
 .end</pre>
 ```
 
-In both of the next sources the frequency of the signal comes before the frequency of the carrier. Other SPICE programs use another order.
+## Frequency modulation: `SFFM(offset amplitude carrier index signal)`
 
-## Frequency modulation: `SFFM(offset amplitude signal index carrier)`
+Up to ngspice 45 the frequency of the signal came before the frequency of the carrier. Exchange the two in older circuits.
 
 ```html
 <pre class="ngspice-netlist">FM signal
-V1 out 0 SFFM(0 1 500 5 10k)
+V1 out 0 SFFM(0 1 10k 5 500)
 R1 out 0 1k
 .tran 1u 4m 0 2u
 .end</pre>
 ```
 
 ## Amplitude modulation: `AM(offset carrier_amplitude signal_amplitude signal carrier)`
+
+Here the frequency of the signal comes before the frequency of the carrier. Other SPICE programs use another order.
 
 ```html
 <pre class="ngspice-netlist">AM signal

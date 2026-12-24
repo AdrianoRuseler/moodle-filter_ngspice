@@ -52,19 +52,21 @@ R1 in 0 1k
 .end</pre>
 ```
 
-Nas duas próximas fontes, a frequência do sinal vem antes da frequência da portadora. Outros programas SPICE usam outra ordem.
+## Modulação em frequência: `SFFM(deslocamento amplitude portadora índice sinal)`
 
-## Modulação em frequência: `SFFM(deslocamento amplitude sinal índice portadora)`
+Até o ngspice 45, a frequência do sinal vinha antes da frequência da portadora. Troque as duas em circuitos antigos.
 
 ```html
 <pre class="ngspice-netlist">Sinal FM
-V1 out 0 SFFM(0 1 500 5 10k)
+V1 out 0 SFFM(0 1 10k 5 500)
 R1 out 0 1k
 .tran 1u 4m 0 2u
 .end</pre>
 ```
 
 ## Modulação em amplitude: `AM(deslocamento amplitude_portadora amplitude_sinal sinal portadora)`
+
+Aqui a frequência do sinal vem antes da frequência da portadora. Outros programas SPICE usam outra ordem.
 
 ```html
 <pre class="ngspice-netlist">Sinal AM

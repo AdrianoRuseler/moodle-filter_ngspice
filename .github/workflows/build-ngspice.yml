@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'ngspice version, such as 45.2'
+        description: 'ngspice version, such as 47'
         required: true
-        default: '45.2'
+        default: '47'
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ concurrency:
 
 env:
   EMSDK_VERSION: 4.0.9
-  NGSPICE_VERSION: ${{ inputs.version || '45.2' }}
+  NGSPICE_VERSION: ${{ inputs.version || '47' }}
 
 jobs:
   build:
@@ -38,7 +38,7 @@ jobs:
       - name: Check the version
         run: |
           if ! [[ "$NGSPICE_VERSION" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error::Not an ngspice version. Write a number such as 45.2."
+            echo "::error::Not an ngspice version. Write a number such as 47."
             exit 1
           fi
 
