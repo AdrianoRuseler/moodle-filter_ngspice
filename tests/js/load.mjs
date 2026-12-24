@@ -1,6 +1,6 @@
 // Loads the AMD modules of the plugin without Moodle.
 import {readFileSync} from 'node:fs';
-import {Simulation} from '../../vendor/eecircuit-engine.js';
+import {Simulation} from '../../vendor/ngspice/engine.js';
 
 export const load = (name) => {
     let made = null;
