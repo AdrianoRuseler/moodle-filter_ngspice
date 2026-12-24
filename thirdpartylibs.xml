@@ -7,4 +7,11 @@
     <license>MIT</license>
     <repository>https://github.com/eelab-dev/EEcircuit-engine</repository>
   </library>
+  <library>
+    <location>vendor/gridjs</location>
+    <name>Grid.js</name>
+    <version>6.2.0</version>
+    <license>MIT</license>
+    <repository>https://github.com/grid-js/gridjs</repository>
+  </library>
 </libraries>

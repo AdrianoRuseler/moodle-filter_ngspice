@@ -60,3 +60,20 @@ Feature: Simulate circuits in a page
     And I set the field "v(in)" to "0"
     And I press "Run simulation"
     And the field "v(in)" matches value "0"
+
+  Scenario: The values of an operating point are in a table
+    Given I am on the "Netlist" "page activity" page logged in as student1
+    When I press "Run simulation"
+    Then "8 V" "text" should exist in the ".filter-ngspice .gridjs" "css_element"
+    And I should not see "Show data points"
+
+  Scenario: The data points of a simulation over time can be shown
+    Given I am on the "Sweep" "page activity" page logged in as student1
+    When I press "Run simulation"
+    Then ".gridjs-table" "css_element" should not exist
+    And I press "Show data points"
+    And I should see "v(in)-v(out)" in the ".filter-ngspice .gridjs-thead" "css_element"
+    And I should see "Rows" in the ".filter-ngspice .gridjs-footer" "css_element"
+    And I press "Page 2"
+    And I press "Hide data points"
+    And ".gridjs-table" "css_element" should not be visible

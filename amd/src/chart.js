@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['filter_ngspice/numbers'], function(Numbers) {
-    const {prefix, round, withUnit} = Numbers;
+    const {prefix, round, withUnit, full} = Numbers;
     const HEIGHT = 290;
     const GRID = '#e2e5e9';
     const INK = '#444';
@@ -78,8 +78,6 @@ define(['filter_ngspice/numbers'], function(Numbers) {
         }
         return p[0] === 1 ? name : `${name} (\u00d7${p[0].toExponential(0)})`;
     };
-
-    const full = (v, unit) => (unit === 'dB' || unit === '\u00b0' || !unit ? `${round(v)} ${unit}`.trim() : withUnit(v, unit));
 
     // A white ground, also for a saved picture, and the name of each curve of a family at its end.
     const extras = {

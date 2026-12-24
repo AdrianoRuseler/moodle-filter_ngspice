@@ -24,7 +24,8 @@ In the HTML source of a page:
 
 The first line is always the title. Include one analysis: .op, .dc, .ac or .tran.
 
-Tick the boxes under a plot to show or hide signals. Point at a curve to read its values. The plots use the Chart.js that comes with Moodle. A nested sweep draws one labelled curve per value:
+Tick the boxes under a plot to show or hide signals. Point at a curve to read its values. The plots use the Chart.js that comes with Moodle. "Show data points" lists the
+numbers behind the plots in a table (Grid.js) that can be sorted; an .op analysis gives such a table at once. A nested sweep draws one labelled curve per value:
 `.dc VDS 0 5 0.05 VGS 2 4 1`.
 
 ## Drawing mode
