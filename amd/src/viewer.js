@@ -22,8 +22,8 @@
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
     'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid', 'filter_ngspice/csv',
-    'filter_ngspice/log', 'filter_ngspice/special'],
-function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Special) {
+    'filter_ngspice/log', 'filter_ngspice/special', 'filter_ngspice/highlight'],
+function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Special, Highlight) {
     const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
