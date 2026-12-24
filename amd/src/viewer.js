@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
-    'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid', 'filter_ngspice/csv'],
-function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
+    'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid', 'filter_ngspice/csv',
+    'filter_ngspice/log'], function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log) {
     const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
@@ -31,19 +31,20 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
         'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot',
         'badvalue', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
         'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'downloadcsv',
-        'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart', 'gridhint',
-        'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac', 'kindacsweep',
-        'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low',
-        'measurements', 'mirror', 'model', 'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename',
-        'noground', 'noparts', 'nosweepsource', 'nothingtopaste', 'offset', 'ontime', 'openpin', 'partam', 'partc',
-        'partd', 'partgnd', 'parti', 'partl', 'partlabel', 'partled', 'partname', 'partnmos', 'partnpn', 'partopamp',
-        'partpmos', 'partpnp', 'partr', 'parts', 'partv', 'partzener', 'paste', 'pasteskipped', 'period', 'plotfailed',
-        'redo', 'reset', 'rotate', 'run', 'running', 'select', 'selectedcount', 'shape', 'showpoints', 'signal',
-        'source', 'spicetext', 'startempty', 'step', 'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo',
-        'unit', 'value', 'voltage', 'wire', 'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
+        'downloadlog', 'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain',
+        'givenpart', 'gridhint', 'hidelog', 'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim',
+        'hintwire', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine',
+        'kindtran', 'level', 'low', 'measurements', 'mirror', 'model', 'modelexample', 'moveview', 'netlist',
+        'noacsource', 'nodata', 'nodename', 'noground', 'noparts', 'nosweepsource', 'nothingtopaste', 'offset',
+        'ontime', 'openpin', 'partam', 'partc', 'partd', 'partgnd', 'parti', 'partl', 'partlabel', 'partled',
+        'partname', 'partnmos', 'partnpn', 'partopamp', 'partpmos', 'partpnp', 'partr', 'parts', 'partv', 'partzener',
+        'paste', 'pasteskipped', 'period', 'plotfailed', 'redo', 'reset', 'rotate', 'run', 'running', 'select',
+        'selectedcount', 'shape', 'showlog', 'showpoints', 'signal', 'source', 'spicetext', 'startempty', 'step',
+        'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo', 'unit', 'value', 'voltage', 'wire',
+        'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
     ];
     // Raise this when vendor/worker.js changes: browsers keep the old file otherwise.
-    const WORKER_VERSION = 3;
+    const WORKER_VERSION = 4;
     let workerUrl = '';
     let worker = null;
     let chain = Promise.resolve();
@@ -313,7 +314,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
     // The Run button. source() gives the netlist, or throws an Error with a text for the student.
     const runner = (out, texts, source) => {
         // What the person chose to see, kept between runs.
-        const view = {hidden: new Set(), points: false};
+        const view = {hidden: new Set(), points: false, log: false};
         const run = el('button', 'btn btn-primary btn-sm me-2 mr-2', texts.run);
         run.type = 'button';
         out.setAttribute('aria-live', 'polite');
@@ -337,6 +338,9 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
                     await show(out, answer.result, netlist, view, texts, plots);
                 } else {
                     out.append(el('p', 'alert alert-danger', texts.nodata));
+                }
+                if (answer.info) {
+                    Log.draw(out, Log.tidy(answer.info, answer.version), view, texts);
                 }
             } catch (reason) {
                 const text = reason === 'timeout' ? texts.timeout : reason.message || String(reason);

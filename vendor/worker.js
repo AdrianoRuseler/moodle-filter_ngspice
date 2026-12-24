@@ -8,10 +8,12 @@ const clean = (list) => list.map(String).filter((m) => m.trim());
 // messages at once and ends this worker.
 const nextInput = sim.getInput;
 let asked = false;
+// What ngspice wrote, also when it failed, and its version.
+const log = () => ({info: sim.getInfo() || '', version: (/ngspice-[\w.+]+/.exec(sim.getInitInfo() || '') || [''])[0]});
 sim.getInput = () => {
     if (!asked && /y\/n \?\s*$/.test(sim.getInfo() || '')) {
         asked = true;
-        self.postMessage({result: null, messages: clean(sim.getError()), info: '', restart: true});
+        self.postMessage({result: null, messages: clean(sim.getError()), ...log(), restart: true});
     }
     return nextInput();
 };
@@ -49,9 +51,9 @@ self.onmessage = async(e) => {
         const run = sim.runSim();
         Object.assign(watch, stopped());
         const result = await Promise.race([run, watch.promise]);
-        self.postMessage({result, messages: clean(sim.getError()), info: result ? sim.getInfo() : '', restart: !result});
+        self.postMessage({result, messages: clean(sim.getError()), ...log(), restart: !result});
     } catch (error) {
-        self.postMessage({result: null, messages: clean(Array.isArray(error) ? error : [error && error.message || error]), info: '',
+        self.postMessage({result: null, messages: clean(Array.isArray(error) ? error : [error && error.message || error]), ...log(),
             restart: true});
     }
     watch.clear();
