@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
-    'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid'],
-function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
+    'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid', 'filter_ngspice/csv'],
+function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv) {
     const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
@@ -30,18 +30,18 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
     const STRINGS = [
         'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot',
         'badvalue', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
-        'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'edit',
-        'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart', 'gridascending',
-        'griddescending', 'gridfirst', 'gridlast', 'gridnext', 'gridpage', 'gridprevious', 'gridrows', 'hidepoints', 'high', 'hint',
-        'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc', 'kinddcsweep',
-        'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low', 'measurements', 'mirror', 'model',
-        'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename', 'noground', 'noparts',
-        'nosweepsource', 'nothingtopaste', 'offset', 'ontime', 'openpin', 'partam', 'partc', 'partd', 'partgnd',
-        'parti', 'partl', 'partlabel', 'partled', 'partname', 'partnmos', 'partnpn', 'partopamp', 'partpmos', 'partpnp',
-        'partr', 'parts', 'partv', 'partzener', 'paste', 'pasteskipped', 'period', 'plotfailed', 'redo', 'reset',
-        'rotate', 'run', 'running', 'select', 'selectedcount', 'shape', 'showpoints', 'signal', 'source', 'spicetext',
-        'startempty', 'step', 'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo', 'value', 'voltage', 'wire',
-        'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
+        'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'downloadcsv',
+        'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen', 'gain', 'givenpart',
+        'gridascending', 'griddescending', 'gridfirst', 'gridlast', 'gridnext', 'gridpage', 'gridprevious', 'gridrows',
+        'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim', 'hintwire', 'kindac', 'kindacsweep',
+        'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low',
+        'measurements', 'mirror', 'model', 'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename',
+        'noground', 'noparts', 'nosweepsource', 'nothingtopaste', 'offset', 'ontime', 'openpin', 'partam', 'partc',
+        'partd', 'partgnd', 'parti', 'partl', 'partlabel', 'partled', 'partname', 'partnmos', 'partnpn', 'partopamp',
+        'partpmos', 'partpnp', 'partr', 'parts', 'partv', 'partzener', 'paste', 'pasteskipped', 'period', 'plotfailed',
+        'redo', 'reset', 'rotate', 'run', 'running', 'select', 'selectedcount', 'shape', 'showpoints', 'signal',
+        'source', 'spicetext', 'startempty', 'step', 'stoptime', 'supply', 'timeout', 'to', 'tofrequency', 'undo',
+        'unit', 'value', 'voltage', 'wire', 'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
     ];
     // Raise this when vendor/worker.js changes: browsers keep the old file otherwise.
     const WORKER_VERSION = 3;
@@ -99,9 +99,16 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
 
     const gridFolder = () => workerUrl.replace(/[^/]*$/, 'gridjs');
 
+    const csvButton = (columns, texts) => {
+        const button = el('button', 'btn btn-secondary btn-sm mb-2', texts.downloadcsv);
+        button.type = 'button';
+        button.addEventListener('click', () => Csv.download(Csv.write(columns, texts.decsep, texts.listsep), 'ngspice-data.csv'));
+        return button;
+    };
+
     // A button that shows the numbers behind the plots. The choice is kept in view for the next run.
     const pointsButton = async(out, columns, view, texts) => {
-        const button = el('button', 'btn btn-secondary btn-sm mb-2');
+        const button = el('button', 'btn btn-secondary btn-sm me-2 mr-2 mb-2');
         button.type = 'button';
         const place = el('div');
         // A screen reader would read the whole table again after each change of page.
@@ -118,7 +125,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
             view.points = !view.points;
             return update();
         });
-        out.append(button, place);
+        out.append(button, csvButton(columns, texts), place);
         await update();
     };
 
@@ -140,10 +147,12 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
         const units = {voltage: 'V', current: 'A'};
         if (result.numPoints === 1) {
             const names = [];
+            const unitNames = [];
             const values = [];
             const shown = [];
             const add = (name, v, unit) => {
                 names.push(name);
+                unitNames.push(unit);
                 values.push(v);
                 shown.push(withUnit(v, unit));
             };
@@ -161,6 +170,10 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
                 {name: texts.signal, values: names, show: (v) => v},
                 {name: texts.value, values: values.map((v, n) => ({valueOf: () => v, text: shown[n]})), show: (v) => v.text},
             ], texts);
+            const download = csvButton([{name: texts.signal, values: names}, {name: texts.value, values},
+                {name: texts.unit, values: unitNames}], texts);
+            download.classList.add('mt-2');
+            out.append(download);
             return;
         }
         const ChartJs = await Chart.load();
@@ -200,7 +213,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
         const columns = [];
         const addColumn = (name, values, unit) => {
             if (!columns.some((c) => c.name === name)) {
-                columns.push({name, values: values.map((v) => (isFinite(v) ? v : null)),
+                columns.push({name, unit, values: values.map((v) => (isFinite(v) ? v : null)),
                     show: (v) => (v === null ? '\u2013' : Numbers.full(v, unit, 6))});
             }
         };
@@ -488,9 +501,9 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid) {
     let loading = null;
     const loadTexts = () => {
         loading = loading || Str.get_strings(STRINGS.map((key) => ({key, component: 'filter_ngspice'})).concat(
-            {key: 'decsep', component: 'langconfig'})).then((values) => {
+            {key: 'decsep', component: 'langconfig'}, {key: 'listsep', component: 'langconfig'})).then((values) => {
             Numbers.setDecimal(values[STRINGS.length]);
-            const texts = {};
+            const texts = {decsep: values[STRINGS.length], listsep: values[STRINGS.length + 1]};
             STRINGS.forEach((key, i) => {
                 texts[key] = values[i];
             });
