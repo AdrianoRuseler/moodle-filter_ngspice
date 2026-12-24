@@ -27,6 +27,21 @@ define([], function() {
     const heading = ({name, unit}) => (!unit || name.endsWith(`(${unit})`) ? safe(name) : `${safe(name)} (${unit})`);
 
     /**
+     * One value, as a spreadsheet of the person's language reads it.
+     *
+     * @param {Number|String|null} v The value
+     * @param {String} decimal The decimal separator
+     * @returns {String}
+     */
+    const cell = (v, decimal) => {
+        if (v === null) {
+            return '';
+        }
+        // Twelve digits: all that ngspice knows, without the noise of binary numbers.
+        return typeof v === 'number' ? String(Number(v.toPrecision(12))).replace('.', decimal) : safe(v);
+    };
+
+    /**
      * The text of the file.
      *
      * @param {Array} columns [{name, unit, values}], where the values are numbers, texts, or null for no value
@@ -37,15 +52,8 @@ define([], function() {
     const write = (columns, decimal, separator) => {
         const between = !separator || separator === decimal ? ';' : separator;
         const quote = (text) => (/["\r\n]/.test(text) || text.includes(between) ? `"${text.replace(/"/g, '""')}"` : text);
-        const cell = (v) => {
-            if (v === null) {
-                return '';
-            }
-            // Twelve digits: all that ngspice knows, without the noise of binary numbers.
-            return quote(typeof v === 'number' ? String(Number(v.toPrecision(12))).replace('.', decimal) : safe(v));
-        };
         const lines = [columns.map((c) => quote(heading(c))).join(between)];
-        columns[0].values.forEach((first, i) => lines.push(columns.map((c) => cell(c.values[i])).join(between)));
+        columns[0].values.forEach((first, i) => lines.push(columns.map((c) => quote(cell(c.values[i], decimal))).join(between)));
         return lines.join('\r\n') + '\r\n';
     };
 
@@ -58,5 +66,5 @@ define([], function() {
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     };
 
-    return {write, download};
+    return {cell, write, download};
 });
