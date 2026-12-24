@@ -1,10 +1,24 @@
-// This program is free software: you can redistribute it and/or modify it under the terms of the
-// GNU General Public License as published by the Free Software Foundation, version 3 or later.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * The drawing board for circuits.
  *
- * @module filter_ngspice/editor
+ * @module     filter_ngspice/editor
+ * @copyright  2026 Adriano Ruseler
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['filter_ngspice/schematic'], function(S) {
     const GRID = 20;
@@ -16,7 +30,8 @@ define(['filter_ngspice/schematic'], function(S) {
     // Source shapes: how to read the value, its fields with first values, and how to write it.
     const SOURCES = {
         dc: {match: /^(?:dc\s+)?([^\s(]+)$/i, fields: [['level', '5']], write: (f) => f[0]},
-        sine: {match: /^sin\s*\(\s*(\S+)\s+(\S+)\s+(\S+?)\s*\)$/i, fields: [['offset', '0'], ['amplitude', '5'], ['frequency', '1k']],
+        sine: {match: /^sin\s*\(\s*(\S+)\s+(\S+)\s+(\S+?)\s*\)$/i,
+            fields: [['offset', '0'], ['amplitude', '5'], ['frequency', '1k']],
             write: (f) => `SIN(${f.join(' ')})`},
         pulse: {match: /^pulse\s*\(\s*(\S+)\s+(\S+)\s+0\s+\S+\s+\S+\s+(\S+)\s+(\S+?)\s*\)$/i,
             fields: [['low', '0'], ['high', '5'], ['ontime', '5m'], ['period', '10m']],
@@ -24,14 +39,16 @@ define(['filter_ngspice/schematic'], function(S) {
                 const edge = (S.spiceNumber(f[3]) / 1e5 || 1e-9).toExponential(0);
                 return `PULSE(${f[0]} ${f[1]} 0 ${edge} ${edge} ${f[2]} ${f[3]})`;
             }},
-        ac: {match: /^dc\s+(\S+)\s+ac\s+(\S+)$/i, fields: [['level', '0'], ['acamplitude', '1']], write: (f) => `DC ${f[0]} AC ${f[1]}`},
+        ac: {match: /^dc\s+(\S+)\s+ac\s+(\S+)$/i, fields: [['level', '0'], ['acamplitude', '1']],
+            write: (f) => `DC ${f[0]} AC ${f[1]}`},
         custom: {match: /^(.*)$/, fields: [['spicetext', '']], write: (f) => f[0]},
     };
 
     const stepOf = (stop, count) => ((S.spiceNumber(stop) || 1e-3) / count).toExponential(2);
     const ANALYSES = {
         op: {match: /^\.op$/i, fields: [], write: () => '.op'},
-        tran: {match: /^\.tran\s+\S+\s+(\S+)(?:\s+0\s+\S+)?(\s+uic)?$/i, fields: [['stoptime', '5m'], ['startempty', ' uic', 'check']],
+        tran: {match: /^\.tran\s+\S+\s+(\S+)(?:\s+0\s+\S+)?(\s+uic)?$/i,
+            fields: [['stoptime', '5m'], ['startempty', ' uic', 'check']],
             write: (f) => `.tran ${stepOf(f[0], 500)} ${f[0]} 0 ${stepOf(f[0], 500)}${f[1] ? ' uic' : ''}`},
         acsweep: {match: /^\.ac\s+dec\s+\d+\s+(\S+)\s+(\S+)$/i, fields: [['fromfrequency', '1'], ['tofrequency', '100k']],
             write: (f) => `.ac dec 40 ${f[0]} ${f[1]}`},
@@ -65,7 +82,8 @@ define(['filter_ngspice/schematic'], function(S) {
 
     const symbol = (type, colour) => {
         const t = S.TYPES[type];
-        const g = svgEl('g', {fill: 'none', stroke: colour, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+        const g = svgEl('g', {fill: 'none', stroke: colour, 'stroke-width': 2,
+            'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
         g.append(svgEl('path', {d: t.path}));
         if (t.fill) {
             g.append(svgEl('path', {d: t.fill, fill: colour, 'stroke-width': 1}));
@@ -82,8 +100,7 @@ define(['filter_ngspice/schematic'], function(S) {
                 ac: () => `AC ${f[1]}${unit}`, custom: () => part.value.slice(0, 18)}[key]();
         }
         const unit = {R: '\u03a9', C: 'F', L: 'H', ZENER: 'V'}[part.type] || '';
-        return ['NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP', 'D', 'LED', 'AM'].includes(part.type) ? '' :
-            (unit ? S.cleanNumber(S.split(part).value).replace('meg', 'M') + unit : '');
+        return unit ? S.cleanNumber(S.split(part).value).replace('meg', 'M') + unit : '';
     };
 
     // What was copied last. Boards that share it also use the clipboard of the computer; others keep it in this page.
@@ -170,7 +187,8 @@ define(['filter_ngspice/schematic'], function(S) {
      * @param {Object} texts Language strings
      * @param {Function} onChange Called with the text of the drawing after each change
      * @param {Object} options {readonly, lock: keep the parts of original, allowed: types that can be added, or null,
-     *     page: part of a page and not of a question, share: use the clipboard of the computer, fixed: only the values of the parts and the analysis can change}
+     *     page: part of a page and not of a question, share: use the clipboard of the computer, fixed: only the values
+     *     of the parts and the analysis can change}
      * @returns {Object} {root, palette, reset, circuit}
      */
     const create = (original, saved, texts, onChange, options) => {
@@ -193,7 +211,8 @@ define(['filter_ngspice/schematic'], function(S) {
         palette.style.gap = '4px';
         palette.setAttribute('role', 'group');
         palette.setAttribute('aria-label', texts.parts);
-        const svg = svgEl('svg', {viewBox: `0 0 ${S.WIDTH * GRID} ${S.HEIGHT * GRID}`, width: '100%', tabindex: 0, role: 'application',
+        const svg = svgEl('svg', {viewBox: `0 0 ${S.WIDTH * GRID} ${S.HEIGHT * GRID}`, width: '100%', tabindex: 0,
+            role: 'application',
             'aria-label': texts.board, style: 'background:#fff;border:1px solid #cbd5e1;border-radius:6px;touch-action:none;' +
             'user-select:none;font:12px sans-serif;display:block'});
         const patternId = 'ngspice-grid-' + Math.random().toString(36).slice(2);
@@ -219,6 +238,21 @@ define(['filter_ngspice/schematic'], function(S) {
         let hold = null;
         const touches = new Map();
         const zoomed = () => view.w < FULL - 0.5;
+        const drawingCursor = () => {
+            if (panMode) {
+                return 'grab';
+            }
+            return tool === 'select' ? 'default' : 'crosshair';
+        };
+        const hintText = () => {
+            if (options.fixed || notice) {
+                return options.fixed ? texts.hintsim : notice;
+            }
+            if (S.TYPES[tool] || draft) {
+                return S.TYPES[tool] ? texts.hintplace : texts.hintwire;
+            }
+            return circuit.parts.length ? texts.hint : texts.hintempty;
+        };
 
         const setView = (x, y, w) => {
             const width = Math.max(FULL / MAX_ZOOM, Math.min(FULL, w));
@@ -237,7 +271,7 @@ define(['filter_ngspice/schematic'], function(S) {
                 svg.style.touchAction = zoomed() ? 'none' : 'pan-x pan-y';
                 svg.style.cursor = zoomed() ? 'grab' : 'default';
             } else {
-                svg.style.cursor = panMode ? 'grab' : tool === 'select' ? 'default' : 'crosshair';
+                svg.style.cursor = drawingCursor();
             }
         };
         // Zooms and keeps one point, in drawing units, where it is on the screen.
@@ -264,7 +298,8 @@ define(['filter_ngspice/schematic'], function(S) {
 
         // Given parts can be moved and turned, but not changed or deleted.
         const given = options.lock ? S.parse(original).parts : [];
-        const alike = (list, part) => list.filter((p) => p.type === part.type && p.name === part.name && p.value === part.value).length;
+        const alike = (list, part) => list.filter((p) =>
+            p.type === part.type && p.name === part.name && p.value === part.value).length;
         const isGiven = (part) => {
             const n = alike(given, part);
             return n > 0 && alike(circuit.parts, part) <= n;
@@ -348,9 +383,10 @@ define(['filter_ngspice/schematic'], function(S) {
                 done.add(name);
                 const [p, q] = S.wirePath(w);
                 const upright = p[0] === q[0];
-                layer.append(svgEl('text', {x: (p[0] + q[0]) / 2 * GRID + (upright ? 5 : 0), y: (p[1] + q[1]) / 2 * GRID - (upright ? 0 : 5),
-                    'text-anchor': upright ? 'start' : 'middle', fill: '#7e22ce', 'font-size': 11, stroke: '#fff', 'stroke-width': 3,
-                    'paint-order': 'stroke'}, name));
+                const [x, y] = [(p[0] + q[0]) / 2 * GRID, (p[1] + q[1]) / 2 * GRID];
+                layer.append(svgEl('text', {x: x + (upright ? 5 : 0), y: y - (upright ? 0 : 5),
+                    'text-anchor': upright ? 'start' : 'middle', fill: '#7e22ce', 'font-size': 11,
+                    stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, name));
             });
             if (draft && !S.same(draft.a, draft.b)) {
                 layer.append(drawWire(S.chooseCorner(circuit, {a: draft.a, b: draft.b}), PICK, '5 4'));
@@ -368,13 +404,13 @@ define(['filter_ngspice/schematic'], function(S) {
             copyButton.disabled = !count();
             deleteButton.disabled = cutButton.disabled = !selected.wires.length && selected.parts.every(isGiven);
             if (!options.fixed && !options.readonly) {
-                svg.style.cursor = panMode ? 'grab' : tool === 'select' ? 'default' : 'crosshair';
+                svg.style.cursor = drawingCursor();
             }
             palette.querySelectorAll('[data-tool]').forEach((b) => {
                 b.setAttribute('aria-pressed', String(b.dataset.tool === tool));
                 b.style.background = b.dataset.tool === tool ? '#dbeafe' : '#fff';
             });
-            hint.textContent = options.fixed ? texts.hintsim : notice ? notice : S.TYPES[tool] ? texts.hintplace : draft ? texts.hintwire : circuit.parts.length ? texts.hint : texts.hintempty;
+            hint.textContent = hintText();
         };
 
         const field = (labelText, value, onInput, options) => {
@@ -447,7 +483,8 @@ define(['filter_ngspice/schematic'], function(S) {
                             return;
                         }
                         const words = circuit.analysis.split(/\s+/);
-                        circuit.analysis = words.map((w, i) => (i && w.toUpperCase() === part.name.toUpperCase() ? v : w)).join(' ');
+                        const old = part.name.toUpperCase();
+                        circuit.analysis = words.map((w, i) => (i && w.toUpperCase() === old ? v : w)).join(' ');
                         part.name = v;
                         commit();
                     }));
@@ -665,9 +702,12 @@ define(['filter_ngspice/schematic'], function(S) {
             pasted = {text, count: pasted.text === text ? pasted.count + 1 : 1};
             const box = bounds(parts, wires);
             const empty = !circuit.parts.length && !circuit.wires.length;
-            const wanted = empty ? [0, 0] : atMouse && pointer ?
-                [pointer[0] - Math.round((box[0] + box[2]) / 2), pointer[1] - Math.round((box[1] + box[3]) / 2)] :
-                [2 * pasted.count, 2 * pasted.count];
+            let wanted = [2 * pasted.count, 2 * pasted.count];
+            if (empty) {
+                wanted = [0, 0];
+            } else if (atMouse && pointer) {
+                wanted = [pointer[0] - Math.round((box[0] + box[2]) / 2), pointer[1] - Math.round((box[1] + box[3]) / 2)];
+            }
             const goal = fit(box, ...wanted);
             // The nearest place where the copy does not connect to anything by accident.
             let best = null;
@@ -725,9 +765,12 @@ define(['filter_ngspice/schematic'], function(S) {
         const commandProblems = () => circuit.commands.map((c) => {
             const word = c.split(/\s+/)[0].toLowerCase();
             const limited = options.fixed || !options.page;
-            const key = /^\.(op|tran|ac|dc|noise|tf|pz|disto|sens|sp)$/.test(word) ? 'commandanalysis' :
-                /^\.(end|control|endc|include|inc|lib|endl|title)$/.test(word) ? 'commandforbidden' :
-                limited && !/^([.*+]|plot$)/.test(word) ? 'commanddot' : '';
+            let key = limited && !/^([.*+]|plot$)/.test(word) ? 'commanddot' : '';
+            if (/^\.(op|tran|ac|dc|noise|tf|pz|disto|sens|sp)$/.test(word)) {
+                key = 'commandanalysis';
+            } else if (/^\.(end|control|endc|include|inc|lib|endl|title)$/.test(word)) {
+                key = 'commandforbidden';
+            }
             return key ? texts[key].replace('%', () => c) : '';
         }).filter((t) => t);
 
@@ -818,7 +861,8 @@ define(['filter_ngspice/schematic'], function(S) {
                 zoomAt(next.size / hold.pinch.size, place(...next.middle));
                 hold.pinch = next;
             } else if (hold.from) {
-                setView(hold.view.x - (e.clientX - hold.from[0]) / hold.scale, hold.view.y - (e.clientY - hold.from[1]) / hold.scale, view.w);
+                setView(hold.view.x - (e.clientX - hold.from[0]) / hold.scale,
+                    hold.view.y - (e.clientY - hold.from[1]) / hold.scale, view.w);
                 svg.style.cursor = 'grabbing';
             }
         });
@@ -846,6 +890,7 @@ define(['filter_ngspice/schematic'], function(S) {
             space = false;
         });
 
+        // eslint-disable-next-line complexity
         svg.addEventListener('pointerdown', (e) => {
             if (e.button || options.readonly) {
                 return;
@@ -893,7 +938,7 @@ define(['filter_ngspice/schematic'], function(S) {
             const inGroup = selected.parts.includes(hit) || selected.wires.includes(hit);
             if (e.shiftKey && hit) {
                 // Adds to the selection, or takes away from it.
-                const toggle = (list, item) => (!item ? list : list.includes(item) ? list.filter((x) => x !== item) : list.concat(item));
+                const toggle = (list, item) => (list.includes(item) ? list.filter((x) => x !== item) : list.concat(item || []));
                 pick(toggle(selected.parts, part), toggle(selected.wires, wire));
             } else if (hit) {
                 const group = inGroup && count() > 1;
@@ -901,11 +946,13 @@ define(['filter_ngspice/schematic'], function(S) {
                     pick(part ? [part] : [], wire ? [wire] : []);
                 }
                 if (part || group) {
-                    drag = {parts: selected.parts.map((p) => circuit.parts.indexOf(p)), wires: selected.wires.map((w) => circuit.wires.indexOf(w)),
+                    drag = {parts: selected.parts.map((p) => circuit.parts.indexOf(p)),
+                        wires: selected.wires.map((w) => circuit.wires.indexOf(w)),
                         from: grid, before: S.serialize(circuit), moved: false, only: group ? [part, wire] : null};
                 }
             } else {
-                marquee = {from: exact, to: exact, parts: e.shiftKey ? selected.parts : [], wires: e.shiftKey ? selected.wires : []};
+                marquee = {from: exact, to: exact, parts: e.shiftKey ? selected.parts : [],
+                    wires: e.shiftKey ? selected.wires : []};
                 pick(marquee.parts, marquee.wires);
             }
             refresh();
@@ -916,7 +963,8 @@ define(['filter_ngspice/schematic'], function(S) {
                 return;
             }
             if (options.fixed) {
-                svg.style.cursor = partNear(locate(e).exact) ? 'pointer' : zoomed() ? 'grab' : 'default';
+                const free = zoomed() ? 'grab' : 'default';
+                svg.style.cursor = partNear(locate(e).exact) ? 'pointer' : free;
                 return;
             }
             const {exact, grid} = locate(e);
@@ -1005,6 +1053,7 @@ define(['filter_ngspice/schematic'], function(S) {
             }
         });
 
+        // eslint-disable-next-line complexity
         svg.addEventListener('keydown', (e) => {
             const key = e.key.toLowerCase();
             const arrows = {arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1]};

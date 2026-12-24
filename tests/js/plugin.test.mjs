@@ -1,0 +1,88 @@
+// Tests of the drawings, the plot commands and ngspice itself. Run: node --test tests/js/*.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {load, simulate} from './load.mjs';
+
+const S = load('schematic');
+const P = load('plots');
+
+const DIVIDER = `part V V1 5 8 0 12
+part GND - 5 12 0
+part LABEL - 14 8 0 out
+part R R1 9 6 0 1k
+part R R2 14 10 1 2k
+wire 5 10 5 12 h
+wire 5 6 7 6 h
+wire 11 6 14 8 h
+wire 14 12 5 12 h
+.op`;
+
+const near = (value, expected, tolerance) => assert.ok(Math.abs(value - expected) <= tolerance, `${value} is not ${expected}`);
+
+test('a drawing keeps its text', () => {
+    assert.equal(S.serialize(S.parse(DIVIDER)), DIVIDER);
+});
+
+test('a drawn voltage divider gives 8 V', async() => {
+    const {netlist, problems} = S.netlist(S.parse(DIVIDER));
+    assert.deepEqual(problems, []);
+    near((await simulate(netlist)).value('v(out)'), 8, 1e-6);
+});
+
+test('an RC circuit follows the theory', async() => {
+    const {values} = await simulate('RC\nV1 in 0 PULSE(0 5 0 1n 1n 10m 20m)\nR1 in out 1k\nC1 out 0 1u\n.tran 10u 5m 0 10u\n.end');
+    const time = values('time');
+    const out = values('v(out)');
+    time.forEach((t, i) => near(out[i], 5 * (1 - Math.exp(-t / 1e-3)), 5e-3));
+});
+
+test('an inverting amplifier with an op-amp gives -5 V', async() => {
+    const {netlist, problems} = S.netlist(S.parse(`part OPAMP XU1 20 10 0 15
+part GND - 17 11 0
+part V V1 5 11 0 0.5
+part GND - 5 13 0
+part R R1 10 9 0 1k
+part R R2 20 5 0 10k
+part LABEL - 23 10 0 out
+wire 5 9 8 9
+wire 12 9 17 9
+wire 17 9 18 5 v
+wire 22 5 23 10
+.op`));
+    assert.deepEqual(problems, []);
+    near((await simulate(netlist)).value('v(out)'), -5, 5e-3);
+});
+
+test('mistakes in a drawing are found', () => {
+    const problems = (text) => S.netlist(S.parse(text)).problems.map((p) => p[0]);
+    assert.deepEqual(problems('.op'), ['noparts']);
+    assert.ok(problems(DIVIDER.replace(/^part GND.*\n/m, '')).includes('noground'));
+    assert.ok(problems(DIVIDER.replace('wire 5 6 7 6 h\n', '')).includes('openpin'));
+    assert.ok(problems(DIVIDER.replace('0 1k', '0 1k V=8')).includes('badvalue'));
+    assert.ok(problems(DIVIDER.replace('R R2', 'R V9')).includes('badname'));
+});
+
+test('extra SPICE lines are left out unless asked for', () => {
+    const circuit = S.parse(`spice .meas tran top MAX v(out)\nspice plot v(out)\n${DIVIDER}`);
+    assert.ok(!/meas|plot/.test(S.netlist(circuit).netlist));
+    assert.match(S.netlist(circuit, true).netlist, /\n\.meas tran top MAX v\(out\)\n\.plot v\(out\)\n/);
+});
+
+test('numbers are read as people write them', () => {
+    Object.entries({'4,7k': 4700, '10 \u00b5F': 1e-5, '1M': 1e6, '1meg': 1e6, '100n': 1e-7, '330 ohm': 330})
+        .forEach(([text, number]) => near(S.spiceNumber(S.cleanNumber(text)), number, number * 1e-9));
+});
+
+test('plot commands are read, and unsafe ones refused', () => {
+    const read = (line) => P.read(`Title\n${line}\n.end`);
+    assert.deepEqual(read('plot v(in) - v(out) i(v1)').plots[0].expressions, ['v(in) - v(out)', 'i(v1)']);
+    const plot = read('.plot tran v(out) vs v(in) title "Curve" xlimit 0 5').plots[0];
+    assert.deepEqual([plot.vs, plot.title, plot.xlimit], ['v(in)', 'Curve', ['0', '5']]);
+    ['plot', 'plot v(a', 'plot v(a);quit', 'plot `ls`'].forEach((line) => assert.equal(read(line).wrong.length, 1, line));
+    assert.equal(P.read('Plot of a circuit\n.op').plots.length, 0);
+});
+
+test('plots get the right unit', () => {
+    Object.entries({'v(in)-v(out)': 'V', '-v(a)*i(v1)': 'W', 'v(a)/i(v1)': '\u03a9', 'i(v1)': 'A', 'db(v(out))': 'dB',
+        'ph(v(out))': '\u00b0', 'v(out)/v(in)': ''}).forEach(([expression, unit]) => assert.equal(P.unitOf(expression), unit, expression));
+});

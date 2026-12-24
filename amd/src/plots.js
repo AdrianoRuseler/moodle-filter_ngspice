@@ -1,10 +1,24 @@
-// This program is free software: you can redistribute it and/or modify it under the terms of the
-// GNU General Public License as published by the Free Software Foundation, version 3 or later.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Reads plot commands: plot v(in)-v(out) i(v1) vs v(in) title "Input" xlimit 0 1m ylimit 0 5
  *
- * @module filter_ngspice/plots
+ * @module     filter_ngspice/plots
+ * @copyright  2026 Adriano Ruseler
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define([], function() {
     const WORDS = {title: 1, xlabel: 1, ylabel: 1, xlimit: 2, xl: 2, ylimit: 2, yl: 2};
@@ -42,6 +56,7 @@ define([], function() {
     };
 
     // The unit of an expression, where it is clear. Empty otherwise.
+    // eslint-disable-next-line complexity
     const unitOf = (expression) => {
         const e = expression.toLowerCase().replace(/\s+/g, '');
         if (/\b(gt|lt|ge|le|eq|ne|and|or|not|mod)\b/i.test(expression)) {
@@ -72,13 +87,16 @@ define([], function() {
             if (times && !over) {
                 return 'W';
             }
-            return over && !times ? (/v\(.*\/.*(i\(|@)/.test(e) ? '\u03a9' : 'S') : '';
+            if (over && !times) {
+                return /v\(.*\/.*(i\(|@)/.test(e) ? '\u03a9' : 'S';
+            }
         }
         return '';
     };
 
+    // eslint-disable-next-line complexity
     const readPlot = (text) => {
-        // ngspice takes > and < for files, but knows the words gt and lt.
+        // The program ngspice takes > and < for files, but knows the words gt and lt.
         const swap = {'>=': ' ge ', '<=': ' le ', '<>': ' ne ', '>': ' gt ', '<': ' lt '};
         const words = split(text.replace(/("[^"]*"|'[^']*')|>=|<=|<>|>|</g, (m, quoted) => quoted || swap[m]));
         if (!words) {

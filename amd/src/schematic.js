@@ -1,5 +1,17 @@
-// This program is free software: you can redistribute it and/or modify it under the terms of the
-// GNU General Public License as published by the Free Software Foundation, version 3 or later.
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Circuits as drawings: reading and writing them, finding the nodes and writing the SPICE netlist. No page code here.
@@ -11,7 +23,9 @@
  *   .tran 10u 5m                      the analysis
  *   spice .meas tran top MAX v(out)   an extra line for the simulation in the browser. Never used for grading.
  *
- * @module filter_ngspice/schematic
+ * @module     filter_ngspice/schematic
+ * @copyright  2026 Adriano Ruseler
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define([], function() {
     const WIDTH = 40;
@@ -76,7 +90,8 @@ define([], function() {
     };
 
     const join = (part, value, model) => {
-        const m = model.replace(/(\d),(\d)/g, '$1.$2').replace(/[\u00b5\u03bc]/g, 'u').replace(/\s*=\s*/g, '=').replace(/[\s,;|]+/g, ' ').trim();
+        const m = model.replace(/(\d),(\d)/g, '$1.$2').replace(/[\u00b5\u03bc]/g, 'u')
+            .replace(/\s*=\s*/g, '=').replace(/[\s,;|]+/g, ' ').trim();
         if (part.type.endsWith('MOS')) {
             return m || MODELS[part.type].preset;
         }
@@ -160,7 +175,8 @@ define([], function() {
                 const path = wirePath(wire);
                 path.slice(1).forEach((q, i) => {
                     const p = path[i];
-                    if (Math.max(p[0], q[0]) > l && Math.min(p[0], q[0]) < r && Math.max(p[1], q[1]) > t && Math.min(p[1], q[1]) < b) {
+                    if (Math.max(p[0], q[0]) > l && Math.min(p[0], q[0]) < r &&
+                            Math.max(p[1], q[1]) > t && Math.min(p[1], q[1]) < b) {
                         sum += 5;
                     }
                 });
@@ -240,7 +256,8 @@ define([], function() {
                 circuit.commands.push(line.slice(5).trim());
             } else if (words[0] === 'part' && Object.keys(TYPES).includes(words[1]) && inside(+words[3], +words[4])) {
                 circuit.parts.push({type: words[1], name: words[2], x: +words[3], y: +words[4],
-                    turn: (parseInt(words[5], 10) || 0) & 3, mirror: /m/.test(words[5] || ''), value: words.slice(6).join(' ')});
+                    turn: Math.abs(parseInt(words[5], 10) || 0) % 4, mirror: /m/.test(words[5] || ''),
+                    value: words.slice(6).join(' ')});
             } else if (words[0] === 'wire' && inside(+words[1], +words[2]) && inside(+words[3], +words[4])) {
                 circuit.wires.push({a: [+words[1], +words[2]], b: [+words[3], +words[4]], first: words[5] === 'v' ? 'v' : 'h'});
             }
@@ -249,7 +266,8 @@ define([], function() {
     };
 
     const serialize = (circuit) => [
-        ...circuit.parts.map((p) => `part ${p.type} ${p.name || '-'} ${p.x} ${p.y} ${p.turn}${p.mirror ? 'm' : ''} ${p.value}`.trim()),
+        ...circuit.parts.map((p) =>
+            `part ${p.type} ${p.name || '-'} ${p.x} ${p.y} ${p.turn}${p.mirror ? 'm' : ''} ${p.value}`.trim()),
         ...circuit.wires.map((w) => `wire ${w.a.join(' ')} ${w.b.join(' ')} ${w.first}`),
         ...(circuit.commands || []).map((c) => `spice ${c}`),
         circuit.analysis,
@@ -289,9 +307,9 @@ define([], function() {
         };
         circuit.parts.forEach((part) => {
             pinsOf(part).forEach((p) => find(String(p)));
-            const name = part.type === 'GND' ? '0' : part.type === 'LABEL' ? labelName(part.value) : '';
-            if (name) {
-                connect(pinsOf(part)[0], 'name ' + name);
+            const name = {GND: () => '0', LABEL: () => labelName(part.value)}[part.type] || (() => '');
+            if (name()) {
+                connect(pinsOf(part)[0], 'name ' + name());
             }
         });
         const labels = circuit.parts.filter((p) => p.type === 'LABEL').map((p) => labelName(p.value)).filter((n) => n);
@@ -334,7 +352,7 @@ define([], function() {
             lines.push(`B1 0 y I=${slew * 1e-9}*tanh(${speed / slew}*${input})`, 'C1 y 0 1n', `R1 y 0 ${gain / speed / 1e-9}`,
                 'D1 y high CLAMP', `V1 high 0 ${limit}`, 'D2 low y CLAMP', `V2 low 0 ${-limit}`, '.model CLAMP D(IS=1e-12 N=0.05)');
         } else {
-            // tanh bends well below the limit, which matters only when the gain is low: then a sharper corner is used.
+            // The function tanh bends well below the limit, which matters only when the gain is low: then a sharper corner is used.
             const x = `${gain}*${input}/${limit}`;
             const output = gain < 1e4 ? `${gain}*${input}/(1+abs(${x})^20)^0.05` : `${limit}*tanh(${x})`;
             lines.push(`B1 x 0 V=${output}`, 'R1 x y 1', 'C1 y 0 10n');
@@ -365,6 +383,7 @@ define([], function() {
         const lines = [];
         const models = {};
         const seen = new Set();
+        // eslint-disable-next-line complexity
         real.forEach((p) => {
             // A drawing sent to a server can be forged: a resistor called V9 would be a source in SPICE.
             if (!new RegExp(`^${TYPES[p.type].prefix}\\w*$`, 'i').test(p.name) || seen.has(p.name.toUpperCase())) {
@@ -426,9 +445,10 @@ define([], function() {
                 problems.push(['nosweepsource', source]);
             }
         }
-        return {netlist: ['Circuit from drawing', ...lines, ...(withCommands ? (circuit.commands || []).map((c) => c.replace(/^plot\b/i, '.plot')) : []), circuit.analysis, '.end'].join('\n'), problems, nodes};
+        const commands = withCommands ? (circuit.commands || []).map((c) => c.replace(/^plot\b/i, '.plot')) : [];
+        return {netlist: ['Circuit from drawing', ...lines, ...commands, circuit.analysis, '.end'].join('\n'), problems, nodes};
     };
 
-    return {WIDTH, HEIGHT, TYPES, MODELS, split, join, spiceNumber, cleanNumber, pinsOf, boxOf, same, wirePath, wireDistance, chooseCorner, tidy,
-        change, parse, serialize, freeName, netlist};
+    return {WIDTH, HEIGHT, TYPES, MODELS, split, join, spiceNumber, cleanNumber, pinsOf, boxOf, same, wirePath, wireDistance,
+        chooseCorner, tidy, change, parse, serialize, freeName, netlist};
 });
