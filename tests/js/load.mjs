@@ -13,14 +13,17 @@ export const load = (name) => {
 
 let engine = null;
 
-// Runs a netlist in the ngspice of the plugin. value(name) gives the last value of a signal.
-export const simulate = async(netlist) => {
+// Runs a netlist in the ngspice of the plugin. value(name) gives the last value of a signal. The expressions of plot commands
+// are calculated as in vendor/worker.js.
+export const simulate = async(netlist, expressions = []) => {
     if (!engine) {
         engine = new Simulation();
         await engine.start();
     }
     engine.setNetList(`${netlist}\n`);
+    engine.commandList.splice(engine.commandList.indexOf('write out.raw'), 0,
+        ...[].concat(...expressions.map((e, i) => [`let ngplot${i} = ${e}`, `settype voltage ngplot${i}`])));
     const result = await engine.runSim();
     const values = (name) => Array.from(result.data.find((d) => d.name === name).values);
-    return {result, values, value: (name) => values(name).at(-1)};
+    return {result, errors: engine.getError(), info: engine.getInfo(), values, value: (name) => values(name).at(-1)};
 };

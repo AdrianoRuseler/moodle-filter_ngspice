@@ -162,12 +162,11 @@ define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter
                 values.push(v);
                 shown.push(withUnit(v, unit));
             };
-            result.data.forEach((d) => {
-                const v = d.values[0];
-                add(d.name, typeof v === 'object' ? Math.hypot(v.real, v.img) : v, units[d.type] || '');
-            });
+            // A complex value is shown by its size, but one without an imaginary part keeps its sign.
+            const single = (v) => (typeof v === 'object' ? v.img && Math.hypot(v.real, v.img) || v.real : v);
+            result.data.forEach((d) => add(d.name, single(d.values[0]), units[d.type] || ''));
             [].concat(...wanted.map((p) => p.items)).filter((item) => item.data)
-                .forEach((item) => add(item.name, item.data.values[0], Plots.unitOf(item.name)));
+                .forEach((item) => add(item.name, single(item.data.values[0]), Plots.unitOf(item.name)));
             const place = el('div');
             place.style.maxWidth = '420px';
             out.append(place);

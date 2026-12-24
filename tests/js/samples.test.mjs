@@ -1,0 +1,44 @@
+// Runs every circuit of the folder samples. Run: node --test tests/js/*.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readdirSync, readFileSync} from 'node:fs';
+import {load, simulate} from './load.mjs';
+
+const S = load('schematic');
+const P = load('plots');
+const folder = new URL('../../samples/', import.meta.url);
+const files = readdirSync(folder, {recursive: true}).map(String).filter((name) => name.endsWith('.md')).sort();
+const text = (html) => html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+files.forEach((file) => {
+    const source = readFileSync(new URL(file, folder), 'utf8');
+    const blocks = [...source.matchAll(/```html\n<pre class="ngspice-(\w+)">([\s\S]*?)<\/pre>\n```/g)];
+    test(`${file} has only complete blocks`, () => {
+        assert.equal(blocks.length, (source.match(/^```html$/gm) || []).length);
+    });
+    blocks.forEach(([, kind, code], number) => {
+        test(`${file}, circuit ${number + 1}`, {timeout: 20000}, async() => {
+            let circuit = text(code);
+            if (kind === 'draw') {
+                const drawing = S.netlist(S.parse(circuit), true);
+                assert.deepEqual(drawing.problems, []);
+                circuit = drawing.netlist;
+            }
+            const {netlist, plots, wrong} = P.read(circuit);
+            assert.deepEqual(wrong, []);
+            const expressions = [].concat(...plots.map((p) => p.expressions.concat(p.vs || [])));
+            const {result, errors, info} = await simulate(netlist, expressions);
+            // Notes, such as a missing DC value, are not mistakes.
+            assert.deepEqual(errors.filter((line) => line.trim() && !/^Note: /.test(line)), []);
+            assert.ok(result.numPoints > 0);
+            expressions.forEach((e, i) => assert.ok(result.data.some((d) => new RegExp(`ngplot${i}\\b`).test(d.name)), e));
+            const measured = netlist.match(/^\.meas\w*\s+\w+\s+\w+/gim) || [];
+            measured.forEach((line) => assert.match(info, new RegExp(`^${line.split(/\s+/)[2]}\\s+=\\s+[-+\\d]`, 'im')));
+            if (process.env.SHOW) {
+                console.log(`\n## ${file} ${number + 1}`, result.numPoints, info.split('\n').filter((l) => / = /.test(l) && !/TEMP/.test(l)).join('\n'));
+                const v = (q) => (typeof q === 'object' ? `${q.real.toPrecision(5)},${q.img.toPrecision(5)}` : q.toPrecision(5));
+                console.log(result.data.slice(0, 26).map((d) => `${d.name} ${v(d.values[0])} .. ${v(d.values.at(-1))}`).join('; '));
+            }
+        });
+    });
+});
