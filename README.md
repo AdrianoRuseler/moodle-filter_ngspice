@@ -25,6 +25,9 @@ In the HTML source of a page:
 The first line is always the title. Include one analysis: .op, .dc, .ac or .tran. The folder [samples](samples/README.md) has
 circuits to copy for every analysis and every extra SPICE line.
 
+The netlist is coloured while it is edited: the title, comments, part names, nodes, values, models and dot commands each have
+their own colour. No setting is needed.
+
 Tick the boxes under a plot to show or hide signals. Point at a curve to read its values. The plots use the Chart.js that comes with Moodle. "Show data points" lists the
 numbers behind the plots in a table (Tabulator) that can be sorted and copied to a spreadsheet; an .op analysis gives such a table at once.
 "Download CSV" saves the same numbers with twelve digits, and with the separators of the person's language, for a spreadsheet.

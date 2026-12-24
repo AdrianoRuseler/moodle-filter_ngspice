@@ -25,3 +25,113 @@
 .filter-ngspice-table .tabulator .tabulator-range-overlay .tabulator-range {
     border-color: var(--bs-primary, var(--primary, #0f6cbf));
 }
+
+/* Netlists: a text area with transparent letters over a copy with colours. Both need the same font, borders and line breaks. */
+.filter-ngspice-code {
+    position: relative;
+}
+
+.filter-ngspice-code .form-control {
+    font-family: monospace;
+    letter-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    tab-size: 8;
+}
+
+.filter-ngspice-code .filter-ngspice-code-back {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
+    overflow: hidden;
+}
+
+.filter-ngspice-code .filter-ngspice-code-area,
+.filter-ngspice-code .filter-ngspice-code-area:focus {
+    position: relative;
+    color: transparent;
+    background: transparent;
+    caret-color: var(--bs-body-color, #1d2125);
+}
+
+.filter-ngspice-code .filter-ngspice-code-area::selection {
+    color: transparent;
+    background: rgba(15, 108, 191, 0.3);
+}
+
+.filter-ngspice-title {
+    color: #7e22ce;
+}
+
+.filter-ngspice-comment {
+    color: #5b6776;
+}
+
+.filter-ngspice-command,
+.filter-ngspice-keyword {
+    color: #b91c1c;
+}
+
+.filter-ngspice-part {
+    color: #0b5394;
+}
+
+.filter-ngspice-node {
+    color: #0e6f86;
+}
+
+.filter-ngspice-number {
+    color: #b13c0a;
+}
+
+.filter-ngspice-model,
+.filter-ngspice-function {
+    color: #6d3fc0;
+}
+
+.filter-ngspice-param,
+.filter-ngspice-string {
+    color: #166534;
+}
+
+[data-bs-theme="dark"] .filter-ngspice-title,
+[data-bs-theme="dark"] .filter-ngspice-model,
+[data-bs-theme="dark"] .filter-ngspice-function {
+    color: #d8b4fe;
+}
+
+[data-bs-theme="dark"] .filter-ngspice-comment {
+    color: #a3adba;
+}
+
+[data-bs-theme="dark"] .filter-ngspice-command,
+[data-bs-theme="dark"] .filter-ngspice-keyword {
+    color: #fca5a5;
+}
+
+[data-bs-theme="dark"] .filter-ngspice-part {
+    color: #93c5fd;
+}
+
+[data-bs-theme="dark"] .filter-ngspice-node {
+    color: #67e8f9;
+}
+
+[data-bs-theme="dark"] .filter-ngspice-number {
+    color: #fdba74;
+}
+
+[data-bs-theme="dark"] .filter-ngspice-param,
+[data-bs-theme="dark"] .filter-ngspice-string {
+    color: #86efac;
+}
+
+/* High contrast: the browser chooses the colours, so the text area shows its own letters. */
+@media (forced-colors: active) {
+    .filter-ngspice-code .filter-ngspice-code-back {
+        display: none;
+    }
+}
