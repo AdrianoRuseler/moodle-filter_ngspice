@@ -22,25 +22,25 @@
  */
 define(['core/str', 'filter_ngspice/schematic', 'filter_ngspice/editor', 'filter_ngspice/plots',
     'filter_ngspice/chart', 'filter_ngspice/numbers', 'filter_ngspice/datagrid', 'filter_ngspice/csv',
-    'filter_ngspice/log', 'filter_ngspice/special', 'filter_ngspice/highlight'],
-function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Special, Highlight) {
+    'filter_ngspice/log', 'filter_ngspice/special', 'filter_ngspice/highlight', 'filter_ngspice/logic'],
+function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Special, Highlight, Logic) {
     const withUnit = Numbers.withUnit;
     const spiceNumber = Schematic.spiceNumber;
     const TIMEOUT = 30000;
     const COLOURS = ['#0f6cbf', '#c2410c', '#15803d', '#7e22ce', '#b91c1c', '#0e7490'];
     const STRINGS = [
         'acamplitude', 'amplitude', 'analysis', 'axisfrequency', 'axistime', 'badmodel', 'badname', 'badplot',
-        'badvalue', 'board', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
+        'badvalue', 'board', 'chip', 'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded',
         'copied', 'copy', 'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'details',
         'downloadcsv', 'downloadlog', 'edit', 'exitfullscreen', 'frequency', 'from', 'fromfrequency', 'fullscreen',
-        'gain', 'givenpart', 'gridhint', 'hidelog', 'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim',
+        'gain', 'gate', 'givenpart', 'gridhint', 'hidelog', 'hidepoints', 'high', 'hint', 'hintempty', 'hintplace', 'hintsim',
         'hintwire', 'imaginarypart', 'inputnoise', 'inputresistance', 'kindac', 'kindacsweep', 'kindcustom', 'kinddc',
         'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level', 'low', 'measurements', 'mirror', 'model',
         'modelexample', 'moveview', 'netlist', 'noacsource', 'nodata', 'nodename', 'nodistortion', 'noground',
         'noparts', 'nopoles', 'nosweepsource', 'nothingtopaste', 'offset', 'ontime', 'openpin', 'outputnoise',
-        'outputresistance', 'partam', 'partc', 'partd', 'partgnd', 'parti', 'partl', 'partlabel', 'partled', 'partname',
+        'outputresistance', 'partam', 'partc', 'partd', 'partgnd', 'parti', 'partic', 'partl', 'partlabel', 'partled', 'partname',
         'partnmos', 'partnpn', 'partopamp', 'partpmos', 'partpnp', 'partr', 'parts', 'partv', 'partzener', 'paste',
-        'pasteskipped', 'period', 'plotfailed', 'realpart', 'redo', 'reset', 'rotate', 'run', 'running',
+        'pasteskipped', 'period', 'pins', 'plotfailed', 'realpart', 'redo', 'reset', 'rotate', 'run', 'running',
         'secondharmonic', 'select', 'selectedcount', 'sensitivity', 'shape', 'showlog', 'showpoints', 'signal',
         'source', 'sparameters', 'spicetext', 'startempty', 'step', 'stoptime', 'supply', 'thirdharmonic', 'timeout',
         'to', 'tofrequency', 'totalnoise', 'undo', 'unit', 'value', 'voltage', 'wire', 'zenervoltage', 'zoom',
@@ -415,7 +415,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
             clear(out);
             out.append(el('p', 'text-muted', texts.running));
             try {
-                const {netlist, plots, wrong} = Plots.read(source().trim() + '\n');
+                const {netlist, plots, wrong} = Plots.read(Logic.complete(source().trim() + '\n'));
                 if (wrong.length) {
                     throw new Error(wrong.map((line) => texts.badplot.replace('%', () => line)).join('\n'));
                 }

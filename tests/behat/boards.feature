@@ -28,6 +28,17 @@ Feature: Simulate circuits in a page
       | page     | Corner  | C1     | 1             | <pre class="ngspice-netlist">RC<br>V1 in 0 DC 0 AC 1<br>R1 in out 1k<br>C1 out 0 100n<br>.ac dec 40 1 1meg<br>.meas ac fc WHEN vdb(out)=-3.0103 FALL=1<br>.end</pre>                                                                            |
       | page     | Noise   | C1     | 1             | <pre class="ngspice-netlist">RC<br>V1 in 0 DC 0 AC 1<br>R1 in out 10k<br>C1 out 0 1n<br>.noise v(out) V1 dec 20 1 10meg<br>.end</pre>                                                                                                           |
 
+  Scenario: A student simulates digital chips
+    Given the following "activities" exist:
+      | activity | name | course | contentformat | content |
+      | page     | Chip | C1     | 1             | <pre class="ngspice-netlist">Chip<br>.param vcc=5<br>V1 in 0 0<br>X1 in out 74HC04<br>R1 out 0 10k<br>.op<br>.end</pre><pre class="ngspice-draw">part V V1 4 10 0 5<br>part GND - 4 12 0<br>part IC XIC1 8 8 0 74HC04<br>part LABEL - 10 8 0 q<br>wire 4 8 6 8 h<br>.op</pre> |
+    And I am on the "Chip" "page activity" page logged in as student1
+    When I click on "Run simulation" "button" in the ".filter-ngspice" "css_element"
+    Then I should see "5 V" in the ".filter-ngspice" "css_element"
+    And "Digital chip (74HC, 74LS)" "button" should exist in the ".filter-ngspice-draw" "css_element"
+    And I click on "Run simulation" "button" in the ".filter-ngspice-draw" "css_element"
+    And I should see "v(q)" in the ".filter-ngspice-draw" "css_element"
+
   Scenario: A student simulates a netlist
     Given I am on the "Netlist" "page activity" page logged in as student1
     When I press "Run simulation"

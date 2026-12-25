@@ -20,12 +20,13 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['filter_ngspice/schematic'], function(S) {
+define(['filter_ngspice/schematic', 'filter_ngspice/logic'], function(S, Logic) {
     const GRID = 20;
     const NS = 'http://www.w3.org/2000/svg';
     const INK = '#1f2937';
     const PICK = '#0f6cbf';
-    const PALETTE = ['R', 'C', 'L', 'V', 'I', 'GND', 'LABEL', 'AM', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP'];
+    const PALETTE = ['R', 'C', 'L', 'V', 'I', 'GND', 'LABEL', 'AM', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP',
+        'IC'];
 
     // Source shapes: how to read the value, its fields with first values, and how to write it.
     const SOURCES = {
@@ -80,8 +81,8 @@ define(['filter_ngspice/schematic'], function(S) {
         return node;
     };
 
-    const symbol = (type, colour) => {
-        const t = S.TYPES[type];
+    const symbol = (part, colour) => {
+        const t = S.shapeOf(part);
         const g = svgEl('g', {fill: 'none', stroke: colour, 'stroke-width': 2,
             'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
         g.append(svgEl('path', {d: t.path}));
@@ -312,10 +313,29 @@ define(['filter_ngspice/schematic'], function(S) {
         const count = () => selected.parts.length + selected.wires.length;
         const selectedPart = () => (count() === 1 && selected.parts[0] || null);
 
+        // The numbers of the pins of a chip, inside its box, with the names of the signals as tooltips.
+        const drawPinNumbers = (part, outer, colour) => {
+            const chip = Logic.find(part.value);
+            if (!chip) {
+                return;
+            }
+            S.pinsOf(part).forEach(([x, y], i) => {
+                const [dx, dy] = [part.x - x, part.y - y];
+                // From the pin into the box: along the row, whichever way the part is turned.
+                const lying = part.turn % 2 === 0;
+                const text = svgEl('text', {x: (x + (lying ? Math.sign(dx) * 1.18 : 0)) * GRID,
+                    y: (y + (lying ? 0 : Math.sign(dy) * 1.18)) * GRID + 3.5,
+                    'text-anchor': 'middle', 'font-size': 10, fill: colour},
+                chip.pins[i].number);
+                text.append(svgEl('title', {}, chip.pins[i].name));
+                outer.append(text);
+            });
+        };
+
         const drawPart = (part, faint) => {
             const colour = selected.parts.includes(part) ? PICK : INK;
             const outer = svgEl('g', {opacity: faint ? 0.4 : 1, 'data-part': part.name});
-            const g = symbol(part.type, colour);
+            const g = symbol(part, colour);
             g.setAttribute('transform', `translate(${part.x * GRID} ${part.y * GRID}) rotate(${part.turn * 90})` +
                 (part.mirror ? ' scale(-1 1)' : ''));
             outer.append(g);
@@ -326,6 +346,18 @@ define(['filter_ngspice/schematic'], function(S) {
                 write(cx + 7, cy - 8, part.value, 'start');
             } else if (part.type === 'OPAMP') {
                 write(cx, cy + 40, part.name, 'middle');
+            } else if (part.type === 'IC') {
+                drawPinNumbers(part, outer, colour);
+                const [l, t, r, b] = S.boxOf(part).map((v) => v * GRID);
+                const chip = Logic.find(part.value);
+                const value = chip ? chip.chip.name + (chip.gate ? ` (${chip.gate + 1})` : '') : part.value;
+                if (part.turn % 2) {
+                    write(r + 5, (t + b) / 2 - 3, part.name, 'start');
+                    write(r + 5, (t + b) / 2 + 12, value, 'start');
+                } else {
+                    write((l + r) / 2, t - 5, part.name, 'middle');
+                    write((l + r) / 2, b + 14, value, 'middle');
+                }
             } else if (part.type !== 'GND') {
                 const three = S.TYPES[part.type].pins.length === 3;
                 const pins = S.pinsOf(part);
@@ -392,7 +424,8 @@ define(['filter_ngspice/schematic'], function(S) {
                 layer.append(drawWire(S.chooseCorner(circuit, {a: draft.a, b: draft.b}), PICK, '5 4'));
             }
             if (ghost && S.TYPES[tool]) {
-                layer.append(drawPart(Object.assign({type: tool, name: '', turn: 0, mirror: false, value: ''}, ghost), true));
+                layer.append(drawPart(Object.assign({type: tool, name: '', turn: 0, mirror: false,
+                    value: tool === 'IC' ? S.TYPES.IC.value : ''}, ghost), true));
             }
             if (marquee) {
                 const [p, q] = [marquee.from, marquee.to];
@@ -463,6 +496,49 @@ define(['filter_ngspice/schematic'], function(S) {
 
         const sources = () => circuit.parts.filter((p) => p.type === 'V' || p.type === 'I').map((p) => p.name);
 
+        // The model and gate of a chip. Where the circuit is fixed, only chips with the same pins can take its place.
+        const chipFields = (part) => {
+            const {chip, gate, pins} = Logic.find(part.value) || Logic.find(S.TYPES.IC.value);
+            const layout = (c) => JSON.stringify([c.ins, c.outs, c.pins]);
+            const list = Object.keys(Logic.CHIPS).filter((name) => !options.fixed || layout(Logic.CHIPS[name]) === layout(chip));
+            const choose = (value) => {
+                const next = Object.assign({}, part, {value});
+                // A larger chip near the edge moves onto the board.
+                S.pinsOf(next).forEach(([x, y]) => {
+                    next.x += Math.max(0, -x) - Math.max(0, x - S.WIDTH);
+                    next.y += Math.max(0, -y) - Math.max(0, y - S.HEIGHT);
+                });
+                S.change(circuit, part, {value, x: next.x, y: next.y});
+                commit();
+            };
+            const models = list.map((name) => [name, `${name} \u2013 ${Logic.CHIPS[name].about}`]);
+            const model = field(texts.chip, chip.name, choose, models);
+            // A closed list is as wide as its longest text otherwise.
+            model.querySelector('select').style.width = '17em';
+            inspector.append(model);
+            if (chip.pins.length > 1 && !options.fixed) {
+                inspector.append(field(texts.gate, String(gate), (v) => choose(chip.name + (v === '0' ? '' : ` ${Number(v) + 1}`)),
+                    chip.pins.map((p, i) => [String(i), String(i + 1)])));
+            }
+            const sorted = pins.slice().sort((a, b) => a.number - b.number);
+            const names = el('span', 'small text-muted align-self-end', `${texts.pins}: ` +
+                sorted.map((p) => `${p.number} ${p.name}`).join(' \u00b7 '));
+            names.style.maxWidth = '26em';
+            inspector.append(names);
+        };
+
+        // The value of a part that is a single number or name.
+        const valueField = (part) => {
+            const title = {LABEL: texts.nodename, NPN: texts.gain, PNP: texts.gain, OPAMP: texts.supply,
+                ZENER: texts.zenervoltage}[part.type] || texts.value;
+            const old = S.split(part);
+            inspector.append(field(title, part.type === 'LABEL' ? part.value : old.value, (v) => {
+                const clean = v.replace(/\|/g, ' ').trim();
+                part.value = part.type === 'LABEL' ? clean : S.join(part, S.cleanNumber(clean), old.model);
+                commit();
+            }));
+        };
+
         const showForms = () => {
             inspector.replaceChildren();
             const part = selectedPart();
@@ -494,15 +570,10 @@ define(['filter_ngspice/schematic'], function(S) {
                         part.value = v;
                         commit();
                     });
+                } else if (part.type === 'IC') {
+                    chipFields(part);
                 } else if (S.TYPES[part.type].value && !part.type.endsWith('MOS') && !(options.fixed && part.type === 'LABEL')) {
-                    const title = {LABEL: texts.nodename, NPN: texts.gain, PNP: texts.gain, OPAMP: texts.supply,
-                        ZENER: texts.zenervoltage}[part.type] || texts.value;
-                    const old = S.split(part);
-                    inspector.append(field(title, part.type === 'LABEL' ? part.value : old.value, (v) => {
-                        const clean = v.replace(/\|/g, ' ').trim();
-                        part.value = part.type === 'LABEL' ? clean : S.join(part, S.cleanNumber(clean), old.model);
-                        commit();
-                    }));
+                    valueField(part);
                 }
                 const info = S.MODELS[part.type];
                 if (info) {
@@ -1111,7 +1182,7 @@ define(['filter_ngspice/schematic'], function(S) {
             if (icon) {
                 b.setAttribute('aria-label', text);
                 const i = svgEl('svg', {viewBox: '-62 -42 124 84', width: 46, height: 31, 'aria-hidden': 'true'});
-                const g = symbol(name, INK);
+                const g = symbol({type: name, value: ''}, INK);
                 g.setAttribute('stroke-width', 3);
                 if (name === 'GND' || name === 'LABEL') {
                     g.setAttribute('transform', 'scale(1.6) translate(0 -8)');
