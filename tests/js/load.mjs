@@ -2,13 +2,17 @@
 import {readFileSync} from 'node:fs';
 import {Simulation} from '../../vendor/ngspice/engine.js';
 
+const modules = {};
 export const load = (name) => {
-    let made = null;
+    if (modules[name]) {
+        return modules[name];
+    }
     const source = readFileSync(new URL(`../../amd/src/${name}.js`, import.meta.url), 'utf8');
     new Function('define', source)((needs, make) => {
-        made = make();
+        // Of the modules that others need, only this one works without a page.
+        modules[name] = make(...needs.map((need) => (need === 'filter_ngspice/logic' ? load('logic') : null)));
     });
-    return made;
+    return modules[name];
 };
 
 let engine = null;

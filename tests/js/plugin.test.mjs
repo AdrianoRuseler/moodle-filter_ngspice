@@ -249,3 +249,55 @@ test('PSpice mode is only for circuits with digital PSpice parts', async() => {
     assert.match((await simulate('Line\nV1 a 0 1\nU1 a b 0 line L=1\nR1 b 0 1k\n.model line URC(RPERL=1k CPERL=1p)\n.op\n.end')).info,
         /No compatibility mode/);
 });
+
+// A drawing with a voltage source at "in" and a chip whose pins have node names.
+const chip = (value, nodes, rest = '.op') => {
+    const part = {type: 'IC', name: 'XIC1', x: 20, y: 10, turn: 0, mirror: false, value};
+    return ['part V V1 4 10 0 5', 'part GND - 4 12 0', 'part LABEL - 4 8 0 in', `part IC XIC1 20 10 0 ${value}`,
+        ...S.pinsOf(part).map(([x, y], i) => (nodes[i] ? `part LABEL - ${x} ${y} 0 ${nodes[i]}` : '')), rest].join('\n');
+};
+const drawn = (text) => S.netlist(S.parse(text), true);
+
+test('a chip on a board gives voltages', async() => {
+    const {netlist, problems} = drawn(chip('74HC04', ['in', 'out']));
+    assert.deepEqual(problems, []);
+    near((await simulate(netlist)).value('v(out)'), 0, 1e-6);
+    near((await simulate(drawn(chip('74HC08 4', ['in', 'in', 'out'], 'spice .param vcc=3.3\n.op')).netlist)).value('v(out)'), 3.3, 1e-6);
+});
+
+test('a chip has the pins of the real one', () => {
+    const numbers = (value) => load('logic').find(value).pins.map((p) => p.number).join(' ');
+    assert.equal(numbers('74HC00 3'), '9 10 8');
+    assert.equal(numbers('74hc02'), '2 3 1');
+    // Inputs on the left and outputs on the right, by number.
+    const part = {type: 'IC', x: 0, y: 0, turn: 0, mirror: false, value: '74HC10'};
+    assert.deepEqual(S.pinsOf(part), [[-2, -1], [-2, 0], [-2, 1], [2, 0]]);
+});
+
+test('open and unknown chips are refused', () => {
+    assert.deepEqual(drawn(chip('74HC00', ['in', '', 'out'])).problems, [['openpin', 'XIC1']]);
+    assert.deepEqual(drawn(chip('74HC74', ['in', 'in', 'in', 'in', 'q'])).problems, []);
+    ['74XX00', '74HC00 9', '74HC00 1 R9 in 0 1', 'constructor'].forEach((value) =>
+        assert.deepEqual(drawn(`part V V1 4 10 0 5\npart GND - 4 12 0\npart IC XIC1 20 10 0 ${value}\n.op`).problems.pop(),
+            ['badvalue', 'XIC1'], value));
+});
+
+test('wires stay on inputs and outputs when a chip gets another model', () => {
+    const circuit = S.parse('part IC XIC1 20 10 0 74HC00\nwire 10 9 18 9 h\nwire 22 10 30 10 h\n.op');
+    S.change(circuit, circuit.parts[0], {value: '74HC74'});
+    const pins = S.pinsOf(circuit.parts[0]);
+    assert.deepEqual(circuit.wires.map((w) => [w.b, w.a]), [[pins[0], [10, 9]], [[30, 10], pins[4]]]);
+    S.change(circuit, circuit.parts[0], {value: '74HC04'});
+    assert.deepEqual(S.pinsOf(circuit.parts[0]), [circuit.wires[0].b, circuit.wires[1].a]);
+});
+
+test('a netlist gets the subcircuits of the chips that it names', () => {
+    const {complete} = load('logic');
+    const count = (text) => (complete(text).match(/^\.subckt/gim) || []).length;
+    assert.equal(count('t\nX1 a b\n+ y 74hc00 m=1 ; note\nX2 y z 74LS04\n.op\n.end\n'), 2);
+    assert.equal(count('t\nX1 a b y 74HC00\n.subckt 74HC00 a b y\n.ends\n.end'), 1);
+    const text = 't\nX1 a y other\n* X2 a b y 74HC00\n.end\n';
+    assert.equal(complete(text), text);
+    // The lines of the person keep their numbers.
+    assert.ok(complete('t\nX1 a y 74HC04\n.op\n.end\n').startsWith('t\nX1 a y 74HC04\n.op\n.subckt 74HC04'));
+});

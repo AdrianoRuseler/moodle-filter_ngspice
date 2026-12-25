@@ -7,6 +7,7 @@ import {load, simulate} from './load.mjs';
 const S = load('schematic');
 const P = load('plots');
 const H = load('highlight');
+const L = load('logic');
 const folder = new URL('../../samples/', import.meta.url);
 const files = readdirSync(folder, {recursive: true}).map(String).filter((name) => name.endsWith('.md')).sort();
 const text = (html) => html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -38,7 +39,7 @@ files.forEach((file) => {
                 circuit = drawing.netlist;
             }
             assert.equal(H.tokens(circuit).map((t) => t[1]).join(''), circuit);
-            const {netlist, plots, wrong} = P.read(circuit);
+            const {netlist, plots, wrong} = P.read(L.complete(circuit));
             assert.deepEqual(wrong, []);
             const expressions = [].concat(...plots.map((p) => p.expressions.concat(p.vs || [])));
             const {result, errors, info} = await simulate(netlist, expressions);

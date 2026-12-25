@@ -26,6 +26,10 @@ The first line is always the title. Include one analysis: .op, .dc, .ac, .tran, 
 .pz, .disto or .sp. The folder [samples](samples/README.md) has
 circuits to copy for every analysis and every extra SPICE line, also [in Portuguese](samples/pt_br/README.md).
 
+80 chips of the families 74HC and 74LS are included. A drawing board has them as one part, whose model and gate are chosen from a
+list and whose pins have the numbers of the real chip. A netlist uses them by name: `X1 a b y 74HC00`. See
+[digital](samples/extra-lines/digital.md).
+
 The netlist is coloured while it is edited: the title, comments, part names, nodes, values, models and dot commands each have
 their own colour. No setting is needed. The lines are numbered as ngspice counts them, so "Error on line 5" is line 5 of the box.
 
