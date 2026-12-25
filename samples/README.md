@@ -31,6 +31,17 @@ The test `tests/js/samples.test.mjs` runs every block in this folder.
 
 Use one analysis in each circuit. With several, only the last result is shown.
 
+## Parts of the board
+
+| Sample | Parts |
+|---|---|
+| [transistors](parts/transistors.md) | JFET, MESFET, MOSFET with substrate, power MOSFET, and the models BSIM, HiSIM, VBIC, HICUM |
+| [switches-and-sources](parts/switches-and-sources.md) | switches, controlled sources, sources with a formula |
+| [transformers-and-lines](parts/transformers-and-lines.md) | transformer, transmission lines |
+| [xspice-blocks](parts/xspice-blocks.md) | 68 analog and digital blocks |
+
+These parts are under "More parts" on a board. They work in quizzes too, when the question allows them.
+
 ## Extra SPICE lines
 
 | Sample | Lines | Boards in quizzes, and students on `ngspice-sim` |
@@ -52,6 +63,7 @@ grade of a quiz.
 
 | Line | What happens |
 |---|---|
+| `NMF(LEVEL=5)`, `NMF(LEVEL=6)`, `NMOS(LEVEL=60)`, `NMOS(LEVEL=8 VERSION=3.0)` | end ngspice, as does a parameter that a model does not know |
 | `.step`, `.pss` | not in this ngspice. For steps use a `.dc` sweep with two sources, a resistor or the temperature |
 | `.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.pz`, `.disto`, `.sens`, `.sp` as an extra line | refused: choose the analysis in the fields of the board. "SPICE text" takes any of them |
 | `.include`, `.inc`, `.lib`, `.endl` | refused on boards: there are no files. Paste the `.model` or `.subckt` lines instead |

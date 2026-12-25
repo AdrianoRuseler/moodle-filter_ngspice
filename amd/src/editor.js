@@ -20,7 +20,8 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/highlight'], function(S, Logic, Highlight) {
+define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/devices', 'filter_ngspice/highlight'],
+function(S, Logic, Devices, Highlight) {
     const GRID = 20;
     // How many boxes for extra lines there are in the page: each needs its own id.
     let areas = 0;
@@ -29,6 +30,9 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
     const PICK = '#0f6cbf';
     const PALETTE = ['R', 'C', 'L', 'V', 'I', 'GND', 'LABEL', 'AM', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP',
         'IC'];
+    // The button "More parts" shows these.
+    const MORE = [['NMOS4', 'PMOS4', 'NVDMOS', 'PVDMOS', 'NJF', 'PJF', 'NMF', 'PMF'], ['SW', 'CSW', 'E', 'G', 'F', 'H', 'B'],
+        ['K', 'T', 'LTRA', 'TXL', 'CPL', 'URC'], ['XS']];
 
     // Source shapes: how to read the value, its fields with first values, and how to write it.
     const SOURCES = {
@@ -101,6 +105,14 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             const unit = part.type === 'V' ? 'V' : 'A';
             return {dc: () => f[0] + unit, sine: () => `${f[1]}${unit} ${f[2]}Hz`, pulse: () => `${f[0]}\u2192${f[1]}${unit}`,
                 ac: () => `AC ${f[1]}${unit}`, custom: () => part.value.slice(0, 18)}[key]();
+        }
+        if ('EFGH'.includes(part.type)) {
+            return S.cleanNumber(part.value).replace('meg', 'M') + ({G: 'S', H: '\u03a9'}[part.type] || '');
+        }
+        if (part.type === 'B' || part.type === 'K' || part.type === 'T') {
+            const values = Object.assign({}, Devices.VALUES[part.type], Devices.readPairs(part.value, true));
+            const text = {B: part.value.slice(0, 22), K: `${values.L1}:${values.L2}`, T: `${values.Z0}\u03a9 ${values.TD}s`};
+            return text[part.type];
         }
         const unit = {R: '\u03a9', C: 'F', L: 'H', ZENER: 'V'}[part.type] || '';
         return unit ? S.cleanNumber(S.split(part).value).replace('meg', 'M') + unit : '';
@@ -334,6 +346,23 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             });
         };
 
+        // The names of the pins of a block, inside its box.
+        const drawPinNames = (part, outer, colour) => {
+            const found = Devices.find(part.value);
+            S.pinsOf(part).forEach(([x, y], i) => {
+                const [dx, dy] = [part.x - x, part.y - y];
+                const lying = part.turn % 2 === 0;
+                const right = lying ? dx < 0 : dy < 0;
+                const place = lying ? {x: (x + Math.sign(dx) * 0.95) * GRID, y: y * GRID + 3} :
+                    {x: 0, y: 0, transform: `translate(${x * GRID + 3} ${(y + Math.sign(dy) * 0.95) * GRID}) rotate(-90)`};
+                // Turned text reads upwards, so its beginning is at the bottom.
+                const anchor = right === lying ? 'end' : 'start';
+                outer.append(svgEl('text', Object.assign(place, {'text-anchor': anchor, 'font-size': 9, fill: colour}),
+                    found.pins[i].name));
+            });
+        };
+
+        // eslint-disable-next-line complexity
         const drawPart = (part, faint) => {
             const colour = selected.parts.includes(part) ? PICK : INK;
             const outer = svgEl('g', {opacity: faint ? 0.4 : 1, 'data-part': part.name});
@@ -348,11 +377,15 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
                 write(cx + 7, cy - 8, part.value, 'start');
             } else if (part.type === 'OPAMP') {
                 write(cx, cy + 40, part.name, 'middle');
-            } else if (part.type === 'IC') {
-                drawPinNumbers(part, outer, colour);
+            } else if (S.boxed(part)) {
+                if (part.type === 'IC') {
+                    drawPinNumbers(part, outer, colour);
+                } else {
+                    drawPinNames(part, outer, colour);
+                }
                 const [l, t, r, b] = S.boxOf(part).map((v) => v * GRID);
-                const chip = Logic.find(part.value);
-                const value = chip ? chip.chip.name + (chip.gate ? ` (${chip.gate + 1})` : '') : part.value;
+                const {chip, gate, block} = S.boxed(part);
+                const value = chip ? chip.name + (gate ? ` (${gate + 1})` : '') : block.name;
                 if (part.turn % 2) {
                     write(r + 5, (t + b) / 2 - 3, part.name, 'start');
                     write(r + 5, (t + b) / 2 + 12, value, 'start');
@@ -360,6 +393,22 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
                     write((l + r) / 2, t - 5, part.name, 'middle');
                     write((l + r) / 2, b + 14, value, 'middle');
                 }
+            } else if (part.type === 'URC') {
+                // The third pin is on one side: the name goes to the other.
+                const [x, y] = [part.x * 2 - S.pinsOf(part)[2][0], part.y * 2 - S.pinsOf(part)[2][1]];
+                const anchor = ['end', 'middle', 'start'][Math.sign(x - part.x) + 1];
+                write(cx + (x - part.x) * 7, cy + (y - part.y) * 7 + 4, part.name, anchor);
+            } else if (['T', 'LTRA', 'TXL', 'CPL', 'K'].includes(part.type)) {
+                const [l, t, r, b] = S.boxOf(part).map((v) => v * GRID);
+                const text = caption(part) || part.type;
+                write((l + r) / 2, t - 5, part.name, 'middle');
+                write((l + r) / 2, b + 14, text, 'middle');
+            } else if (S.TYPES[part.type].pins.length === 4 || /VDMOS$/.test(part.type)) {
+                const [, , r] = S.boxOf(part).map((v) => v * GRID);
+                // The pins of the substrate and of the control are at the sides.
+                const shift = part.type.endsWith('4') ? 16 : 0;
+                write(r + 5, cy - 3 - shift, part.name, 'start');
+                write(r + 5, cy + 12 + shift, caption(part), 'start');
             } else if (part.type !== 'GND') {
                 const three = S.TYPES[part.type].pins.length === 3;
                 const pins = S.pinsOf(part);
@@ -427,7 +476,7 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             }
             if (ghost && S.TYPES[tool]) {
                 layer.append(drawPart(Object.assign({type: tool, name: '', turn: 0, mirror: false,
-                    value: tool === 'IC' ? S.TYPES.IC.value : ''}, ghost), true));
+                    value: ['IC', 'XS'].includes(tool) ? S.TYPES[tool].value : ''}, ghost), true));
             }
             if (marquee) {
                 const [p, q] = [marquee.from, marquee.to];
@@ -453,11 +502,19 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             let input;
             if (Array.isArray(options)) {
                 input = el('select', 'form-select form-control form-select-sm form-control-sm');
-                options.forEach(([key, text]) => {
+                const add = (list, box) => list.forEach(([key, text]) => {
+                    if (Array.isArray(text)) {
+                        const group = el('optgroup');
+                        group.label = key;
+                        add(text, group);
+                        box.append(group);
+                        return;
+                    }
                     const o = el('option', '', text);
                     o.value = key;
-                    input.append(o);
+                    box.append(o);
                 });
+                add(options, input);
             } else {
                 input = el('input', options === 'check' ? 'd-block' : 'form-control form-control-sm');
                 input.type = options === 'check' ? 'checkbox' : 'text';
@@ -506,10 +563,7 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             const choose = (value) => {
                 const next = Object.assign({}, part, {value});
                 // A larger chip near the edge moves onto the board.
-                S.pinsOf(next).forEach(([x, y]) => {
-                    next.x += Math.max(0, -x) - Math.max(0, x - S.WIDTH);
-                    next.y += Math.max(0, -y) - Math.max(0, y - S.HEIGHT);
-                });
+                keepInside(next);
                 S.change(circuit, part, {value, x: next.x, y: next.y});
                 commit();
             };
@@ -529,16 +583,110 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             inspector.append(names);
         };
 
+        // Moves a part that has become larger onto the board.
+        const keepInside = (next) => S.pinsOf(next).forEach(([x, y]) => {
+            next.x += Math.max(0, -x) - Math.max(0, x - S.WIDTH);
+            next.y += Math.max(0, -y) - Math.max(0, y - S.HEIGHT);
+        });
+
+        // One field for each NAME=VALUE pair of a part, and one for more of them. write() gives the new value of the part.
+        const pairFields = (values, start, own, write) => {
+            Object.keys(start).forEach((name) => {
+                const input = field(name, values[name], (v) => {
+                    const clean = /^\[|^(true|false)$/i.test(v) ? v : S.cleanNumber(v);
+                    const next = Object.assign({}, own, {[name]: clean || start[name]});
+                    // Only what is different from the first values is kept in the drawing.
+                    if (next[name] === start[name]) {
+                        delete next[name];
+                    }
+                    // A text that is not a value stays out: the field shows the old one again.
+                    if (Devices.readPairs(Devices.writePairs(next))) {
+                        write(next);
+                    }
+                    commit();
+                    showForms();
+                });
+                input.querySelector('input').size = Math.max(6, Math.min(24, String(values[name]).length));
+                inspector.append(input);
+            });
+            const more = Object.keys(own).filter((k) => !(k in start));
+            const others = Devices.writePairs(Object.fromEntries(more.map((k) => [k, own[k]])));
+            const box = field(texts.model, others, (v) => {
+                const extras = Devices.readPairs(v.replace(/\s*=\s*/g, '='));
+                if (extras) {
+                    const known = Object.fromEntries(Object.keys(own).filter((k) => k in start).map((k) => [k, own[k]]));
+                    write(Object.assign(known, extras));
+                }
+                commit();
+                showForms();
+            });
+            box.querySelector('input').size = 18;
+            box.querySelector('input').placeholder = 'NAME=VALUE';
+            inspector.append(box);
+        };
+
+        // The kind of an XSPICE block and its values. Where the circuit is fixed, the kind stays.
+        const blockFields = (part) => {
+            const {block, values, pins} = S.boxed(part) || Devices.find(S.TYPES.XS.value);
+            if (!options.fixed) {
+                const names = Object.keys(Devices.BLOCKS);
+                const groups = ['analog', 'digital', 'devices', 'lines'].map((g) => [texts['blocks' + g],
+                    names.filter((n) => Devices.BLOCKS[n].group === g).map((n) => [n, `${n} \u2013 ${texts['block' + n]}`])]);
+                const kind = field(texts.block, block.name, (value) => {
+                    const next = Object.assign({}, part, {value});
+                    keepInside(next);
+                    S.change(circuit, part, {value, x: next.x, y: next.y});
+                    commit();
+                }, groups);
+                kind.querySelector('select').style.width = '17em';
+                inspector.append(kind);
+            }
+            const own = Devices.readPairs(part.value.replace(/^\s*\w+/, '')) || {};
+            pairFields(values, block.values, own, (next) => {
+                part.value = `${block.name} ${Devices.writePairs(next)}`.trim();
+            });
+            const open = pins.filter((p) => p.optional).map((p) => p.name);
+            if (open.length) {
+                inspector.append(el('span', 'small text-muted align-self-end', texts.optionalpins.replace('%', open.join(', '))));
+            }
+        };
+
+        // The model of a transistor: each LEVEL has values of its own.
+        const levelField = (part) => {
+            const list = Devices.levels(part.type);
+            if (!list.length || options.fixed) {
+                return;
+            }
+            const old = S.split(part);
+            const key = Devices.levelKey(part.type, S.readModel(old.model) || {});
+            const choices = list.map((l) => [l.key, l.name]);
+            inspector.append(field(texts.modeltype, key, (k) => {
+                part.value = S.join(part, old.value, list.find((l) => l.key === k).text);
+                commit();
+            }, key ? choices : [['', '\u2013']].concat(choices)));
+        };
+
         // The value of a part that is a single number or name.
         const valueField = (part) => {
             const title = {LABEL: texts.nodename, NPN: texts.gain, PNP: texts.gain, OPAMP: texts.supply,
-                ZENER: texts.zenervoltage}[part.type] || texts.value;
+                ZENER: texts.zenervoltage, E: texts.gainratio, F: texts.gainratio, G: texts.transconductance,
+                H: texts.transresistance, B: texts.formula}[part.type] || texts.value;
             const old = S.split(part);
-            inspector.append(field(title, part.type === 'LABEL' ? part.value : old.value, (v) => {
+            const input = field(title, ['LABEL', 'B'].includes(part.type) ? part.value : old.value, (v) => {
+                if (part.type === 'B') {
+                    // Without V= or I= it is a voltage.
+                    part.value = /^[vi]\s*=/i.test(v) ? v : `V=${v}`;
+                    commit();
+                    return;
+                }
                 const clean = v.replace(/\|/g, ' ').trim();
                 part.value = part.type === 'LABEL' ? clean : S.join(part, S.cleanNumber(clean), old.model);
                 commit();
-            }));
+            });
+            if (part.type === 'B') {
+                input.querySelector('input').size = 30;
+            }
+            inspector.append(input);
         };
 
         // The extra lines. This box is made once, so that it keeps its size, its place and where it was scrolled to.
@@ -579,6 +727,11 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             commit();
         });
 
+        // VBIC and HICUM do not know the current gain BF.
+        const hasOwnGain = (part) => ['NPN', 'PNP'].includes(part.type) &&
+            Devices.levelOf(S.readModel(S.split(part).model) || {}) > 1;
+
+        // eslint-disable-next-line complexity
         const showForms = () => {
             inspector.replaceChildren();
             const part = selectedPart();
@@ -612,10 +765,20 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
                     });
                 } else if (part.type === 'IC') {
                     chipFields(part);
-                } else if (S.TYPES[part.type].value && !part.type.endsWith('MOS') && !(options.fixed && part.type === 'LABEL')) {
+                } else if (part.type === 'XS') {
+                    blockFields(part);
+                } else if (part.type in Devices.VALUES) {
+                    const own = Devices.readPairs(part.value, true) || {};
+                    const start = Devices.VALUES[part.type];
+                    pairFields(Object.assign({}, start, own), start, own, (next) => {
+                        part.value = Devices.writePairs(next);
+                    });
+                } else if (S.TYPES[part.type].value && !S.onlyModel(part.type) && !hasOwnGain(part) &&
+                        !(options.fixed && part.type === 'LABEL')) {
                     valueField(part);
                 }
                 const info = S.MODELS[part.type];
+                levelField(part);
                 if (info) {
                     const old = S.split(part);
                     const label = field(texts.model, old.model || info.preset, (v) => {
@@ -1200,7 +1363,8 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
             b.style.color = INK;
             if (icon) {
                 b.setAttribute('aria-label', text);
-                const i = svgEl('svg', {viewBox: '-62 -42 124 84', width: 46, height: 31, 'aria-hidden': 'true'});
+                const i = svgEl('svg', {viewBox: name === 'CPL' ? '-72 -49 144 98' : '-62 -42 124 84',
+                    width: 46, height: 31, 'aria-hidden': 'true'});
                 const g = symbol({type: name, value: ''}, INK);
                 g.setAttribute('stroke-width', 3);
                 if (name === 'GND' || name === 'LABEL') {
@@ -1216,7 +1380,34 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/high
         };
         if (!options.fixed) {
             palette.append(toolButton('select', texts.select), toolButton('wire', texts.wire));
-            PALETTE.filter(canAdd).forEach((type) => palette.append(toolButton(type, texts['part' + type.toLowerCase()], true)));
+            const partButton = (type) => toolButton(type, texts['part' + type.toLowerCase()], true);
+            PALETTE.filter(canAdd).forEach((type) => palette.append(partButton(type)));
+            const groups = MORE.map((g) => g.filter(canAdd)).filter((g) => g.length);
+            const total = [].concat(...groups).length;
+            if (total && total <= 6) {
+                // A question that allows only a few of them.
+                [].concat(...groups).forEach((type) => palette.append(partButton(type)));
+            } else if (total) {
+                const box = el('div', 'flex-wrap w-100');
+                box.style.gap = '4px 16px';
+                groups.forEach((g) => {
+                    const group = el('div', 'd-flex flex-wrap');
+                    group.style.gap = '4px';
+                    group.append(...g.map(partButton));
+                    box.append(group);
+                });
+                const more = button(texts.moreparts, () => {
+                    const open = box.style.display === 'none';
+                    box.style.display = open ? 'flex' : 'none';
+                    more.setAttribute('aria-expanded', String(open));
+                    more.textContent = open ? texts.fewerparts : texts.moreparts;
+                }, 'btn btn-sm border p-1 px-2');
+                more.style.color = INK;
+                more.style.background = '#fff';
+                more.setAttribute('aria-expanded', 'false');
+                box.style.display = 'none';
+                palette.append(more, box);
+            }
         }
         const undo = button(texts.undo, () => go(at - 1));
         const redo = button(texts.redo, () => go(at + 1));

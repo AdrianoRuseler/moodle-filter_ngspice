@@ -31,6 +31,17 @@ O teste `tests/js/samples.test.mjs` executa todos os blocos desta pasta.
 
 Use uma só análise em cada circuito. Com várias, só o último resultado aparece.
 
+## Componentes do quadro
+
+| Exemplo | Componentes |
+|---|---|
+| [Transistores](parts/transistors.md) | JFET, MESFET, MOSFET com substrato, MOSFET de potência, e os modelos BSIM, HiSIM, VBIC, HICUM |
+| [Chaves e fontes](parts/switches-and-sources.md) | chaves, fontes controladas, fontes com fórmula |
+| [Transformadores e linhas](parts/transformers-and-lines.md) | transformador, linhas de transmissão |
+| [Blocos XSPICE](parts/xspice-blocks.md) | 68 blocos analógicos e digitais |
+
+Estes componentes estão em "Mais componentes" no quadro. Também funcionam em questionários, quando a questão os permite.
+
 ## Linhas SPICE extras
 
 | Exemplo | Linhas | Quadros em questionários, e estudantes em `ngspice-sim` |
@@ -52,6 +63,7 @@ de um questionário.
 
 | Linha | O que acontece |
 |---|---|
+| `NMF(LEVEL=5)`, `NMF(LEVEL=6)`, `NMOS(LEVEL=60)`, `NMOS(LEVEL=8 VERSION=3.0)` | encerram o ngspice, assim como um parâmetro que o modelo não conhece |
 | `.step`, `.pss` | não existem neste ngspice. Para passos, use uma varredura `.dc` com duas fontes, um resistor ou a temperatura |
 | `.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.pz`, `.disto`, `.sens`, `.sp` como linha extra | recusadas: escolha a análise nos campos do quadro. "Texto SPICE" aceita qualquer uma |
 | `.include`, `.inc`, `.lib`, `.endl` | recusadas nos quadros: não há arquivos. Cole as linhas `.model` ou `.subckt` |
