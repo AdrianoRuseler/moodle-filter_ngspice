@@ -20,8 +20,10 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['filter_ngspice/schematic', 'filter_ngspice/logic'], function(S, Logic) {
+define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/highlight'], function(S, Logic, Highlight) {
     const GRID = 20;
+    // How many boxes for extra lines there are in the page: each needs its own id.
+    let areas = 0;
     const NS = 'http://www.w3.org/2000/svg';
     const INK = '#1f2937';
     const PICK = '#0f6cbf';
@@ -539,6 +541,44 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic'], function(S, Logic) 
             }));
         };
 
+        // The extra lines. This box is made once, so that it keeps its size, its place and where it was scrolled to.
+        const extra = el('div', 'filter-ngspice-extra');
+        const area = el('textarea', 'form-control form-control-sm');
+        areas++;
+        area.id = `filter-ngspice-extra-${areas}`;
+        area.spellcheck = false;
+        area.placeholder = '.meas tran vmax MAX v(out)\nplot v(in)-v(out)';
+        const areaLabel = el('label', 'small mb-0', texts.commands);
+        areaLabel.htmlFor = area.id;
+        const code = Highlight.attach(area, false);
+        extra.append(areaLabel, code.root);
+        if (!options.page) {
+            extra.append(el('span', 'small text-muted d-block', texts.commandsungraded));
+        }
+        // It grows while typing: growing afterwards would move the Run button away from under the mouse.
+        const grow = () => {
+            area.rows = Math.max(2, Math.min(12, area.value.split('\n').length));
+        };
+        let shown = null;
+        // Only after a change of the lines: what the person is typing stays when something else changes.
+        const showCommands = () => {
+            const text = circuit.commands.join('\n');
+            if (text !== shown) {
+                shown = text;
+                if (area.value !== text) {
+                    area.value = text;
+                }
+                grow();
+                code.update();
+            }
+        };
+        area.addEventListener('input', grow);
+        area.addEventListener('change', () => {
+            circuit.commands = area.value.split(/\r?\n/).map((c) => c.trim()).filter((c) => c).slice(0, 50);
+            shown = null;
+            commit();
+        });
+
         const showForms = () => {
             inspector.replaceChildren();
             const part = selectedPart();
@@ -594,28 +634,7 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic'], function(S, Logic) 
                 circuit.analysis = v;
                 commit();
             });
-            const label = el('label', 'small mb-0', texts.commands);
-            label.style.flex = '1 1 22em';
-            const area = el('textarea', 'form-control form-control-sm');
-            area.style.fontFamily = 'monospace';
-            area.spellcheck = false;
-            area.placeholder = '.meas tran vmax MAX v(out)\nplot v(in)-v(out)';
-            area.value = circuit.commands.join('\n');
-            // It grows while typing: growing afterwards would move the Run button away from under the mouse.
-            const grow = () => {
-                area.rows = Math.max(2, Math.min(12, area.value.split('\n').length));
-            };
-            grow();
-            area.addEventListener('input', grow);
-            area.addEventListener('change', () => {
-                circuit.commands = area.value.split(/\r?\n/).map((c) => c.trim()).filter((c) => c).slice(0, 50);
-                commit();
-            });
-            label.append(area);
-            if (!options.page) {
-                label.append(el('span', 'text-muted d-block', texts.commandsungraded));
-            }
-            analysis.append(label);
+            showCommands();
         };
 
         const refresh = () => {
@@ -1258,7 +1277,12 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic'], function(S, Logic) 
             tools.style.gap = '4px 16px';
             tools.append(editRow, zoomRow);
             tools.addEventListener('click', focusBoard);
-            root.append(palette, svg, tools, hint, inspector, analysis);
+            // The fields change with the selection and the analysis. The extra lines are beside them, so that they stay in place.
+            const fields = el('div', 'filter-ngspice-fields');
+            fields.append(hint, inspector, analysis);
+            const settings = el('div', 'filter-ngspice-settings');
+            settings.append(fields, extra);
+            root.append(palette, svg, tools, settings);
         }
         // Enter in a field must not send the quiz or the form around the board.
         root.addEventListener('keydown', (e) => {

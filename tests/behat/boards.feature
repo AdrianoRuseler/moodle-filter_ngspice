@@ -70,6 +70,22 @@ Feature: Simulate circuits in a page
     And I press "Run simulation"
     And I should see "8 V"
 
+  Scenario: The extra lines of a board have colours and numbers
+    Given I am on the "Sim" "page activity" page logged in as student1
+    When I set the field "Extra SPICE lines (.meas, plot, .ic, .temp, .options...)" to multiline:
+      """
+      .temp 50
+      * note
+      .ic v(out)=1
+      """
+    Then "//div[@data-line='1']/span[@class='filter-ngspice-command'][text()='.temp']" "xpath_element" should exist
+    And "//div[@data-line='2']/span[@class='filter-ngspice-comment'][text()='* note']" "xpath_element" should exist
+    And "//div[@data-line='3']/span[@class='filter-ngspice-node'][text()='out']" "xpath_element" should exist
+    And I press "Run simulation"
+    And I should see "8 V"
+    And I press "Reset"
+    And "//div[@data-line='2']" "xpath_element" should not exist
+
   Scenario: An empty drawing gives advice instead of a result
     Given I am on the "Draw" "page activity" page logged in as student1
     When I press "Run simulation"

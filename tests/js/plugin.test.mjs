@@ -182,6 +182,8 @@ test('a netlist is split into kinds, and stays the same text', () => {
         '# old': 'comment:# old',
     }).forEach(([line, expected]) => assert.equal(kinds(line), expected, line));
     assert.deepEqual(H.tokens(''), []);
+    // The extra lines of a board have no title.
+    assert.deepEqual(H.tokens('.temp 50\n+ 60', false).slice(0, 2), [['command', '.temp'], ['', ' ']]);
     assert.deepEqual(H.tokens('\n\nTitle').at(-1), ['title', 'Title']);
 });
 

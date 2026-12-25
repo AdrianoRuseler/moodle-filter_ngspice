@@ -123,9 +123,10 @@ define([], function() {
      * Splits a netlist into pieces. Together the pieces are the same text again.
      *
      * @param {String} netlist
+     * @param {Boolean} titled False for lines without a title above them, such as the extra lines of a board
      * @returns {Array} Pieces [kind, text]. The kind is empty for text without a colour
      */
-    const tokens = (netlist) => {
+    const tokens = (netlist, titled = true) => {
         const list = [];
         const add = (kind, text) => text && list.push([kind, text]);
         const lines = netlist.split('\n');
@@ -160,7 +161,7 @@ define([], function() {
         };
 
         // The first line is the title. Empty lines above it are left out before a simulation.
-        const title = lines.findIndex((line) => line.trim());
+        const title = titled ? lines.findIndex((line) => line.trim()) : -1;
         lines.forEach((line, at) => {
             add('', at ? '\n' : '');
             if (at <= title) {
@@ -189,15 +190,17 @@ define([], function() {
      * only its letters are transparent, over a copy with colours.
      *
      * @param {HTMLTextAreaElement} area
+     * @param {Boolean} titled See tokens
      * @returns {Object} {root: the element to put in the page, update: call it after a script changes the text}
      */
-    const attach = (area) => {
+    const attach = (area, titled = true) => {
         const root = document.createElement('div');
         root.className = 'filter-ngspice-code mb-2';
         // A netlist is read from left to right in every language.
         root.dir = 'ltr';
         const back = document.createElement('div');
-        back.className = 'filter-ngspice-code-back form-control';
+        // The same classes give the copy the same size of letters.
+        back.className = `filter-ngspice-code-back ${area.className}`;
         back.setAttribute('aria-hidden', 'true');
         const text = document.createElement('div');
         back.append(text);
@@ -221,7 +224,7 @@ define([], function() {
                 line.dataset.line = lines.push(line);
             };
             addLine();
-            tokens(area.value).forEach(([kind, piece]) => {
+            tokens(area.value, titled).forEach(([kind, piece]) => {
                 const line = lines[lines.length - 1];
                 if (piece === '\n') {
                     line.append(piece);
