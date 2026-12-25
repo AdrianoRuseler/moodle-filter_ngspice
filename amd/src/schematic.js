@@ -255,7 +255,8 @@ define(['filter_ngspice/logic'], function(Logic) {
             return pins;
         }
         const [from, to] = [a, b].map((f) => f.chip.ins.length);
-        return a.pins.map((p, i) => (p.input ? (i < to ? pins[i] : undefined) : pins[to + i - from]));
+        const inputs = pins.slice(0, to);
+        return a.pins.map((p, i) => (p.input ? inputs[i] : pins[to + i - from]));
     };
 
     // Moves or turns a part, or gives it another value. The wires on its pins follow. Another chip can have fewer pins.
@@ -424,7 +425,7 @@ define(['filter_ngspice/logic'], function(Logic) {
             `${part.name} ${n.map((name) => (driven.has(name) ? `${name}#` : name)).join(' ')} ${chip.chip.name}`);
         const shown = Array.from(driven).filter(isUsed);
         if (shown.length) {
-            // ngspice begins the names of its own bridges with auto_ too.
+            // The bridges that ngspice adds by itself have names with auto_ too.
             lines.push(...shown.map((name) => `auto_${name} [${name}#] [${name}] BRIDGE74`),
                 '.model BRIDGE74 dac_bridge(out_low=0 out_high={vcc} out_undef={vcc/2} t_rise=1n t_fall=1n)');
         }

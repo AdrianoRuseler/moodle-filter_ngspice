@@ -527,6 +527,18 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic'], function(S, Logic) 
             inspector.append(names);
         };
 
+        // The value of a part that is a single number or name.
+        const valueField = (part) => {
+            const title = {LABEL: texts.nodename, NPN: texts.gain, PNP: texts.gain, OPAMP: texts.supply,
+                ZENER: texts.zenervoltage}[part.type] || texts.value;
+            const old = S.split(part);
+            inspector.append(field(title, part.type === 'LABEL' ? part.value : old.value, (v) => {
+                const clean = v.replace(/\|/g, ' ').trim();
+                part.value = part.type === 'LABEL' ? clean : S.join(part, S.cleanNumber(clean), old.model);
+                commit();
+            }));
+        };
+
         const showForms = () => {
             inspector.replaceChildren();
             const part = selectedPart();
@@ -561,14 +573,7 @@ define(['filter_ngspice/schematic', 'filter_ngspice/logic'], function(S, Logic) 
                 } else if (part.type === 'IC') {
                     chipFields(part);
                 } else if (S.TYPES[part.type].value && !part.type.endsWith('MOS') && !(options.fixed && part.type === 'LABEL')) {
-                    const title = {LABEL: texts.nodename, NPN: texts.gain, PNP: texts.gain, OPAMP: texts.supply,
-                        ZENER: texts.zenervoltage}[part.type] || texts.value;
-                    const old = S.split(part);
-                    inspector.append(field(title, part.type === 'LABEL' ? part.value : old.value, (v) => {
-                        const clean = v.replace(/\|/g, ' ').trim();
-                        part.value = part.type === 'LABEL' ? clean : S.join(part, S.cleanNumber(clean), old.model);
-                        commit();
-                    }));
+                    valueField(part);
                 }
                 const info = S.MODELS[part.type];
                 if (info) {

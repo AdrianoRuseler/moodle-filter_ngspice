@@ -48,7 +48,7 @@ define([], function() {
                 ...Object.keys(models).map((key) => {
                     const [kind, rise, fall] = models[key];
                     // The delays of a flip-flop are added up by ngspice.
-                    const clocked = {d_dff: 'clk_delay', d_jkff: 'clk_delay', d_dlatch: 'enable_delay'}[kind];
+                    const clocked = {'d_dff': 'clk_delay', 'd_jkff': 'clk_delay', 'd_dlatch': 'enable_delay'}[kind];
                     const delays = clocked ? [`${clocked}=${rise - 1}n set_delay=${rise - 1}n reset_delay=${rise - 1}n ic=0`,
                         ...(kind === 'd_dlatch' ? [`data_delay=${rise - 1}n`] : []), 'rise_delay=1n fall_delay=1n'].join(' ') :
                         `rise_delay=${rise}n fall_delay=${fall || rise}n ${LOAD}`;
@@ -112,11 +112,11 @@ define([], function() {
     // switch a segment off are those of the data sheet: 6 has no top bar, 9 no bottom bar.
     const SEGMENTS = [['A nB nC nD', 'C nA', 'B D'], ['A nB C', 'nA B C', 'B D'], ['nA B nC', 'C D'],
         ['A nB nC', 'nA nB C', 'A B C'], ['A', 'nB C'], ['A B', 'B nC', 'A nC nD'], ['A B C', 'nB nC nD']];
-    // blank: a node that switches all segments off. test: an input that switches all of them on when it is low.
+    // The node blank switches all segments off, and the input test switches all of them on when it is low.
     const segments = (low, blank, test) => [].concat(...SEGMENTS.map((products, i) => {
         const names = products.map((p, k) => (p.includes(' ') ? `p${i}${k}` : p));
         return [...products.map((p, k) => (p.includes(' ') ? `ap${i}${k} [${p}] p${i}${k} and` : '')).filter((l) => l),
-            // off is 1 for a dark segment, before the blanking and lamp test.
+            // The node off is 1 for a dark segment, before the blanking and lamp test.
             `af${i} [${names.join(' ')}] off${i} or`,
             test ? `at${i} [off${i} ${test}] dark${i} and` : `at${i} off${i} dark${i} buf`,
             `as${i} [dark${i} ${blank}] O${'ABCDEFG'[i]} ${low ? 'or' : 'nor'}`];
@@ -163,34 +163,34 @@ define([], function() {
     const five = (clock, [b, c, d], reset, set) => [`aif ${clock} cf inv`, `aj [n${b} n${d}] j${b} and`, `ak [${b} ${c}] j${d} and`,
         `afb j${b} cf null ${reset} ${b} n${b} ff`, ...toggle(c, b, 'null', reset),
         `afd j${d} cf ${set} ${set === 'null' ? reset : 'z'} ${d} n${d} ff`];
-    const COUNT = (delay) => ({inv: ['d_inverter', 2], and: ['d_and', 3], or: ['d_or', 3], ff: ['d_dff', delay]});
+    const counterModels = (delay) => ({inv: ['d_inverter', 2], and: ['d_and', 3], or: ['d_or', 3], ff: ['d_dff', delay]});
     [['74HC93', 14], ['74LS93', 12]].forEach(([name, delay]) => add(name, 'counter 2 and 8', 'CKA CKB R01 R02', 'QA QB QC QD',
         [[14, 1, 2, 3, 12, 9, 8, 11]],
         ['a1 [R01 R02] r and', ...toggle('QA', 'CKA', 'null', 'r'), ...toggle('QB', 'CKB', 'null', 'r'),
-            ...toggle('QC', 'QB', 'null', 'r'), ...toggle('QD', 'QC', 'null', 'r')], COUNT(delay)));
+            ...toggle('QC', 'QB', 'null', 'r'), ...toggle('QD', 'QC', 'null', 'r')], counterModels(delay)));
     // Setting to 9 is stronger than clearing.
     add('74LS90', 'counter 2 and 5', 'CKA CKB R01 R02 R91 R92', 'QA QB QC QD', [[14, 1, 2, 3, 6, 7, 12, 9, 8, 11]],
         ['a1 [R01 R02] r0 and', 'a2 [R91 R92] s and', 'a3 s ns inv', 'a4 [r0 ns] z and', 'a5 [r0 s] r or',
-            ...toggle('QA', 'CKA', 's', 'z'), ...five('CKB', ['QB', 'QC', 'QD'], 'r', 's')], COUNT(12));
+            ...toggle('QA', 'CKA', 's', 'z'), ...five('CKB', ['QB', 'QC', 'QD'], 'r', 's')], counterModels(12));
     // B and C count 0, 1, 2 and D changes after that, so that the outputs go from 0 to 5 and from 8 to 13.
     add('74LS92', 'counter 2 and 6', 'CKA CKB R01 R02', 'QA QB QC QD', [[14, 1, 6, 7, 12, 11, 9, 8]],
         ['a1 [R01 R02] r and', ...toggle('QA', 'CKA', 'null', 'r'), 'a2 CKB cf inv', 'a3 [nQB nQC] jb and',
-            'a4 jb cf null r QB nQB ff', 'a5 QB cf null r QC nQC ff', ...toggle('QD', 'QC', 'null', 'r')], COUNT(12));
+            'a4 jb cf null r QB nQB ff', 'a5 QB cf null r QC nQC ff', ...toggle('QD', 'QC', 'null', 'r')], counterModels(12));
     // The first counter of the chip. The second has only one clock.
     add('74LS68', 'counter 2 and 5', 'CKA CKB CLR', 'QA QB QC QD', [[1, 15, 4, 14, 2, 13, 3]],
-        ['a1 CLR r inv', ...toggle('QA', 'CKA', 'null', 'r'), ...five('CKB', ['QB', 'QC', 'QD'], 'r', 'null')], COUNT(12));
+        ['a1 CLR r inv', ...toggle('QA', 'CKA', 'null', 'r'), ...five('CKB', ['QB', 'QC', 'QD'], 'r', 'null')], counterModels(12));
     add('74LS69', 'counter 2 and 8', 'CKA CKB CLR', 'QA QB QC QD', [[1, 15, 4, 14, 2, 13, 3]],
         ['a1 CLR r inv', ...toggle('QA', 'CKA', 'null', 'r'), ...toggle('QB', 'CKB', 'null', 'r'),
-            ...toggle('QC', 'QB', 'null', 'r'), ...toggle('QD', 'QC', 'null', 'r')], COUNT(12));
+            ...toggle('QC', 'QB', 'null', 'r'), ...toggle('QD', 'QC', 'null', 'r')], counterModels(12));
     // Dividers for clocks from the mains, 50 Hz or 60 Hz. C is B divided by two.
     add('74LS56', 'divider 5, 5 and 10', 'CKA CKB CLR', 'QA QB QC', [[5, 1, 6, 3, 7, 8]],
         ['a0 CKA ca inv', 'a1 [nx nQA] jx and', 'a2 [x y] ja and', 'a3 jx ca null CLR x nx ff', ...toggle('y', 'x', 'null', 'CLR'),
             'a5 ja ca null CLR QA nQA ff', ...five('CKB', ['u', 'v', 'QB'], 'CLR', 'null'), ...toggle('QC', 'QB', 'null', 'CLR')],
-        COUNT(12));
+        counterModels(12));
     add('74LS57', 'divider 6, 5 and 10', 'CKA CKB CLR', 'QA QB QC', [[5, 1, 6, 3, 7, 8]],
         ['a0 CKA ca inv', 'a1 [nx ny] jx and', 'a3 jx ca null CLR x nx ff', 'a4 x ca null CLR y ny ff',
             ...toggle('QA', 'y', 'null', 'CLR'), ...five('CKB', ['u', 'v', 'QB'], 'CLR', 'null'),
-            ...toggle('QC', 'QB', 'null', 'CLR')], COUNT(12));
+            ...toggle('QC', 'QB', 'null', 'CLR')], counterModels(12));
 
     // Shift registers change on the rising edge.
     add('74LS91', 'shift register 8 bits', 'A B CLK', 'Q QN', [[12, 11, 9, 13, 14]],
