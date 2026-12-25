@@ -4,7 +4,7 @@
     <location>vendor/ngspice</location>
     <name>ngspice (compiled to WebAssembly by tools/ngspice-wasm/build.sh)</name>
     <version>47</version>
-    <license>BSD-3-Clause</license>
+    <license>BSD-3-Clause, GPL-2.0-or-later</license>
     <repository>https://sourceforge.net/projects/ngspice/</repository>
   </library>
   <library>

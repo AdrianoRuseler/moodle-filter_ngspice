@@ -43,6 +43,7 @@ Use one analysis in each circuit. With several, only the last result is shown.
 | [choose-signals](extra-lines/choose-signals.md) | `.save`, `.probe` | yes |
 | [models-and-subcircuits](extra-lines/models-and-subcircuits.md) | `.model`, `.subckt`, `.ends`, `.global` | no: they need lines for parts |
 | [parts](extra-lines/parts.md) | `K`, `B`, `E`, `F`, `G`, `H`, `T`, `X` and other parts | no |
+| [digital](extra-lines/digital.md) | `A` and `U` parts, 74xx | no |
 
 A line that begins with `*` is a comment, and one that begins with `+` continues the line before. Extra lines never count for the
 grade of a quiz.

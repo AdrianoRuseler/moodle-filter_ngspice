@@ -173,6 +173,9 @@ test('a netlist is split into kinds, and stays the same text', () => {
         "E1 out 0 VOL='2*v(in,0)'": 'part:E1 node:out node:0 param:VOL number:2 function:v node:in node:0',
         'E1 out 0 in 0 10': 'part:E1 node:out node:0 node:in node:0 number:10',
         'F1 out 0 V1 5 $ gain': 'part:F1 node:out node:0 part:V1 number:5 comment:$ gain',
+        'A1 [a ~b] y gate': 'part:A1 node:a node:~b node:y model:gate',
+        'U1 INV DPWR DGND $D_HI y D0 IO': 'part:U1 keyword:INV',
+        'A2 n1 clk null null q ff $ note': 'part:A2 node:n1 node:clk node:null node:null node:q model:ff comment:$ note',
         'K1 L1 L2 0.99// tight': 'part:K1 part:L1 part:L2 number:0.99 comment:// tight',
         '.tran 10u 5m uic': 'command:.tran number:10u number:5m keyword:uic',
         'plot i(v1) title "a ; b"': 'command:plot function:i part:v1 string:"a ; b"',
@@ -202,4 +205,47 @@ test('the frequency of the carrier comes first in SFFM', async() => {
     const time = values('time');
     const out = values('v(out)');
     time.forEach((t, i) => near(out[i], Math.sin(2 * Math.PI * 1e4 * t + 5 * Math.sin(2 * Math.PI * 500 * t)), 1e-6));
+});
+
+const NAND = 'Gates\n.param vcc=5\nV1 a 0 PULSE(0 5 1u 1n 1n 2u 4u)\nA1 [a a] d1 gate\nA2 [d1 d1] d2 gate\n'
+    + '.model gate d_nand(rise_delay=10n fall_delay=10n)\n';
+
+test('ngspice puts interfaces between analog and digital parts', async() => {
+    const {result, errors, values} = await simulate(`${NAND}R1 d2 0 10k\n.tran 10n 8u\n.end`);
+    assert.deepEqual(errors, []);
+    assert.ok(!result.variableNames.some((name) => name.includes('auto_')));
+    const [time, out] = [values('time'), values('v(d2)')];
+    const at = (t) => out[time.findIndex((x) => x >= t)];
+    [[0.5e-6, 0], [2e-6, 5], [4e-6, 0], [6e-6, 5]].forEach(([t, v]) => near(at(t), v, 0.01));
+});
+
+test('digital nodes have the time points of the analog ones', async() => {
+    const {values, info, errors} = await simulate(`${NAND}.meas tran rise WHEN v(d2)=0.5 RISE=1\n.tran 10n 8u\n.end`,
+        ['d1', 'v(d2)*v(a)', 'd1+d2']);
+    assert.deepEqual(errors, []);
+    const [time, first, product, sum] = ['time', 'v(ngplot0)', 'v(ngplot1)', 'v(ngplot2)'].map(values);
+    const at = (list, t) => list[time.findIndex((x) => x >= t)];
+    [[0.5e-6, 1, 0], [2e-6, 0, 5], [4e-6, 1, 0], [6e-6, 0, 5]].forEach(([t, d1, both]) => {
+        near(at(first, t), d1, 1e-9);
+        near(at(product, t), both, 1e-6);
+        near(at(sum, t), 1, 1e-9);
+    });
+    near(+/^rise\s+=\s+(\S+)/m.exec(info)[1], 1.02e-6, 2e-8);
+});
+
+test('PSpice mode is only for circuits with digital PSpice parts', async() => {
+    // "$" begins a comment, but not in PSpice mode.
+    const plain = 'Comment\nV1 a 0 3 $ note\nR1 a 0 1k\n.op\n.end';
+    const digital = '74\n.param vcc=5\nV1 a 0 0\nX1 a y INVERTER\nR1 y 0 10k\n'
+        + '.subckt INVERTER A Y optional: DPWR=$G_DPWR DGND=$G_DGND params: MNTYMXDLY=0 IO_LEVEL=0\nU1\n+ INV DPWR DGND A Y D1 IO_STD\n'
+        + '.model D1 UGATE(TPLHTY=9n TPHLTY=9n)\n.ends\n.tran 1n 1u\n.end';
+    const one = await simulate(digital);
+    near(one.value('v(y)'), 5, 0.01);
+    assert.match(one.info, /Compatibility modes selected/);
+    const two = await simulate(plain);
+    near(two.value('v(a)'), 3, 1e-9);
+    assert.match(two.info, /No compatibility mode/);
+    // The U part of SPICE, a line of resistors and capacitors, is not a digital part.
+    assert.match((await simulate('Line\nV1 a 0 1\nU1 a b 0 line L=1\nR1 b 0 1k\n.model line URC(RPERL=1k CPERL=1p)\n.op\n.end')).info,
+        /No compatibility mode/);
 });

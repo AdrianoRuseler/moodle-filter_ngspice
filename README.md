@@ -2,7 +2,7 @@
 
 [![Moodle Plugin CI](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml/badge.svg)](https://github.com/AdrianoRuseler/moodle-filter_ngspice/actions/workflows/moodle-ci.yml)
 
-Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (ngspice 47).
+Runs SPICE netlists in Moodle pages with ngspice compiled to WebAssembly (ngspice 47 with XSPICE, for digital parts such as 74xx).
 Everything runs in the student's browser. It does not grade. A student's own drawing is kept only in
 that student's browser.
 

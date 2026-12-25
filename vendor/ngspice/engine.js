@@ -6,6 +6,13 @@ const QUERY = new URL(import.meta.url).search;
 // Progress messages of ngspice on stderr that are not errors.
 const ROUTINE = /^(Warning: can't find the initialization file spinit\.|Using SPARSE 1\.3 as Direct Linear Solver|Note: Starting dynamic gmin stepping|Note: Dynamic gmin stepping completed)$/;
 const MAX_INFO = 2000000;
+// Digital parts of PSpice, as in most libraries for 74xx: "U1 NAND(2) ..." or "U1 LOGICEXP(6,4) ...".
+const PSPICE = new RegExp('^[ \\t]*u\\S*[\\s+]+(' +
+    '(inv|and|nand|or|nor|xor|nxor|buf)(3?a|3)?|ao|aoi|oa|oai|jkff|dff|srff|dltch|dlyline|pullup|pulldn|logicexp|pindly|constraint' +
+    ')[\\s(]', 'im');
+
+// Currents of the interfaces that ngspice puts between analog and digital parts by itself.
+const BRIDGE = /^i\(auto_/;
 
 // Reads a binary raw file of ngspice. Variables without a type are left out.
 export const readRaw = (bytes) => {
@@ -29,7 +36,7 @@ export const readRaw = (bytes) => {
     };
     const data = header.slice(header.indexOf('\nVariables:') + 1).split('\n').slice(1, count + 1)
         .map((line, i) => ({i, words: line.trim().split(/\s+/)}))
-        .filter(({words}) => words[2] !== 'notype')
+        .filter(({words}) => words[2] !== 'notype' && !BRIDGE.test(words[1]))
         .map(({i, words}) => ({name: words[1], type: words[2], values: Array.from({length: numPoints}, (_, p) => read(p, i))}));
     return {header, numVariables: data.length, variableNames: data.map((d) => d.name), numPoints,
         dataType: complex ? 'complex' : 'real', data};
@@ -74,7 +81,7 @@ export class Simulation {
 
     setNetList(netlist) {
         this.netList = netlist;
-        this.commandList = ['source test.cir', 'destroy all', 'run',
+        this.commandList = [PSPICE.test(netlist) ? 'set ngbehavior=psa' : 'unset ngbehavior', 'source test.cir', 'destroy all', 'run',
             ...(/^\s*\.noise\b/im.test(netlist) ? ['setplot noise1'] : []), 'write out.raw'];
     }
 
