@@ -26,6 +26,20 @@
     border-color: var(--bs-primary, var(--primary, #0f6cbf));
 }
 
+/* Below a drawing board: fields that come and go on the left, the extra SPICE lines always at the same place on the right. */
+.filter-ngspice-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 16px;
+}
+
+.filter-ngspice-settings > div {
+    flex: 1 1 20em;
+    min-width: 0;
+    margin-top: 0.25rem;
+}
+
 /* Netlists: a text area with transparent letters over a copy with colours. Both need the same font, borders and line breaks. */
 .filter-ngspice-code {
     position: relative;
