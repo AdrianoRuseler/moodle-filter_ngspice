@@ -43,6 +43,7 @@ Use uma só análise em cada circuito. Com várias, só o último resultado apar
 | [Escolher sinais](extra-lines/choose-signals.md) | `.save`, `.probe` | sim |
 | [Modelos e subcircuitos](extra-lines/models-and-subcircuits.md) | `.model`, `.subckt`, `.ends`, `.global` | não: precisam de linhas de componentes |
 | [Componentes](extra-lines/parts.md) | `K`, `B`, `E`, `F`, `G`, `H`, `T`, `X` e outros componentes | não |
+| [Digitais](extra-lines/digital.md) | componentes `A` e `U`, 74xx | não |
 
 Uma linha que começa com `*` é um comentário, e uma que começa com `+` continua a linha anterior. As linhas extras nunca contam para a nota
 de um questionário.

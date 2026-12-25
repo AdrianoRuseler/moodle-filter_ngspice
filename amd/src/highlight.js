@@ -30,11 +30,15 @@ define([], function() {
     const KEYWORDS = /^(ac|dc|tran|op|noise|disto|sp|dec|oct|lin|uic|off|params|poly|table|value|vol|cur|vs)$/i;
     // In a source such as "E1 out 0 POLY(1) ..." these end the nodes.
     const NOT_NODES = /^(params:?|poly|table|value|vol|cur|laplace|freq)$/i;
+    // Digital parts of PSpice, as in libraries for 74xx: "U1 NAND(2) DPWR DGND a b y timing io".
+    const DIGITAL = new RegExp('^((inv|and|nand|n?x?or|nxor|buf)(3?a|3)?|aoi?|oai?|jkff|dff|srff|dltch|dlyline|pullup|pulldn|' +
+        'logicexp|pindly)(\\(|$)', 'i');
     const PROBE = /^((?:v|vm|vp|vr|vi|vdb|i)\()([^()]*)(?=\))/i;
     const NUMBER = /^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?[a-z\u00b5\u03bc\u03a9%]*(?![\w.])/i;
     const WORD = /^[\w.$@#:!~]+/;
 
-    // Where the comment of a line begins, by the rules of ngspice: ";", "//", or "$" after a space or comma.
+    // Where the comment of a line begins, by the rules of ngspice: ";", "//", or "$" after a space or comma. $D_HI, $G_DPWR and
+    // the like are nodes of digital PSpice parts.
     const commentAt = (line) => {
         if (/^\s*[*#$]/.test(line)) {
             return 0;
@@ -42,7 +46,8 @@ define([], function() {
         let quoted = false;
         for (let i = 0; i < line.length; i++) {
             quoted = line[i] === '"' ? !quoted : quoted;
-            if (!quoted && (line[i] === ';' || line.startsWith('//', i) || line[i] === '$' && /[\s,]/.test(line[i - 1]))) {
+            if (!quoted && (line[i] === ';' || line.startsWith('//', i) || line[i] === '$' && /[\s,]/.test(line[i - 1]) &&
+                    !/^\$(?:d_(?:hi|lo|x|nc)|g_\w+)\b/i.test(line.slice(i)))) {
                 return i;
             }
         }
@@ -73,6 +78,14 @@ define([], function() {
         if (letter === 'x') {
             // A subcircuit has any number of nodes; its name is the last word.
             return 'n'.repeat(Math.max(0, wordsFrom(lines, at).length - 2)) + 'm';
+        }
+        if (letter === 'a') {
+            // An XSPICE part: "A1 [in1 in2] out model".
+            const words = wordsFrom(lines, at).join(' ').split(/[\s[\]]+/).filter((word) => word);
+            return 'n'.repeat(Math.max(0, words.length - 2)) + 'm';
+        }
+        if (letter === 'u' && DIGITAL.test(wordsFrom(lines, at)[1] || '')) {
+            return 'k';
         }
         if (letter === 'q') {
             // The fourth node, the substrate, can be left out. What follows the model is a number or OFF.
@@ -118,11 +131,13 @@ define([], function() {
         const lines = netlist.split('\n');
         // The words that follow, also on the next "+" line.
         let roles = '';
+        // The nodes of an XSPICE part can be between [ and ].
+        let xspice = false;
 
         const addRest = (text) => {
             let code = text;
             while (code) {
-                const word = roles && /^[^\s=(),{}'"]+(?!\s*[=(])(?=[\s,)]|$)/.exec(code);
+                const word = roles && (xspice ? /^[^\s=(),{}'"[\]]+/ : /^[^\s=(),{}'"]+(?!\s*[=(])(?=[\s,)]|$)/).exec(code);
                 const probe = PROBE.exec(code);
                 if (word && !NOT_NODES.test(word[0])) {
                     add(ROLES[roles[0]], word[0]);
@@ -137,7 +152,7 @@ define([], function() {
                 } else {
                     const [kind, piece] = nextPiece(code);
                     // Anything but a space or comma ends the list of nodes.
-                    roles = /^[\s,]+$/.test(piece) ? roles : '';
+                    roles = /^[\s,]+$/.test(piece) || xspice && /^[[\]]$/.test(piece) ? roles : '';
                     add(kind, piece);
                     code = code.slice(piece.length);
                 }
@@ -161,6 +176,7 @@ define([], function() {
                 const command = first[0] === '.' || /^plot$/i.test(first);
                 add(command ? 'command' : 'part', first);
                 roles = first[0] !== '.' && command ? '' : rolesOf(first, lines, at);
+                xspice = /^a/i.test(first);
             }
             addRest(rest);
             add('comment', line.slice(end));

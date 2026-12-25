@@ -1,0 +1,73 @@
+diff --git a/src/frontend/numparam/xpressn.c b/src/frontend/numparam/xpressn.c
+index 5c4907f..62122b3 100644
+--- a/src/frontend/numparam/xpressn.c
++++ b/src/frontend/numparam/xpressn.c
+@@ -231,13 +231,13 @@ message(dico_t *dico, const char *fmt, ...)
+             (stderr,
+                 "Error in netlist line no. %d, new internal line no. %d:\n"
+                 "%s\n\n",
+-                dico->srcline, dico->oldline, dico->cardline);
++                dico->oldline, dico->srcline, dico->cardline);
+         }
+         else {
+             fprintf
+             (stderr,
+                 "Error in netlist line no. %d, new internal line no. %d:\n\n",
+-                dico->srcline, dico->oldline);
++                dico->oldline, dico->srcline);
+         }
+     }
+     va_start(ap, fmt);
+diff --git a/src/xspice/Makefile.am b/src/xspice/Makefile.am
+index fe83489..a521451 100644
+--- a/src/xspice/Makefile.am
++++ b/src/xspice/Makefile.am
+@@ -9,7 +9,7 @@ EXTRA_DIST = README examples icm xspice.c .gitignore \
+              tlines/msline_common.c tlines/msline_common.h \
+              tlines/tline_common.c tlines/tline_common.h
+ 
+-SUBDIRS = mif cm enh evt idn cmpp icm verilog vhdl
++SUBDIRS = mif cm enh evt idn cmpp icm
+ 
+ dist-hook:
+ 	rm -f "$(distdir)/icm/makedefs"
+diff --git a/src/xspice/evt/evtplot.c b/src/xspice/evt/evtplot.c
+index eca87ae..7996b43 100644
+--- a/src/xspice/evt/evtplot.c
++++ b/src/xspice/evt/evtplot.c
+@@ -48,6 +48,7 @@ NON-STANDARD FEATURES
+ #include "ngspice/sim.h"
+ #include "ngspice/dvec.h"
+ #include "ngspice/cpstd.h"
++#include "ngspice/fteext.h"
+ 
+ 
+ /* Parse member qualifier from node name and find node index.
+@@ -221,6 +222,27 @@ struct dvec *EVTfindvec(
+   anal_point_vec[i] = ckt->CKTtime;
+   value_vec[i++] = value;
+ 
++  /* Give the values at the time points of the analog results, so that they can
++     be saved, measured and calculated together with analog vectors. */
++
++  if (plot_cur && plot_cur->pl_scale &&
++      plot_cur->pl_scale->v_type == SV_TIME &&
++      isreal(plot_cur->pl_scale) && plot_cur->pl_scale->v_length > 0) {
++    struct dvec *points = plot_cur->pl_scale;
++    double *values = TMALLOC(double, points->v_length);
++    int k, j = 0;
++
++    for (k = 0; k < points->v_length; k++) {
++      while (j + 1 < i && anal_point_vec[j + 1] <= points->v_realdata[k])
++        j++;
++      values[k] = value_vec[j];
++    }
++    txfree(anal_point_vec);
++    txfree(value_vec);
++    return dvec_alloc(copy(node), SV_VOLTAGE, VF_REAL & ~VF_PERMANENT,
++                      points->v_length, values);
++  }
++
+   /* Allocate dvec structures and assign the vectors into them. */
+   /* See FTE/OUTinterface.c:plotInit() for initialization example. */
+ 

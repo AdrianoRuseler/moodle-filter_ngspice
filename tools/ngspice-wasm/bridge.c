@@ -26,7 +26,9 @@ static int on_exit_wanted(int status, bool now, bool quit, int id, void *user) {
 }
 
 EMSCRIPTEN_KEEPALIVE int engine_init(void) {
-    return ngSpice_Init(on_line, 0, on_exit_wanted, 0, 0, 0, 0);
+    int failed = ngSpice_Init(on_line, 0, on_exit_wanted, 0, 0, 0, 0);
+    /* All XSPICE models are linked in: see codemodels.c. The name is not used. */
+    return failed ? failed : ngSpice_Command("codemodel xspice");
 }
 
 EMSCRIPTEN_KEEPALIVE int engine_command(const char *command) {
