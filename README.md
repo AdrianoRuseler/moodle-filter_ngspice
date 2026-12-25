@@ -74,6 +74,10 @@ dot commands are accepted. The grading service never uses these lines.
 is the same board for teachers. Students can only change the values of the parts and the analysis, and run the simulation.
 A teacher is anyone with the capability moodle/course:viewhiddenactivities.
 
+"More parts" has MOSFETs with a substrate pin, power MOSFETs, JFETs, MESFETs, switches, controlled sources, a source with a formula,
+transformers, transmission lines and 68 XSPICE blocks. "Model" of a transistor chooses its LEVEL, such as BSIM4 or VBIC. Parts of
+ngspice that read files are not there.
+
 Transistors, diodes, LEDs and op-amps start as generic teaching models. "Model values" of a part takes SPICE parameters
 such as IS=2.5n N=1.75; empty goes back to the generic model. Op-amps know GAIN, GBW, SR, RIN, ROUT and VOS.
 

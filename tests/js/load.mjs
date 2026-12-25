@@ -9,8 +9,8 @@ export const load = (name) => {
     }
     const source = readFileSync(new URL(`../../amd/src/${name}.js`, import.meta.url), 'utf8');
     new Function('define', source)((needs, make) => {
-        // Of the modules that others need, only this one works without a page.
-        modules[name] = make(...needs.map((need) => (need === 'filter_ngspice/logic' ? load('logic') : null)));
+        // Of the modules that others need, only these work without a page.
+        modules[name] = make(...needs.map((need) => (/\/(logic|devices)$/.test(need) ? load(need.split('/')[1]) : null)));
     });
     return modules[name];
 };

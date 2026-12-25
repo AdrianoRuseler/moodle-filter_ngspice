@@ -27,6 +27,7 @@ Feature: Simulate circuits in a page
       | page     | Gain    | C1     | 1             | <pre class="ngspice-netlist">Divisor de tensão<br>V1 in 0 10<br>R1 in out 1k<br>R2 out 0 3k<br>.tf v(out) V1<br>.end</pre>                                                                                                                      |
       | page     | Corner  | C1     | 1             | <pre class="ngspice-netlist">RC<br>V1 in 0 DC 0 AC 1<br>R1 in out 1k<br>C1 out 0 100n<br>.ac dec 40 1 1meg<br>.meas ac fc WHEN vdb(out)=-3.0103 FALL=1<br>.end</pre>                                                                            |
       | page     | Noise   | C1     | 1             | <pre class="ngspice-netlist">RC<br>V1 in 0 DC 0 AC 1<br>R1 in out 10k<br>C1 out 0 1n<br>.noise v(out) V1 dec 20 1 10meg<br>.end</pre>                                                                                                           |
+      | page     | Block   | C1     | 1             | <pre class="ngspice-draw">part V V1 12 12 0 1.5<br>part GND - 12 14 0<br>part XS A1 20 10 0 gain gain=4<br>part LABEL - 23 10 0 out<br>part R R1 28 12 1 1k<br>wire 12 10 17 10 h<br>wire 23 10 28 10 h<br>wire 28 14 12 14 h<br>.op</pre>      |
 
   Scenario: A student simulates digital chips
     Given the following "activities" exist:
@@ -150,3 +151,11 @@ Feature: Simulate circuits in a page
     And I press "Run simulation"
     And I should see "Total noise (RMS)" in the ".filter-ngspice .tabulator-header" "css_element"
     And I should see "2.034 µV" in the ".filter-ngspice .tabulator" "css_element"
+
+  Scenario: More parts can be shown, and a block is simulated
+    Given I am on the "Block" "page activity" page logged in as student1
+    And "Transformer (coupled inductors)" "button" should not be visible
+    When I press "More parts"
+    Then "Transformer (coupled inductors)" "button" should be visible
+    And I press "Run simulation"
+    And I should see "6 V" in the ".filter-ngspice .tabulator" "css_element"

@@ -23,7 +23,8 @@
 define([], function() {
     // What the words after the name of a part are, by the first letter of the name: n node, p other part, m model.
     const PARTS = {r: 'nn', c: 'nn', l: 'nn', v: 'nn', i: 'nn', b: 'nn', e: 'nnnn', g: 'nnnn', f: 'nnp', h: 'nnp', k: 'pp',
-        d: 'nnm', q: 'nnnm', j: 'nnnm', z: 'nnnm', m: 'nnnnm', s: 'nnnnm', w: 'nnpm', t: 'nnnn', o: 'nnnnm', u: 'nnnm'};
+        d: 'nnm', q: 'nnnm', j: 'nnnm', z: 'nnnm', m: 'nnnnm', s: 'nnnnm', w: 'nnpm', t: 'nnnn', o: 'nnnnm', u: 'nnnm',
+        y: 'nnnnm', p: 'nnnnnnm'};
     // The same for the words after a dot command.
     const COMMANDS = {'.model': 'mk', '.subckt': 'm' + 'n'.repeat(99), '.ends': 'm', '.global': 'n'.repeat(99), '.dc': 'p'};
     const ROLES = {n: 'node', p: 'part', m: 'model', k: 'keyword'};
