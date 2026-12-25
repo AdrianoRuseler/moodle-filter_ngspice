@@ -138,6 +138,7 @@ $string['gainratio'] = 'Gain';
 $string['gate'] = 'Gate';
 $string['givenpart'] = '% is part of the task: you can move it, but not change or delete it.';
 $string['gridhint'] = 'To copy to a spreadsheet, drag over cells or click a heading, then press Ctrl+C. The arrows in a heading sort the table.';
+$string['help'] = 'Help';
 $string['hidelog'] = 'Hide log';
 $string['hidepoints'] = 'Hide data points';
 $string['high'] = 'High level';

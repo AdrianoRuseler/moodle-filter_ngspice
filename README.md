@@ -48,6 +48,8 @@ shows an empty board; the plugin writes the netlist. To give students a starting
 for a Moodle page", and paste that code into the HTML source of a page. Only people who can edit activities
 (moodle/course:manageactivities) see that button.
 
+"Help" under the board shows how to draw and which keys there are.
+
 Drag over an area, or use Shift+click, to select several parts. Ctrl+C, Ctrl+X and Ctrl+V work between boards and pages,
 and the code of a drawing can be pasted into a board. In quizzes, copies stay inside the page.
 
