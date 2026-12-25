@@ -63,7 +63,8 @@ grade of a quiz.
 
 | Line | What happens |
 |---|---|
-| `NMF(LEVEL=5)`, `NMF(LEVEL=6)`, `NMOS(LEVEL=60)`, `NMOS(LEVEL=8 VERSION=3.0)` | end ngspice, as does a parameter that a model does not know |
+| `NMOS(LEVEL=60)` in a netlist with fewer than six nodes | ends ngspice. Write `M1 drain gate source backgate body heat model`; a board does it by itself |
+| `PMF(LEVEL=5)`, `PMF(LEVEL=6)`, `PMOS(LEVEL=60)` in a netlist | are N types without `PHFET=1` or `PSOI=1`; a board adds it |
 | `.step`, `.pss` | not in this ngspice. For steps use a `.dc` sweep with two sources, a resistor or the temperature |
 | `.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.pz`, `.disto`, `.sens`, `.sp` as an extra line | refused: choose the analysis in the fields of the board. "SPICE text" takes any of them |
 | `.include`, `.inc`, `.lib`, `.endl` | refused on boards: there are no files. Paste the `.model` or `.subckt` lines instead |

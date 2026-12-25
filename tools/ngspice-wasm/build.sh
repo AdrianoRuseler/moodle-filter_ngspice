@@ -21,6 +21,8 @@ if [ ! -d "$SRC" ]; then
     # The patch is for ngspice 47. Another version can need another one. It
     # - corrects "Error in netlist line no. 4, new internal line no. 3", which gives the two numbers in the wrong order;
     # - gives digital nodes the time points of the analog results, so that they can be plotted and measured like the others;
+    # - ignores a parameter that a model does not have, with a warning, as on other systems. Here strtod() reports a text that
+    #   is not a number as an error, and ngspice ended itself;
     # - leaves out the connections to Verilog and VHDL programs, which need shared libraries.
     git -C "$SRC" apply "$HERE/ngspice.patch" || { rm -rf "$SRC"; exit 1; }
 fi

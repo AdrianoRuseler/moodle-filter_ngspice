@@ -184,3 +184,25 @@ Object.keys(BLOCKS).forEach((name) => test(`block ${name}`, async() => {
         console.log(name, load.length ? [a.min('v(out)'), a.max('v(out)'), a.last('v(out)'), a.rises('v(out)', 2.5)].map((v) => v.toPrecision(4)).join(' ') : '-');
     }
 }));
+
+test('a model parameter that ngspice does not know is reported and does not end ngspice', async() => {
+    const netlist = (model) => `t\nVD d 0 3\nM1 d d 0 0 m\n.model m ${model}\n.op\n.end`;
+    const a = await simulate(netlist('NMOS(LEVEL=1 VTO=1 KP=1m FOO=3)'));
+    near(-a.value('i(vd)'), 2e-3);
+    assert.equal(a.errors.at(-1), 'unrecognized parameter (foo) - ignored');
+    // The type and the version are used, although ngspice says that they are ignored.
+    const old = 'NMOS(LEVEL=8 VERSION=3.0';
+    assert.ok(!(await simulate(netlist(`${old})`))).errors.some((l) => /version|Model issue/.test(l)));
+    const both = (await simulate(netlist(`${old} FOO=3)`))).errors.filter((l) => /Model issue|unrecognized/.test(l));
+    assert.deepEqual(both.map((l) => l.replace(/ on line.*/, '')), ['Warning: Model issue', 'unrecognized parameter (foo) - ignored']);
+});
+
+test('the board writes what HFET and SOI3 need', () => {
+    const of = (type, key) => board(type, S.join({type}, S.TYPES[type].value, D.levels(type).find((l) => l.key === key).text),
+        'd g s b'.split(' '), ['VD d 0 1', 'VG g 0 1', 'VS s 0 0', 'VB b 0 0'], '.op');
+    assert.match(of('PMF', '5'), /PMF\(.*PHFET=1.* VTO=1\b/);
+    assert.match(of('NMF', '6'), /VTO=-1\b/);
+    assert.match(of('PMOS', '60'), /^M1 d g s s s 0 /m);
+    assert.match(of('NMOS4', '60'), /^M1 d g s b s 0 /m);
+    assert.match(of('PMOS4', '60'), /PSOI=1.* VTO=-1\b/);
+});
