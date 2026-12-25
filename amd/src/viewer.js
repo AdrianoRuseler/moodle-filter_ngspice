@@ -61,7 +61,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         'voltage', 'wire', 'zenervoltage', 'zoom', 'zoomfit', 'zoomin', 'zoomout', 'zoomwhole',
     ];
     // Raise this when vendor/worker.js changes: browsers keep the old file otherwise.
-    const WORKER_VERSION = 8;
+    const WORKER_VERSION = 9;
     let workerUrl = '';
     let worker = null;
     let chain = Promise.resolve();

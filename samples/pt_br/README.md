@@ -63,7 +63,8 @@ de um questionário.
 
 | Linha | O que acontece |
 |---|---|
-| `NMF(LEVEL=5)`, `NMF(LEVEL=6)`, `NMOS(LEVEL=60)`, `NMOS(LEVEL=8 VERSION=3.0)` | encerram o ngspice, assim como um parâmetro que o modelo não conhece |
+| `NMOS(LEVEL=60)` em uma netlist com menos de seis nós | encerra o ngspice. Escreva `M1 dreno porta fonte porta_traseira corpo calor modelo`; o quadro faz isso sozinho |
+| `PMF(LEVEL=5)`, `PMF(LEVEL=6)`, `PMOS(LEVEL=60)` em uma netlist | são do tipo N sem `PHFET=1` ou `PSOI=1`; o quadro acrescenta isso |
 | `.step`, `.pss` | não existem neste ngspice. Para passos, use uma varredura `.dc` com duas fontes, um resistor ou a temperatura |
 | `.op`, `.tran`, `.ac`, `.dc`, `.noise`, `.tf`, `.pz`, `.disto`, `.sens`, `.sp` como linha extra | recusadas: escolha a análise nos campos do quadro. "Texto SPICE" aceita qualquer uma |
 | `.include`, `.inc`, `.lib`, `.endl` | recusadas nos quadros: não há arquivos. Cole as linhas `.model` ou `.subckt` |

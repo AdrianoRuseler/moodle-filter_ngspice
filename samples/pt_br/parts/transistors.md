@@ -5,10 +5,10 @@ valores que funcionam, e "Valores do modelo" aceita os parâmetros de uma folha 
 
 | Componente | Modelos |
 |---|---|
-| NMOS, PMOS, com ou sem pino de substrato | nível 1, 2, 3, 6, 9, BSIM1, BSIM2, BSIM3 (3.1 a 3.3), BSIM4 (4.5 a 4.8), BSIMSOI, HiSIM2, HiSIM_HV |
+| NMOS, PMOS, com ou sem pino de substrato | nível 1, 2, 3, 6, 9, BSIM1, BSIM2, BSIM3 (3.0 a 3.3), BSIM4 (4.5 a 4.8), BSIMSOI, STAG SOI3, HiSIM2, HiSIM_HV |
 | NPN, PNP | Gummel-Poon, VBIC, e HICUM para NPN |
 | JFET | Shichman-Hodges, Parker-Skellern |
-| MESFET | Statz, e MESA 1 a 3 para o canal N |
+| MESFET | Statz, HFET 1 e 2, e MESA 1 a 3 para o canal N |
 | MOSFET de potência | VDMOS, com o diodo interno |
 
 ## Curvas de um JFET

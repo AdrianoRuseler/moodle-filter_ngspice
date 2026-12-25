@@ -5,10 +5,10 @@ work, and "Model values" takes the parameters of a data sheet or a foundry.
 
 | Part | Models |
 |---|---|
-| NMOS, PMOS, with or without a substrate pin | level 1, 2, 3, 6, 9, BSIM1, BSIM2, BSIM3 (3.1 to 3.3), BSIM4 (4.5 to 4.8), BSIMSOI, HiSIM2, HiSIM_HV |
+| NMOS, PMOS, with or without a substrate pin | level 1, 2, 3, 6, 9, BSIM1, BSIM2, BSIM3 (3.0 to 3.3), BSIM4 (4.5 to 4.8), BSIMSOI, STAG SOI3, HiSIM2, HiSIM_HV |
 | NPN, PNP | Gummel-Poon, VBIC, and HICUM for NPN |
 | JFET | Shichman-Hodges, Parker-Skellern |
-| MESFET | Statz, and MESA 1 to 3 for the N channel |
+| MESFET | Statz, HFET 1 and 2, and MESA 1 to 3 for the N channel |
 | Power MOSFET | VDMOS, with the diode inside |
 
 ## Curves of a JFET
