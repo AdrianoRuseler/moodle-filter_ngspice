@@ -25,6 +25,8 @@ function(S, Logic, Devices, Highlight) {
     const GRID = 20;
     // How many boxes for extra lines there are in the page: each needs its own id.
     let areas = 0;
+    // The same for the help texts.
+    let boards = 0;
     const NS = 'http://www.w3.org/2000/svg';
     const INK = '#1f2937';
     const PICK = '#0f6cbf';
@@ -266,7 +268,7 @@ function(S, Logic, Devices, Highlight) {
             if (S.TYPES[tool] || draft) {
                 return S.TYPES[tool] ? texts.hintplace : texts.hintwire;
             }
-            return circuit.parts.length ? texts.hint : texts.hintempty;
+            return circuit.parts.length ? '' : texts.hintempty;
         };
 
         const setView = (x, y, w) => {
@@ -495,6 +497,7 @@ function(S, Logic, Devices, Highlight) {
                 b.style.background = b.dataset.tool === tool ? '#dbeafe' : '#fff';
             });
             hint.textContent = hintText();
+            hint.hidden = !hint.textContent;
         };
 
         const field = (labelText, value, onInput, options) => {
@@ -1467,13 +1470,26 @@ function(S, Logic, Devices, Highlight) {
             const tools = el('div', 'd-flex flex-wrap my-2');
             tools.style.gap = '4px 16px';
             tools.append(editRow, zoomRow);
+            const help = el('div', 'alert alert-info small p-2 mb-2', texts.hint);
+            help.hidden = true;
+            if (!options.fixed) {
+                boards++;
+                help.id = `filter-ngspice-help-${boards}`;
+                const helpButton = button(texts.help, () => {
+                    help.hidden = !help.hidden;
+                    helpButton.setAttribute('aria-expanded', String(!help.hidden));
+                });
+                helpButton.setAttribute('aria-expanded', 'false');
+                helpButton.setAttribute('aria-controls', help.id);
+                tools.append(helpButton);
+            }
             tools.addEventListener('click', focusBoard);
             // The fields change with the selection and the analysis. The extra lines are beside them, so that they stay in place.
             const fields = el('div', 'filter-ngspice-fields');
             fields.append(hint, inspector, analysis);
             const settings = el('div', 'filter-ngspice-settings');
             settings.append(fields, extra);
-            root.append(palette, svg, tools, settings);
+            root.append(palette, svg, tools, help, settings);
         }
         // Enter in a field must not send the quiz or the form around the board.
         root.addEventListener('keydown', (e) => {

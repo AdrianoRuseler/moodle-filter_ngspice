@@ -159,3 +159,11 @@ Feature: Simulate circuits in a page
     Then "Transformer (coupled inductors)" "button" should be visible
     And I press "Run simulation"
     And I should see "6 V" in the ".filter-ngspice .tabulator" "css_element"
+
+  Scenario: The help of the board can be shown and hidden
+    Given I am on the "Block" "page activity" page logged in as student1
+    And I should not see "Drag from a pin to draw a wire."
+    When I press "Help"
+    Then I should see "Drag from a pin to draw a wire."
+    And I press "Help"
+    And I should not see "Drag from a pin to draw a wire."

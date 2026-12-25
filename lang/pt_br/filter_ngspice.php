@@ -138,6 +138,7 @@ $string['gainratio'] = 'Ganho';
 $string['gate'] = 'Porta';
 $string['givenpart'] = '% faz parte da tarefa: você pode mover, mas não alterar nem excluir.';
 $string['gridhint'] = 'Para copiar para uma planilha, arraste sobre as células ou clique em um título e pressione Ctrl+C. As setas no título ordenam a tabela.';
+$string['help'] = 'Ajuda';
 $string['hidelog'] = 'Ocultar o log';
 $string['hidepoints'] = 'Ocultar os pontos de dados';
 $string['high'] = 'Nível alto';
