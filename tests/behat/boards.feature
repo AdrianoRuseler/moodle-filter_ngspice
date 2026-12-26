@@ -167,3 +167,13 @@ Feature: Simulate circuits in a page
     Then I should see "Drag from a pin to draw a wire."
     And I press "Help"
     And I should not see "Drag from a pin to draw a wire."
+
+  Scenario: The analysis can be edited as SPICE text
+    Given I am on the "Block" "page activity" page logged in as student1
+    When I set the field "Analysis" to "Over time (transient)"
+    And I set the field "Analysis" to "SPICE text"
+    Then the field "Analysis" matches value "SPICE text"
+    And I set the field with xpath "//label[starts-with(., 'SPICE text')]/input" to ".op"
+    And the field "Analysis" matches value "SPICE text"
+    And I press "Run simulation"
+    And I should see "6 V" in the ".filter-ngspice .tabulator" "css_element"

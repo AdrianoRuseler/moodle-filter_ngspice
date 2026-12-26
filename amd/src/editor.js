@@ -540,19 +540,35 @@ function(S, Logic, Devices, Highlight) {
             return b;
         };
 
+        // The analysis (under '') and the sources (under their names) that are edited as text.
+        const asText = new Map();
+
         // Fields for a source value or an analysis. Changing the kind starts from its first values.
-        const formFields = (box, forms, text, title, save) => {
-            const [key, values] = recognise(forms, text);
-            box.append(field(title, key, (k) => save(forms[k].write(k === 'custom' ? [text] :
-                forms[k].fields.map((f) => (f[2] === 'source' ? sources()[0] || f[1] : f[1])))),
+        const formFields = (box, forms, text, title, owner, change) => {
+            // A text that was chosen to be edited as text stays so, although it may look like one of the other kinds.
+            const [key, values] = asText.get(owner) === text ? ['custom', [text]] : recognise(forms, text);
+            const save = (kind, next) => {
+                const written = forms[kind].write(next);
+                asText.delete(owner);
+                if (kind === 'custom') {
+                    asText.set(owner, written);
+                }
+                change(written);
+            };
+            box.append(field(title, key, (k) => save(k, k === 'custom' ? [text] :
+                forms[k].fields.map((f) => (f[2] === 'source' ? sources()[0] || f[1] : f[1]))),
                 Object.keys(forms).map((k) => [k, texts['kind' + k]])));
             forms[key].fields.forEach(([name, , kind], i) => {
                 const options = kind === 'source' ? sources().map((n) => [n, n]) : kind;
-                box.append(field(texts[name], values[i] || '', (v) => {
+                const input = field(texts[name], values[i] || '', (v) => {
                     const next = values.slice();
                     next[i] = kind || key === 'custom' ? v : S.cleanNumber(v) || values[i];
-                    save(forms[key].write(next));
-                }, options));
+                    save(key, next);
+                }, options);
+                if (key === 'custom') {
+                    input.querySelector('input').size = 30;
+                }
+                box.append(input);
             });
         };
 
@@ -762,7 +778,7 @@ function(S, Logic, Devices, Highlight) {
                     }));
                 }
                 if (part.type === 'V' || part.type === 'I') {
-                    formFields(inspector, SOURCES, part.value, texts.shape, (v) => {
+                    formFields(inspector, SOURCES, part.value, texts.shape, part.name, (v) => {
                         part.value = v;
                         commit();
                     });
@@ -796,7 +812,7 @@ function(S, Logic, Devices, Highlight) {
                 }
             }
             analysis.replaceChildren();
-            formFields(analysis, ANALYSES, circuit.analysis, texts.analysis, (v) => {
+            formFields(analysis, ANALYSES, circuit.analysis, texts.analysis, '', (v) => {
                 circuit.analysis = v;
                 commit();
             });
@@ -1509,6 +1525,7 @@ function(S, Logic, Devices, Highlight) {
             commandProblems,
             text: () => history[at],
             reset: () => {
+                asText.clear();
                 circuit = S.parse(original);
                 draft = drag = marquee = null;
                 pick();
