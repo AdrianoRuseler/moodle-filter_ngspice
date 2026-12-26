@@ -177,3 +177,12 @@ Feature: Simulate circuits in a page
     And the field "Analysis" matches value "SPICE text"
     And I press "Run simulation"
     And I should see "6 V" in the ".filter-ngspice .tabulator" "css_element"
+
+  Scenario: A plot can be saved, and the picture libraries are found
+    Given I am on the "Block" "page activity" page logged in as student1
+    And I set the field "Analysis" to "Over time (transient)"
+    When I press "Run simulation"
+    Then "Download Vega-Lite" "button" should exist
+    And I press "Download SVG"
+    And I wait "2" seconds
+    And I should not see "The file could not be made."
