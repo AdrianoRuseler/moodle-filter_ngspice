@@ -59,8 +59,9 @@ define([], function() {
 
     const download = (text, name, type) => {
         const link = document.createElement('a');
-        // The mark at the start tells Excel and Notepad that the file is UTF-8.
-        link.href = URL.createObjectURL(new Blob(['\ufeff', text], {type: `${type || 'text/csv'};charset=utf-8`}));
+        // The mark at the start tells Excel and Notepad that the file is UTF-8. Programs that read JSON stop at it.
+        const mark = type && !type.startsWith('text/') ? '' : '\ufeff';
+        link.href = URL.createObjectURL(new Blob([mark, text], {type: `${type || 'text/csv'};charset=utf-8`}));
         link.download = name;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);

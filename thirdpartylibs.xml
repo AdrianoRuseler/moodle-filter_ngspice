@@ -14,4 +14,18 @@
     <license>MIT</license>
     <repository>https://github.com/olifolkerd/tabulator</repository>
   </library>
+  <library>
+    <location>vendor/vega</location>
+    <name>Vega</name>
+    <version>6.4.5</version>
+    <license>BSD-3-Clause</license>
+    <repository>https://github.com/vega/vega</repository>
+  </library>
+  <library>
+    <location>vendor/vega-lite</location>
+    <name>Vega-Lite</name>
+    <version>6.5.0</version>
+    <license>BSD-3-Clause</license>
+    <repository>https://github.com/vega/vega-lite</repository>
+  </library>
 </libraries>

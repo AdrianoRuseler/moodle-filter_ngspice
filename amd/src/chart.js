@@ -20,7 +20,7 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['filter_ngspice/numbers'], function(Numbers) {
+define(['filter_ngspice/numbers', 'filter_ngspice/csv', 'filter_ngspice/vega'], function(Numbers, Csv, Vega) {
     const {prefix, round, withUnit, full} = Numbers;
     const HEIGHT = 290;
     const GRID = '#e2e5e9';
@@ -129,8 +129,9 @@ define(['filter_ngspice/numbers'], function(Numbers) {
         };
         return {
             heading: named(title, yp, unit),
-            x: {min: x0, max: x1, name: named(x.name, xp, x.unit), tick: x.log ? logName : (v) => round(v / xp[0])},
-            y: {min: y0 - pad, max: y1 + pad, tick: (v) => round(v / yp[0])},
+            x: {min: x0, max: x1, factor: xp[0], log: x.log, name: named(x.name, xp, x.unit),
+                tick: x.log ? logName : (v) => round(v / xp[0])},
+            y: {min: y0 - pad, max: y1 + pad, factor: yp[0], tick: (v) => round(v / yp[0])},
         };
     };
 
@@ -157,6 +158,46 @@ define(['filter_ngspice/numbers'], function(Numbers) {
         showLine: true,
     });
 
+    // The buttons that save a plot. read() gives what Vega.spec needs: only the signals that can be seen.
+    const saveButtons = (title, read, {folder, texts}) => {
+        const place = document.createElement('div');
+        place.className = 'mt-1';
+        place.setAttribute('role', 'group');
+        place.setAttribute('aria-label', title);
+        const problem = document.createElement('p');
+        problem.className = 'alert alert-danger mt-1 mb-0';
+        problem.hidden = true;
+        const add = (text, save) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-secondary btn-sm me-2 mr-2';
+            button.textContent = text;
+            button.addEventListener('click', async() => {
+                button.disabled = true;
+                problem.hidden = true;
+                try {
+                    await save(Vega.spec(read(), texts.decsep), Vega.fileName(title));
+                } catch (error) {
+                    problem.textContent = texts.downloadfailed;
+                    problem.hidden = false;
+                    window.console.error(error);
+                }
+                button.disabled = false;
+            });
+            place.append(button);
+            return button;
+        };
+        const buttons = [
+            add(texts.downloadsvg, async(spec, name) =>
+                Csv.download(await Vega.svg(await Vega.load(folder), spec), `${name}.svg`, 'image/svg+xml')),
+            add(texts.downloadvega, (spec, name) => Csv.download(Vega.write(spec), `${name}.vl.json`, 'application/json')),
+        ];
+        place.append(problem);
+        return {place, enable: (on) => buttons.forEach((b) => {
+            b.disabled = !on;
+        })};
+    };
+
     /**
      * Adds a plot with a check box for each signal.
      *
@@ -169,8 +210,9 @@ define(['filter_ngspice/numbers'], function(Numbers) {
      * @param {Boolean} plot.across True when the axis is a signal and not the sweep
      * @param {Array} plot.signals [{name, key, colour, curves: [{xs, values, label}]}]
      * @param {Set} hidden The signals that are not shown. It is kept for the next run
+     * @param {Object} saving What the buttons need: {folder, texts}, where folder is the address of vendor
      */
-    const draw = (ChartJs, out, {title, unit, x, across, signals}, hidden) => {
+    const draw = (ChartJs, out, {title, unit, x, across, signals}, hidden, saving) => {
         const keyOf = (signal) => signal.key || signal.name;
         const place = document.createElement('div');
         place.style.cssText = `position:relative;height:${HEIGHT}px;max-width:760px;background:#fff`;
@@ -184,8 +226,9 @@ define(['filter_ngspice/numbers'], function(Numbers) {
         figure.append(place, legend);
         out.append(figure);
 
+        const shown = () => signals.filter((s) => !hidden.has(keyOf(s)));
         const seen = () => {
-            const visible = signals.filter((s) => !hidden.has(keyOf(s)));
+            const visible = shown();
             return settings(title, unit, x, [].concat(...visible.map((s) => s.curves)));
         };
         const datasets = [].concat(...signals.map((s) => s.curves.map((c) => toDataset(s, c))));
@@ -237,10 +280,14 @@ define(['filter_ngspice/numbers'], function(Numbers) {
                 chart.data.datasets.forEach((d, i) => chart.setDatasetVisibility(i, !hidden.has(d.signal)));
                 chart.options = options();
                 chart.update();
+                save.enable(shown().length);
             });
             label.append(box, s.name);
             legend.append(label);
         });
+        const save = saveButtons(title, () => Object.assign(seen(), {across, signals: shown()}), saving);
+        save.enable(shown().length);
+        figure.append(save.place);
     };
 
     return {load, clear, draw};

@@ -43,7 +43,8 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         'blocksquare', 'blocksummer', 'blocktline', 'blocktriangle', 'blockxfer', 'blockzener', 'board', 'chip',
         'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded', 'copied', 'copy',
         'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'details', 'downloadcsv',
-        'downloadlog', 'edit', 'exitfullscreen', 'fewerparts', 'formula', 'frequency', 'from', 'fromfrequency',
+        'downloadfailed', 'downloadlog', 'downloadsvg', 'downloadvega', 'edit', 'exitfullscreen', 'fewerparts', 'formula',
+        'frequency', 'from', 'fromfrequency',
         'fullscreen', 'gain', 'gainratio', 'gate', 'givenpart', 'gridhint', 'help', 'hidelog', 'hidepoints', 'high',
         'hint', 'hintempty', 'hintplace', 'hintsim', 'hintwire', 'imaginarypart', 'inputnoise', 'inputresistance', 'kindac',
         'kindacsweep', 'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level',
@@ -120,7 +121,8 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         Chart.clear(out);
     };
 
-    const gridFolder = () => workerUrl.replace(/[^/]*$/, 'tabulator');
+    const vendorFolder = () => workerUrl.replace(/\/[^/]*$/, '');
+    const gridFolder = () => `${vendorFolder()}/tabulator`;
 
     const csvButton = (columns, texts) => {
         const button = el('button', 'btn btn-secondary btn-sm mb-2', texts.downloadcsv);
@@ -235,6 +237,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
             return;
         }
         const ChartJs = await Chart.load();
+        const saving = {folder: vendorFolder(), texts};
         const complex = result.dataType === 'complex';
         const first = result.data[0];
         const xs = Array.from(first.values).map((v) => (complex ? v.real : v));
@@ -293,7 +296,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
                 return Object.assign(toSignal(d.name, values, n), {key: name});
             });
             if (signals.length) {
-                Chart.draw(ChartJs, out, {title, unit: complex ? 'dB' : unit, x, signals}, hidden);
+                Chart.draw(ChartJs, out, {title, unit: complex ? 'dB' : unit, x, signals}, hidden, saving);
             }
         };
         const others = result.data.slice(1);
@@ -358,7 +361,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
                 x: axis,
                 across: Boolean(across),
                 signals,
-            }, hidden);
+            }, hidden, saving);
         });
         await pointsButton(out, columns, view, texts);
     };
