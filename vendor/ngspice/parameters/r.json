@@ -1,0 +1,23 @@
+[
+["RSH","Sheet resistance","Resistência de folha","Ω/□","","50"],
+["NARROW DW","Narrowing due to side etching, on each side","Estreitamento por corrosão lateral, de cada lado","m","0","1e-7"],
+["SHORT DLR","Shortening due to side etching, at each end","Encurtamento por corrosão lateral, em cada ponta","m","0","1e-7"],
+["TC1 TC1R","First order temperature coefficient","Coeficiente de temperatura de 1ª ordem","1/°C","0","0.001"],
+["TC2 TC2R","Second order temperature coefficient","Coeficiente de temperatura de 2ª ordem","1/°C²","0","1e-6"],
+["TCE","Exponential temperature coefficient","Coeficiente de temperatura exponencial","%/°C","0",""],
+["DEFW W","Default width","Largura padrão","m","1e-5","2e-6"],
+["L","Default length","Comprimento padrão","m","1e-5","10u"],
+["KF","Flicker noise coefficient","Coeficiente do ruído flicker (1/f)","","0","1e-25"],
+["AF","Flicker noise exponent","Expoente do ruído flicker (1/f)","","0","1"],
+["TNOM","Temperature at which the values were measured","Temperatura em que os valores foram medidos","°C","27","50"],
+["R RES","Resistance if the part has no value","Resistência se o componente não tem valor","Ω","","1000"],
+["BV_MAX","Maximum voltage, for the warning of .option warn=1","Tensão máxima, para o aviso de .option warn=1","V","∞",""],
+["LF","Flicker noise length exponent","Expoente do comprimento no ruído flicker","","1",""],
+["WF","Flicker noise width exponent","Expoente da largura no ruído flicker","","1",""],
+["EF","Flicker noise frequency exponent","Expoente da frequência no ruído flicker","","1",""],
+["AC","Resistance in the AC analysis","Resistência na análise AC","Ω","","2k"],
+["TEMP","Temperature of the part","Temperatura do componente","°C","","85"],
+["DTEMP","Temperature above that of the circuit","Temperatura acima da do circuito","°C","","20"],
+["M","Number of equal parts in parallel","Número de componentes iguais em paralelo","","1","2"],
+["SCALE","Factor for the value","Fator que multiplica o valor","","1","1.1"]
+]

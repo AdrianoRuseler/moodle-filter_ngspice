@@ -1,0 +1,8 @@
+[
+["R","Resistance of each line per length","Resistência de cada linha por comprimento","Ω/m","0.1","0.2"],
+["L","Inductance of each line per length","Indutância de cada linha por comprimento","H/m","250n","300n"],
+["LM","Mutual inductance per length","Indutância mútua por comprimento","H/m","50n","60n"],
+["C","Capacitance of each line per length","Capacitância de cada linha por comprimento","F/m","100p","120p"],
+["CM","Capacitance between the lines per length","Capacitância entre as linhas por comprimento","F/m","10p","20p"],
+["LENGTH","Length of the lines","Comprimento das linhas","m","1","0.5"]
+]

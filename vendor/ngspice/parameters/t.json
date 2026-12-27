@@ -1,0 +1,6 @@
+[
+["Z0","Characteristic impedance","Impedância característica","Ω","50","75"],
+["TD","Delay of the line","Atraso da linha","s","10n","5n"],
+["F","Frequency for NL, instead of TD","Frequência para NL, no lugar de TD","Hz","","100meg"],
+["NL","Length in wavelengths at F","Comprimento em comprimentos de onda em F","λ","0.25","0.5"]
+]

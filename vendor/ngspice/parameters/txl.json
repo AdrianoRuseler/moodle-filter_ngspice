@@ -1,0 +1,7 @@
+[
+["R","Resistance per length","Resistência por comprimento","Ω/m","","0.1"],
+["L","Inductance per length","Indutância por comprimento","H/m","","250n"],
+["C","Capacitance per length","Capacitância por comprimento","F/m","","100p"],
+["G","Conductance per length","Condutância por comprimento","S/m","","0"],
+["LENGTH","Length","Comprimento","m","","10"]
+]

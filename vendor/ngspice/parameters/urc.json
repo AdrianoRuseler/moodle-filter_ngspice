@@ -1,0 +1,10 @@
+[
+["K","Propagation constant","Constante de propagação","","1.5","2"],
+["FMAX","Maximum frequency of interest","Maior frequência de interesse","Hz","1e9","1e9"],
+["RPERL","Resistance per unit length","Resistência por comprimento","Ω/m","1000","1k"],
+["CPERL","Capacitance per unit length","Capacitância por comprimento","F/m","1e-12","100n"],
+["ISPERL","Saturation current per length (makes diodes of the capacitors)","Corrente de saturação por comprimento (transforma os capacitores em diodos)","A/m","0",""],
+["RSPERL","Diode resistance per length","Resistência dos diodos por comprimento","Ω/m","0",""],
+["L","Length of the line","Comprimento da linha","m","","1"],
+["N","Number of sections","Número de seções","","","10"]
+]

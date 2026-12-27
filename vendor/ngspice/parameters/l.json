@@ -1,0 +1,16 @@
+[
+["IND","Inductance if the part has no value","Indutância se o componente não tem valor","H","","1m"],
+["TC1","First order temperature coefficient","Coeficiente de temperatura de 1ª ordem","1/°C","0","0.001"],
+["TC2","Second order temperature coefficient","Coeficiente de temperatura de 2ª ordem","1/°C²","0","1e-6"],
+["TNOM","Temperature at which the values were measured","Temperatura em que os valores foram medidos","°C","27","50"],
+["CSECT","Cross section","Seção transversal","m²","","1e-6"],
+["DIA","Diameter","Diâmetro","m","","5m"],
+["LENGTH","Length","Comprimento","m","","10m"],
+["NT","Number of turns","Número de espiras","","","50"],
+["MU","Relative magnetic permeability","Permeabilidade magnética relativa","","1","100"],
+["IC","Current at the start (with uic)","Corrente no início (com uic)","A","","1m"],
+["TEMP","Temperature of the part","Temperatura do componente","°C","","85"],
+["DTEMP","Temperature above that of the circuit","Temperatura acima da do circuito","°C","","20"],
+["M","Number of equal parts in parallel","Número de componentes iguais em paralelo","","1","2"],
+["SCALE","Factor for the value","Fator que multiplica o valor","","1","1.1"]
+]

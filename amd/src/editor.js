@@ -20,13 +20,15 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/devices', 'filter_ngspice/highlight'],
-function(S, Logic, Devices, Highlight) {
+define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/devices', 'filter_ngspice/highlight',
+    'filter_ngspice/parameters'],
+function(S, Logic, Devices, Highlight, Parameters) {
     const GRID = 20;
     // How many boxes for extra lines there are in the page: each needs its own id.
     let areas = 0;
-    // The same for the help texts.
+    // The same for the help texts and the tables of parameters.
     let boards = 0;
+    let tables = 0;
     const NS = 'http://www.w3.org/2000/svg';
     const INK = '#1f2937';
     const PICK = '#0f6cbf';
@@ -608,8 +610,116 @@ function(S, Logic, Devices, Highlight) {
             next.y += Math.max(0, -y) - Math.max(0, y - S.HEIGHT);
         });
 
+        // The table of the parameters of a model. It stays open while other parts are chosen.
+        const parameters = el('div', 'border rounded p-2 mb-2');
+        tables++;
+        parameters.id = `filter-ngspice-parameters-${tables}`;
+        parameters.hidden = true;
+        let parametersOpen = false;
+        let parametersOf = '';
+        const parameterTable = (found, title, content) => {
+            const rows = Parameters.rows(found, content, document.documentElement.lang);
+            const columns = [['name', texts.partname], ['text', texts.parameter], ['unit', texts.unit],
+                ['value', texts.defaultvalue], ['example', texts.example]]
+                .filter(([key]) => ['name', 'text', 'value'].includes(key) || rows.some((r) => r[key]));
+            const search = el('input', 'form-control form-control-sm mb-2');
+            search.type = 'search';
+            search.placeholder = texts.parametersearch;
+            search.setAttribute('aria-label', texts.parametersearch);
+            const table = el('table', 'table table-sm table-striped table-bordered small mb-0');
+            table.append(el('caption', 'sr-only visually-hidden', title));
+            const head = el('tr');
+            columns.forEach(([, name]) => {
+                const cell = el('th', '', name);
+                cell.scope = 'col';
+                head.append(cell);
+            });
+            const body = el('tbody');
+            const lines = rows.map((row) => {
+                const line = el('tr');
+                columns.forEach(([key]) => {
+                    const cell = el(key === 'name' ? 'th' : 'td', '', row[key] || '\u2013');
+                    if (key === 'name') {
+                        cell.scope = 'row';
+                    }
+                    if (key === 'text' && row.english) {
+                        cell.lang = 'en';
+                    }
+                    line.append(cell);
+                });
+                body.append(line);
+                return [line, `${row.name} ${row.text}`.toLowerCase()];
+            });
+            search.addEventListener('input', () => {
+                const words = search.value.toLowerCase().split(/\s+/);
+                lines.forEach(([line, text]) => {
+                    line.hidden = !words.every((w) => text.includes(w));
+                });
+            });
+            const top = el('thead');
+            top.append(head);
+            table.append(top, body);
+            const scroll = el('div', 'filter-ngspice-parameters');
+            // The keyboard scrolls it too.
+            scroll.tabIndex = 0;
+            scroll.setAttribute('role', 'region');
+            scroll.setAttribute('aria-label', title);
+            scroll.append(table);
+            parameters.append(...(rows.length > 12 ? [search] : []), scroll);
+            if (rows.some((r) => r.english)) {
+                parameters.append(el('p', 'small text-muted mt-1 mb-0', texts.parametersenglish));
+            }
+        };
+        const showParameters = async() => {
+            const part = selectedPart();
+            const found = parametersOpen && part && !isGiven(part) ? Parameters.find(part) : null;
+            const wanted = found ? JSON.stringify([part.type, found]) : '';
+            parameters.hidden = !found;
+            if (wanted === parametersOf) {
+                return;
+            }
+            parametersOf = wanted;
+            if (!found) {
+                return;
+            }
+            const kind = texts[`part${part.type.toLowerCase()}`];
+            const title = `${texts.modelparameters}: ${found.title ? `${kind}, ${found.title}` : kind}`;
+            parameters.replaceChildren(el('strong', 'd-block small mb-2', title));
+            try {
+                const content = await Parameters.read(options.folder, found.file);
+                // Another part can be chosen while the file comes.
+                if (parametersOf === wanted) {
+                    parameterTable(found, title, content);
+                }
+            } catch (error) {
+                if (parametersOf === wanted) {
+                    parametersOf = '';
+                    parameters.append(el('div', 'alert alert-danger small p-2 mb-0', texts.parametersfailed));
+                }
+                window.console.error(error);
+            }
+        };
+        // A field for model values with the button for the table beside it.
+        const withParameters = (part, input) => {
+            if (!options.folder || !Parameters.find(part)) {
+                return input;
+            }
+            const box = el('div', 'd-flex align-items-start');
+            const info = button('\u24d8', () => {
+                parametersOpen = !parametersOpen;
+                info.setAttribute('aria-expanded', String(parametersOpen));
+                showParameters();
+            }, 'btn btn-secondary btn-sm ms-1 ml-1 filter-ngspice-info');
+            info.title = texts.modelparameters;
+            info.setAttribute('aria-label', texts.modelparameters);
+            info.setAttribute('aria-expanded', String(parametersOpen));
+            info.setAttribute('aria-controls', parameters.id);
+            box.append(input, info);
+            return box;
+        };
+
         // One field for each NAME=VALUE pair of a part, and one for more of them. write() gives the new value of the part.
-        const pairFields = (values, start, own, write) => {
+        const pairFields = (part, values, start, own, write) => {
             Object.keys(start).forEach((name) => {
                 const input = field(name, values[name], (v) => {
                     const clean = /^\[|^(true|false)$/i.test(v) ? v : S.cleanNumber(v);
@@ -641,7 +751,7 @@ function(S, Logic, Devices, Highlight) {
             });
             box.querySelector('input').size = 18;
             box.querySelector('input').placeholder = 'NAME=VALUE';
-            inspector.append(box);
+            inspector.append(withParameters(part, box));
         };
 
         // The kind of an XSPICE block and its values. Where the circuit is fixed, the kind stays.
@@ -661,7 +771,7 @@ function(S, Logic, Devices, Highlight) {
                 inspector.append(kind);
             }
             const own = Devices.readPairs(part.value.replace(/^\s*\w+/, '')) || {};
-            pairFields(values, block.values, own, (next) => {
+            pairFields(part, values, block.values, own, (next) => {
                 part.value = `${block.name} ${Devices.writePairs(next)}`.trim();
             });
             const open = pins.filter((p) => p.optional).map((p) => p.name);
@@ -789,7 +899,7 @@ function(S, Logic, Devices, Highlight) {
                 } else if (part.type in Devices.VALUES) {
                     const own = Devices.readPairs(part.value, true) || {};
                     const start = Devices.VALUES[part.type];
-                    pairFields(Object.assign({}, start, own), start, own, (next) => {
+                    pairFields(part, Object.assign({}, start, own), start, own, (next) => {
                         part.value = Devices.writePairs(next);
                     });
                 } else if (S.TYPES[part.type].value && !S.onlyModel(part.type) && !hasOwnGain(part) &&
@@ -808,9 +918,10 @@ function(S, Logic, Devices, Highlight) {
                     input.size = 34;
                     input.placeholder = info.example;
                     label.append(el('span', 'text-muted d-block', texts.modelexample.replace('%', info.example)));
-                    inspector.append(label);
+                    inspector.append(withParameters(part, label));
                 }
             }
+            showParameters();
             analysis.replaceChildren();
             formFields(analysis, ANALYSES, circuit.analysis, texts.analysis, '', (v) => {
                 circuit.analysis = v;
@@ -1505,7 +1616,7 @@ function(S, Logic, Devices, Highlight) {
             fields.append(hint, inspector, analysis);
             const settings = el('div', 'filter-ngspice-settings');
             settings.append(fields, extra);
-            root.append(palette, svg, tools, help, settings);
+            root.append(palette, svg, tools, help, settings, parameters);
         }
         // Enter in a field must not send the quiz or the form around the board.
         root.addEventListener('keydown', (e) => {

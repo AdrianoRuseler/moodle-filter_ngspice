@@ -1,0 +1,21 @@
+[
+["CAP","Capacitance if the part has no value","Capacitância se o componente não tem valor","F","","1n"],
+["CJ COX","Bottom Capacitance per area","Capacitância do fundo por área","F/m²","","50u"],
+["CJSW CAPSW","Sidewall capacitance per meter","Capacitância lateral por metro","F/m","0","20p"],
+["DEFW W","Default width","Largura padrão","m","1e-5","2u"],
+["DEFL L","Default length","Comprimento padrão","m","0","10u"],
+["NARROW","Narrowing due to side etching","Estreitamento por corrosão lateral","m","0","0.1u"],
+["SHORT","Shortening due to side etching","Encurtamento por corrosão lateral","m","0","0.1u"],
+["DEL","Narrowing and shortening due to side etching","Estreitamento e encurtamento por corrosão lateral","m","0",""],
+["TC1","First order temperature coefficient","Coeficiente de temperatura de 1ª ordem","1/°C","0","0.001"],
+["TC2","Second order temperature coefficient","Coeficiente de temperatura de 2ª ordem","1/°C²","0","1e-6"],
+["TNOM","Temperature at which the values were measured","Temperatura em que os valores foram medidos","°C","27","50"],
+["DI","Relative dielectric constant","Constante dielétrica relativa","","","3.9"],
+["THICK","Insulator thickness","Espessura do isolante","m","","100n"],
+["BV_MAX","Maximum voltage, for the warning of .option warn=1","Tensão máxima, para o aviso de .option warn=1","V","∞",""],
+["IC","Voltage at the start (with uic)","Tensão no início (com uic)","V","","2"],
+["TEMP","Temperature of the part","Temperatura do componente","°C","","85"],
+["DTEMP","Temperature above that of the circuit","Temperatura acima da do circuito","°C","","20"],
+["M","Number of equal parts in parallel","Número de componentes iguais em paralelo","","1","2"],
+["SCALE","Factor for the value","Fator que multiplica o valor","","1","1.1"]
+]
