@@ -1,0 +1,6 @@
+[
+["IT","Threshold current","Corrente de limiar","A","0","1m"],
+["IH","Hysteresis current: closes at IT+IH, opens at IT-IH","Corrente de histerese: fecha em IT+IH, abre em IT-IH","A","0","0.1m"],
+["RON","Resistance when closed","Resistência quando fechada","Ω","1","1"],
+["ROFF","Resistance when open","Resistência quando aberta","Ω","1e12","1meg"]
+]

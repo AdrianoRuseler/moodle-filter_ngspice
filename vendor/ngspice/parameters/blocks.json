@@ -1,0 +1,530 @@
+{
+"aswitch": [
+["cntl_off","Control value for off","Valor do controle para desligada","","0",""],
+["cntl_on","Control value for on","Valor do controle para ligada","","1",""],
+["log","True: logarithmic, false: linear","True: logarítmica, false: linear","","true",""],
+["r_off","Resistance when off","Resistência quando desligada","Ω","1.0e12",""],
+["r_on","Resistance when on","Resistência quando ligada","Ω","1",""],
+["limit","True: the resistance stays between r_on and r_off","True: a resistência fica entre r_on e r_off","","false",""]
+],
+"capacitoric": [
+["c","Capacitance","Capacitância","","",""],
+["ic","Voltage at the start","Tensão no início","","0",""]
+],
+"climit": [
+["in_offset","Input offset","Deslocamento somado à entrada","","0",""],
+["gain","Gain","Ganho","","1",""],
+["upper_delta","Distance below the upper limit","Distância abaixo do limite superior","","0",""],
+["lower_delta","Distance above the lower limit","Distância acima do limite inferior","","0",""],
+["limit_range","Range of the smooth transition at the limits","Faixa da transição suave nos limites","","1.0e-6",""],
+["fraction","True: the smoothing is a fraction, false: an absolute value","True: a suavização é uma fração, false: um valor absoluto","","false",""]
+],
+"cmeter": [
+["gain","Volts per farad","Volts por farad","","1",""]
+],
+"core": [
+["h_array","Magnetic field of the curve","Campo magnético da curva","A/m","",""],
+["b_array","Flux density of the curve","Densidade de fluxo da curva","T","",""],
+["area","Cross section","Seção transversal","m²","",""],
+["length","Length of the core","Comprimento do núcleo","m","",""],
+["input_domain","Range of the smooth transition of the input","Faixa da transição suave da entrada","","0.01",""],
+["fraction","True: the smoothing is a fraction, false: an absolute value","True: a suavização é uma fração, false: um valor absoluto","","true",""],
+["mode","1: curve, 2: hysteresis","1: curva, 2: histerese","","1",""],
+["in_low","Input where the output leaves the lower limit","Entrada em que a saída deixa o limite inferior","","0",""],
+["in_high","Input where the output reaches the upper limit","Entrada em que a saída atinge o limite superior","","1",""],
+["hyst","Hysteresis","Histerese","","0.1",""],
+["out_lower_limit","Output lower limit","Limite inferior da saída","","0",""],
+["out_upper_limit","Output upper limit","Limite superior da saída","","1",""]
+],
+"cpline": [
+["l","Length","Comprimento","","1",""],
+["ze","Impedance of the even mode","Impedância do modo par","Ω","50",""],
+["zo","Impedance of the odd mode","Impedância do modo ímpar","Ω","50",""],
+["ae","Attenuation per length, even mode","Atenuação por comprimento, modo par","dB/m","0",""],
+["ao","Attenuation per length, odd mode","Atenuação por comprimento, modo ímpar","dB/m","0",""],
+["ere","Dielectric constant of the even mode","Constante dielétrica do modo par","","1",""],
+["ero","Dielectric constant of the odd mode","Constante dielétrica do modo ímpar","","1",""]
+],
+"cpmlin": [
+["l","Length","Comprimento","","1",""],
+["w","Width","Largura","m","1e-3",""],
+["s","Gap between the lines","Distância entre as linhas","m","1e-3",""],
+["model","Kind of model","Tipo de modelo","","0",""],
+["disp","Dispersion model","Modelo de dispersão","","0",""],
+["er","Dielectric constant of the substrate","Constante dielétrica do substrato","","9.8",""],
+["h","Substrate thickness","Espessura do substrato","m","1e-3",""],
+["t","Thickness of the metal","Espessura do metal","m","35e-6",""],
+["tand","Loss tangent of the substrate","Tangente de perdas do substrato","","2e-4",""],
+["rho","Resistivity of the metal","Resistividade do metal","Ω·m","0.022e-6",""],
+["d","Roughness of the substrate","Rugosidade do substrato","m","0.15e-6",""],
+["tranmodel","Model over time: 0 DC, 1 full","Modelo no tempo: 0 CC, 1 completo","","0",""]
+],
+"d_and": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_buffer": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_dff": [
+["clk_delay","Delay from the clock or enable input","Atraso a partir do clock ou da habilitação","s","1.0e-9",""],
+["set_delay","Delay from set","Atraso a partir de set","s","1.0e-9",""],
+["reset_delay","Delay from reset","Atraso a partir de reset","s","1.0e-9",""],
+["ic","Output at the start: 0, 1, or 2 for unknown","Saída no início: 0, 1, ou 2 para desconhecida","","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["data_load","Capacitance of the data input","Capacitância da entrada de dados","F","1.0e-12",""],
+["clk_load","Capacitance of the clock or enable input","Capacitância da entrada de clock ou habilitação","F","1.0e-12",""],
+["set_load","Capacitance of set","Capacitância de set","F","1.0e-12",""],
+["reset_load","Capacitance of reset","Capacitância de reset","F","1.0e-12",""]
+],
+"d_dlatch": [
+["data_delay","Delay from the data input","Atraso a partir da entrada de dados","s","1.0e-9",""],
+["enable_delay","Delay from the clock or enable input","Atraso a partir do clock ou da habilitação","s","1.0e-9",""],
+["set_delay","Delay from set","Atraso a partir de set","s","1.0e-9",""],
+["reset_delay","Delay from reset","Atraso a partir de reset","s","1.0e-9",""],
+["ic","Output at the start: 0, 1, or 2 for unknown","Saída no início: 0, 1, ou 2 para desconhecida","","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["data_load","Capacitance of the data input","Capacitância da entrada de dados","F","1.0e-12",""],
+["enable_load","Capacitance of the clock or enable input","Capacitância da entrada de clock ou habilitação","F","1.0e-12",""],
+["set_load","Capacitance of set","Capacitância de set","F","1.0e-12",""],
+["reset_load","Capacitance of reset","Capacitância de reset","F","1.0e-12",""]
+],
+"d_dt": [
+["out_offset","Output offset","Deslocamento somado à saída","","0",""],
+["gain","Gain","Ganho","","1",""],
+["out_lower_limit","Output lower limit","Limite inferior da saída","","",""],
+["out_upper_limit","Output upper limit","Limite superior da saída","","",""],
+["limit_range","Range of the smooth transition at the limits","Faixa da transição suave nos limites","","1.0e-6",""]
+],
+"d_fdiv": [
+["div_factor","Division factor","Fator de divisão","","2",""],
+["high_cycles","Clock cycles with high output","Ciclos de clock com saída alta","","1",""],
+["i_count","Count at the start","Contagem no início","","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["freq_in_load","Capacitance of the input","Capacitância da entrada","F","1.0e-12",""]
+],
+"d_genlut": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["input_delay","Delay of each input","Atraso de cada entrada","s","0",""],
+["table_values","Output for each combination of the inputs","Saída para cada combinação das entradas","","",""]
+],
+"d_inverter": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""]
+],
+"d_jkff": [
+["clk_delay","Delay from the clock or enable input","Atraso a partir do clock ou da habilitação","s","1.0e-9",""],
+["set_delay","Delay from set","Atraso a partir de set","s","1.0e-9",""],
+["reset_delay","Delay from reset","Atraso a partir de reset","s","1.0e-9",""],
+["ic","Output at the start: 0, 1, or 2 for unknown","Saída no início: 0, 1, ou 2 para desconhecida","","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["jk_load","Capacitance of J and K","Capacitância de J e K","F","1.0e-12",""],
+["clk_load","Capacitance of the clock or enable input","Capacitância da entrada de clock ou habilitação","F","1.0e-12",""],
+["set_load","Capacitance of set","Capacitância de set","F","1.0e-12",""],
+["reset_load","Capacitance of reset","Capacitância de reset","F","1.0e-12",""]
+],
+"d_lut": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["table_values","Output for each combination of the inputs","Saída para cada combinação das entradas","","",""]
+],
+"d_nand": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_nor": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_open_c": [
+["open_delay","Delay when the output opens","Atraso na abertura da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_open_e": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["open_delay","Delay when the output opens","Atraso na abertura da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_or": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_osc": [
+["cntl_array","Control values","Valores do controle","","[0.0 1.0]",""],
+["freq_array","Frequency for each control value","Frequência para cada valor do controle","Hz","[1.0e6 2.0e6]",""],
+["duty_cycle","Duty cycle (0 to 1)","Ciclo de trabalho (0 a 1)","","0.5",""],
+["init_phase","Phase at the start","Fase no início","°","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1e-9",""]
+],
+"d_pulldown": [
+["load","Capacitance of the output","Capacitância da saída","F","1.0e-12",""]
+],
+"d_pullup": [
+["load","Capacitance of the output","Capacitância da saída","F","1.0e-12",""]
+],
+"d_pwm": [
+["cntl_array","Control values","Valores do controle","","[-1 1]",""],
+["dc_array","Duty cycle for each control value (0 to 1)","Ciclo de trabalho para cada valor do controle (0 a 1)","","[0 1]",""],
+["frequency","Oscillator frequency","Frequência do oscilador","Hz","1e6",""],
+["init_phase","Phase at the start","Fase no início","°","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1e-9",""]
+],
+"d_ram": [
+["select_value","Number at the select inputs that activates the memory","Número nas entradas de seleção que ativa a memória","","1",""],
+["ic","Bits at the start: 0, 1, or 2 for unknown","Bits no início: 0, 1, ou 2 para desconhecido","","2",""],
+["read_delay","Delay from address, select or write enable","Atraso a partir de endereço, seleção ou escrita","s","100.0e-9",""],
+["data_load","Capacitance of the data inputs","Capacitância das entradas de dados","F","1.0e-12",""],
+["address_load","Capacitance of the address inputs","Capacitância das entradas de endereço","F","1.0e-12",""],
+["select_load","Capacitance of the select inputs","Capacitância das entradas de seleção","F","1.0e-12",""],
+["enable_load","Capacitance of the write enable input","Capacitância da entrada de escrita","F","1.0e-12",""]
+],
+"d_srff": [
+["clk_delay","Delay from the clock or enable input","Atraso a partir do clock ou da habilitação","s","1.0e-9",""],
+["set_delay","Delay from set","Atraso a partir de set","s","1.0e-9",""],
+["reset_delay","Delay from reset","Atraso a partir de reset","s","1.0e-9",""],
+["ic","Output at the start: 0, 1, or 2 for unknown","Saída no início: 0, 1, ou 2 para desconhecida","","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["sr_load","Capacitance of S and R","Capacitância de S e R","F","1.0e-12",""],
+["clk_load","Capacitance of the clock or enable input","Capacitância da entrada de clock ou habilitação","F","1.0e-12",""],
+["set_load","Capacitance of set","Capacitância de set","F","1.0e-12",""],
+["reset_load","Capacitance of reset","Capacitância de reset","F","1.0e-12",""]
+],
+"d_srlatch": [
+["sr_delay","Delay from S or R","Atraso a partir de S ou R","s","1.0e-9",""],
+["enable_delay","Delay from the clock or enable input","Atraso a partir do clock ou da habilitação","s","1.0e-9",""],
+["set_delay","Delay from set","Atraso a partir de set","s","1.0e-9",""],
+["reset_delay","Delay from reset","Atraso a partir de reset","s","1.0e-9",""],
+["ic","Output at the start: 0, 1, or 2 for unknown","Saída no início: 0, 1, ou 2 para desconhecida","","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["sr_load","Capacitance of S and R","Capacitância de S e R","F","1.0e-12",""],
+["enable_load","Capacitance of the clock or enable input","Capacitância da entrada de clock ou habilitação","F","1.0e-12",""],
+["set_load","Capacitance of set","Capacitância de set","F","1.0e-12",""],
+["reset_load","Capacitance of reset","Capacitância de reset","F","1.0e-12",""]
+],
+"d_tff": [
+["clk_delay","Delay from the clock or enable input","Atraso a partir do clock ou da habilitação","s","1.0e-9",""],
+["set_delay","Delay from set","Atraso a partir de set","s","1.0e-9",""],
+["reset_delay","Delay from reset","Atraso a partir de reset","s","1.0e-9",""],
+["ic","Output at the start: 0, 1, or 2 for unknown","Saída no início: 0, 1, ou 2 para desconhecida","","0",""],
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["t_load","Capacitance of T","Capacitância de T","F","1.0e-12",""],
+["clk_load","Capacitance of the clock or enable input","Capacitância da entrada de clock ou habilitação","F","1.0e-12",""],
+["set_load","Capacitance of set","Capacitância de set","F","1.0e-12",""],
+["reset_load","Capacitance of reset","Capacitância de reset","F","1.0e-12",""]
+],
+"d_to_real": [
+["zero","Output for 0","Saída para 0","","0",""],
+["one","Output for 1","Saída para 1","","1",""],
+["delay","Delay","Atraso","s","1e-9",""]
+],
+"d_tristate": [
+["delay","Delay","Atraso","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["enable_load","Capacitance of the enable input","Capacitância da entrada de habilitação","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_xnor": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"d_xor": [
+["rise_delay","Delay when the output rises","Atraso na subida da saída","s","1.0e-9",""],
+["fall_delay","Delay when the output falls","Atraso na descida da saída","s","1.0e-9",""],
+["input_load","Capacitance of each input","Capacitância de cada entrada","F","1.0e-12",""],
+["inertial_delay","True: pulses shorter than the delay do not pass","True: pulsos mais curtos que o atraso não passam","","false",""]
+],
+"delay": [
+["delay","Time delay","Atraso","s","0",""],
+["buffer_size","Number of points that the delay line keeps","Número de pontos que a linha de atraso guarda","","1024",""],
+["has_delay_cnt","True: the pin ctl sets the delay","True: o pino ctl define o atraso","","false",""],
+["delmin","Lowest delay","Menor atraso","s","0",""],
+["delmax","Highest delay","Maior atraso","s","0",""]
+],
+"divide": [
+["num_offset","Numerator offset","Deslocamento do numerador","","0",""],
+["num_gain","Numerator gain","Ganho do numerador","","1",""],
+["den_offset","Denominator offset","Deslocamento do denominador","","0",""],
+["den_gain","Denominator gain","Ganho do denominador","","1",""],
+["den_lower_limit","Lowest value of the denominator","Menor valor do denominador","","1.0e-10",""],
+["den_domain","Range of the smooth transition of the denominator","Faixa da transição suave do denominador","","1.0e-16",""],
+["fraction","True: the smoothing is a fraction, false: an absolute value","True: a suavização é uma fração, false: um valor absoluto","","false",""],
+["out_gain","Output gain","Ganho da saída","","1",""],
+["out_offset","Output offset","Deslocamento somado à saída","","0",""]
+],
+"gain": [
+["in_offset","Input offset","Deslocamento somado à entrada","","0",""],
+["gain","Gain","Ganho","","1",""],
+["out_offset","Output offset","Deslocamento somado à saída","","0",""],
+["noise_voltage","Noise voltage","Tensão de ruído","","0",""],
+["noise_current","Noise current","Corrente de ruído","","0",""],
+["noise_corner","Corner frequency of the 1/f noise","Frequência de canto do ruído 1/f","Hz","0",""],
+["noise_exponent","Exponent of the 1/f noise","Expoente do ruído 1/f","","1",""]
+],
+"hyst": [
+["in_low","Input where the output leaves the lower limit","Entrada em que a saída deixa o limite inferior","","0",""],
+["in_high","Input where the output reaches the upper limit","Entrada em que a saída atinge o limite superior","","1",""],
+["hyst","Hysteresis","Histerese","","0.1",""],
+["out_lower_limit","Output lower limit","Limite inferior da saída","","0",""],
+["out_upper_limit","Output upper limit","Limite superior da saída","","1",""],
+["input_domain","Range of the smooth transition of the input","Faixa da transição suave da entrada","","0.01",""],
+["fraction","True: the smoothing is a fraction, false: an absolute value","True: a suavização é uma fração, false: um valor absoluto","","true",""]
+],
+"ilimit": [
+["in_offset","Input offset","Deslocamento somado à entrada","","0",""],
+["gain","Gain","Ganho","","1",""],
+["r_out_source","Output resistance when the output gives current","Resistência de saída ao fornecer corrente","Ω","1",""],
+["r_out_sink","Output resistance when the output takes current","Resistência de saída ao absorver corrente","Ω","1",""],
+["i_limit_source","Highest current that the output gives","Maior corrente que a saída fornece","A","10.0e-3",""],
+["i_limit_sink","Highest current that the output takes","Maior corrente que a saída absorve","A","10.0e-3",""],
+["v_pwr_range","Smooth range of the supply","Faixa suave da alimentação","V","1e-6",""],
+["i_source_range","Smooth range of the given current","Faixa suave da corrente fornecida","A","1e-9",""],
+["i_sink_range","Smooth range of the taken current","Faixa suave da corrente absorvida","A","1e-9",""],
+["r_out_domain","Smooth range of the output resistance","Faixa suave da resistência de saída","","1e-9",""]
+],
+"inductoric": [
+["l","Inductance","Indutância","","",""],
+["ic","Current at the start","Corrente no início","","0",""]
+],
+"int": [
+["in_offset","Input offset","Deslocamento somado à entrada","","0",""],
+["gain","Gain","Ganho","","1",""],
+["out_lower_limit","Output lower limit","Limite inferior da saída","","",""],
+["out_upper_limit","Output upper limit","Limite superior da saída","","",""],
+["limit_range","Range of the smooth transition at the limits","Faixa da transição suave nos limites","","1.0e-6",""],
+["out_ic","Output at the start","Saída no início","","0",""]
+],
+"lcouple": [
+["num_turns","Number of turns","Número de espiras","","1",""]
+],
+"limit": [
+["in_offset","Input offset","Deslocamento somado à entrada","","0",""],
+["gain","Gain","Ganho","","1",""],
+["out_lower_limit","Output lower limit","Limite inferior da saída","","",""],
+["out_upper_limit","Output upper limit","Limite superior da saída","","",""],
+["limit_range","Range of the smooth transition at the limits","Faixa da transição suave nos limites","","1.0e-6",""],
+["fraction","True: the smoothing is a fraction, false: an absolute value","True: a suavização é uma fração, false: um valor absoluto","","false",""]
+],
+"lmeter": [
+["gain","Volts per henry","Volts por henry","","1",""]
+],
+"memristor": [
+["rmin","Lowest resistance","Menor resistência","Ω","10",""],
+["rmax","Highest resistance","Maior resistência","Ω","10000",""],
+["rinit","Resistance at the start","Resistência no início","Ω","7000",""],
+["alpha","Model parameter 1 (slope below the threshold)","Parâmetro 1 do modelo (inclinação abaixo do limiar)","","0",""],
+["beta","Model parameter 2 (slope above the threshold)","Parâmetro 2 do modelo (inclinação acima do limiar)","","1",""],
+["vt","Threshold","Limiar","","0",""]
+],
+"mlin": [
+["l","Length","Comprimento","","1e-2",""],
+["w","Width","Largura","m","1e-3",""],
+["model","Kind of model","Tipo de modelo","","0",""],
+["disp","Dispersion model","Modelo de dispersão","","0",""],
+["er","Dielectric constant of the substrate","Constante dielétrica do substrato","","9.8",""],
+["h","Substrate thickness","Espessura do substrato","m","1e-3",""],
+["t","Thickness of the metal","Espessura do metal","m","35e-6",""],
+["tand","Loss tangent of the substrate","Tangente de perdas do substrato","","2e-4",""],
+["rho","Resistivity of the metal","Resistividade do metal","Ω·m","0.022e-6",""],
+["d","Roughness of the substrate","Rugosidade do substrato","m","0.15e-6",""],
+["tranmodel","Model over time: 0 DC, 1 full","Modelo no tempo: 0 CC, 1 completo","","0",""]
+],
+"msopen": [
+["w","Width","Largura","m","1e-3",""],
+["model","Kind of model","Tipo de modelo","","0",""],
+["disp","Dispersion model","Modelo de dispersão","","0",""],
+["msopen_model","Model of the open end","Modelo da extremidade aberta","","0",""],
+["er","Dielectric constant of the substrate","Constante dielétrica do substrato","","9.8",""],
+["h","Substrate thickness","Espessura do substrato","m","1e-3",""],
+["t","Thickness of the metal","Espessura do metal","m","35e-6",""],
+["tand","Loss tangent of the substrate","Tangente de perdas do substrato","","2e-4",""],
+["rho","Resistivity of the metal","Resistividade do metal","Ω·m","0.022e-6",""],
+["d","Roughness of the substrate","Rugosidade do substrato","m","0.15e-6",""]
+],
+"mult": [
+["in_offset","Offset of each input","Deslocamento de cada entrada","","0",""],
+["in_gain","Gain of each input","Ganho de cada entrada","","1",""],
+["out_gain","Output gain","Ganho da saída","","1",""],
+["out_offset","Output offset","Deslocamento somado à saída","","0",""]
+],
+"multi_input_pwl": [
+["x","Input values of the curve","Valores de entrada da curva","","",""],
+["y","Output values of the curve","Valores de saída da curva","","",""]
+],
+"oneshot": [
+["cntl_array","Control values","Valores do controle","","[0.0 1.0]",""],
+["pw_array","Pulse width for each control value","Largura do pulso para cada valor do controle","s","[1.0e-6 0.9999999]",""],
+["clk_trig","Clock value that starts the pulse","Valor do clock que inicia o pulso","","0.5",""],
+["pos_edge_trig","True: rising edge, false: falling edge","True: borda de subida, false: borda de descida","","true",""],
+["out_low","Output low value","Valor baixo da saída","","0",""],
+["out_high","Output high value","Valor alto da saída","","1",""],
+["rise_time","Rise or fall time of the output","Tempo de subida ou descida da saída","s","1.0e-9",""],
+["rise_delay","Delay from the trigger to the output","Atraso do disparo até a saída","s","1.0e-9",""],
+["fall_delay","Delay from the end of the pulse to the output","Atraso do fim do pulso até a saída","s","1.0e-9",""],
+["fall_time","Rise or fall time of the output","Tempo de subida ou descida da saída","s","1.0e-9",""],
+["retrig","True: a new trigger starts the pulse again","True: um novo disparo reinicia o pulso","","false",""]
+],
+"ota": [
+["gm","Transconductance","Transcondutância","S","1.0e-3",""],
+["rout","Output resistance","Resistência de saída","Ω","1.0e12",""],
+["rin","Input resistance","Resistência de entrada","Ω","1.0e12",""],
+["en","Input voltage noise density","Densidade da tensão de ruído na entrada","V/√Hz","0",""],
+["in_noise","Input current noise density","Densidade da corrente de ruído na entrada","A/√Hz","0",""],
+["enk","1/f corner frequency of the voltage noise","Frequência de canto 1/f da tensão de ruído","Hz","0",""],
+["ink","1/f corner frequency of the current noise","Frequência de canto 1/f da corrente de ruído","Hz","0",""],
+["incm","Common mode current noise density","Densidade da corrente de ruído de modo comum","A/√Hz","0",""],
+["incmk","1/f corner frequency of the common mode noise","Frequência de canto 1/f do ruído de modo comum","Hz","0",""],
+["noise_programmatic","True: the noise sources are on","True: as fontes de ruído estão ligadas","","true",""]
+],
+"potentiometer": [
+["position","Position of the wiper (0 to 1)","Posição do cursor (0 a 1)","","0.5",""],
+["log","True: logarithmic, false: linear","True: logarítmica, false: linear","","false",""],
+["r","Total resistance","Resistência total","","1.0e5",""],
+["log_multiplier","Factor of the logarithmic curve","Fator da curva logarítmica","","1",""]
+],
+"pswitch": [
+["cntl_off","Control value for off","Valor do controle para desligada","","0",""],
+["cntl_on","Control value for on","Valor do controle para ligada","","1",""],
+["log","True: logarithmic, false: linear","True: logarítmica, false: linear","","true",""],
+["r_off","Resistance when off","Resistência quando desligada","Ω","1.0e12",""],
+["r_on","Resistance when on","Resistência quando ligada","Ω","1",""],
+["r_cntl_in","Input resistance of the control","Resistência de entrada do controle","Ω","1.0e12",""]
+],
+"pwl": [
+["x_array","Input values of the curve","Valores de entrada da curva","","",""],
+["y_array","Output values of the curve","Valores de saída da curva","","",""],
+["input_domain","Range of the smooth transition of the input","Faixa da transição suave da entrada","","0.01",""],
+["fraction","True: the smoothing is a fraction, false: an absolute value","True: a suavização é uma fração, false: um valor absoluto","","true",""],
+["limit","True: the output stays constant outside the curve","True: a saída fica constante fora da curva","","false",""]
+],
+"real_delay": [
+["delay","Delay from the clock to the output","Atraso do clock até a saída","s","1e-9",""]
+],
+"real_gain": [
+["in_offset","Input offset","Deslocamento somado à entrada","","0",""],
+["gain","Gain","Ganho","","1",""],
+["out_offset","Output offset","Deslocamento somado à saída","","0",""],
+["delay","Delay","Atraso","s","1.0e-9",""],
+["ic","Output at the start","Saída no início","","0",""]
+],
+"real_to_v": [
+["gain","Gain","Ganho","","1",""],
+["transition_time","Time of a step of the output","Tempo de um degrau da saída","s","1e-9",""]
+],
+"s_xfer": [
+["in_offset","Input offset","Deslocamento somado à entrada","","0",""],
+["gain","Gain","Ganho","","1",""],
+["num_coeff","Coefficients of the numerator, highest power first","Coeficientes do numerador, da maior potência à menor","","",""],
+["den_coeff","Coefficients of the denominator, highest power first","Coeficientes do denominador, da maior potência à menor","","",""],
+["int_ic","State of each integrator at the start","Estado de cada integrador no início","","0",""],
+["denormalized_freq","Frequency for normalized coefficients","Frequência para coeficientes normalizados","rad/s","1",""]
+],
+"seegen": [
+["tfall","Fall time of the pulse","Tempo de descida do pulso","s","500e-12",""],
+["trise","Rise time of the pulse","Tempo de subida do pulso","s","20e-12",""],
+["tdelay","Delay of the first pulse","Atraso do primeiro pulso","s","0",""],
+["inull","Highest current","Maior corrente","A","0",""],
+["tperiod","Time between pulses","Tempo entre pulsos","s","0",""],
+["ctrlthres","Threshold of the control voltage","Limiar da tensão de controle","V","0.5",""],
+["let","Linear energy transfer","Transferência linear de energia","MeV·cm²/mg","10",""],
+["cdepth","Depth of the charge collection","Profundidade da coleta de carga","µm","1",""],
+["angle","Angle of the particle","Ângulo da partícula","°","0",""],
+["perlim","Time between pulses","Tempo entre pulsos","s","true",""],
+["scaling","Factor of the current","Fator da corrente","","1",""],
+["scdelay","Delay of the pulse at each output","Atraso do pulso em cada saída","s","0",""]
+],
+"sidiode": [
+["ron","Resistance when conducting","Resistência ao conduzir","Ω","1",""],
+["roff","Resistance when blocking","Resistência ao bloquear","Ω","1",""],
+["vfwd","Forward voltage","Tensão direta","V","0.",""],
+["vrev","Reverse breakdown voltage","Tensão de ruptura reversa","V","1e30",""],
+["ilimit","Highest forward current","Maior corrente direta","A","1e30",""],
+["revilimit","Highest current in breakdown","Maior corrente na ruptura","A","1e30",""],
+["epsilon","Width of the smooth transition, forward","Largura da transição suave, direta","","0.",""],
+["revepsilon","Width of the smooth transition, breakdown","Largura da transição suave, ruptura","","0.",""],
+["rrev","Resistance in breakdown","Resistência na ruptura","Ω","0.",""]
+],
+"sine": [
+["cntl_array","Control values","Valores do controle","","[0.0 1.0]",""],
+["freq_array","Frequency for each control value","Frequência para cada valor do controle","Hz","[1.0e3 2.0e3]",""],
+["out_low","Output low value","Valor baixo da saída","","-1",""],
+["out_high","Output high value","Valor alto da saída","","1",""]
+],
+"slew": [
+["rise_slope","Highest rising slope","Maior inclinação de subida","1/s","1.0e-9",""],
+["fall_slope","Highest falling slope","Maior inclinação de descida","1/s","1.0e-9",""]
+],
+"square": [
+["cntl_array","Control values","Valores do controle","","[0.0 1.0]",""],
+["freq_array","Frequency for each control value","Frequência para cada valor do controle","Hz","[1.0e3 2.0e3]",""],
+["out_low","Output low value","Valor baixo da saída","","-1",""],
+["out_high","Output high value","Valor alto da saída","","1",""],
+["duty_cycle","Duty cycle (0 to 1)","Ciclo de trabalho (0 a 1)","","0.5",""],
+["rise_time","Rise time","Tempo de subida","s","1.0e-9",""],
+["fall_time","Fall time","Tempo de descida","s","1.0e-9",""]
+],
+"summer": [
+["in_offset","Offset of each input","Deslocamento de cada entrada","","0",""],
+["in_gain","Gain of each input","Ganho de cada entrada","","1",""],
+["out_gain","Output gain","Ganho da saída","","1",""],
+["out_offset","Output offset","Deslocamento somado à saída","","0",""]
+],
+"tline": [
+["l","Length","Comprimento","","1",""],
+["z","Characteristic impedance","Impedância característica","Ω","50",""],
+["a","Attenuation per length","Atenuação por comprimento","dB/m","0",""]
+],
+"triangle": [
+["cntl_array","Control values","Valores do controle","","[0.0 1.0]",""],
+["freq_array","Frequency for each control value","Frequência para cada valor do controle","Hz","[1.0e3 2.0e3]",""],
+["out_low","Output low value","Valor baixo da saída","","-1",""],
+["out_high","Output high value","Valor alto da saída","","1",""],
+["duty_cycle","Part of the period with rising output (0 to 1)","Parte do período com saída subindo (0 a 1)","","0.5",""]
+],
+"xfer": [
+["table","Points: frequency, magnitude, phase","Pontos: frequência, módulo, fase","","0",""],
+["r_i","True: the table has real and imaginary parts","True: a tabela tem partes real e imaginária","","false",""],
+["db","True: the magnitude is in dB","True: o módulo está em dB","","true",""],
+["rad","True: the phase is in radians","True: a fase está em radianos","","false",""],
+["span","Numbers in each row of the table","Números em cada linha da tabela","","3",""],
+["offset","Position of the values in a row","Posição dos valores na linha","","1",""]
+],
+"zener": [
+["v_breakdown","Breakdown voltage","Tensão de ruptura","V","",""],
+["i_breakdown","Current at the breakdown voltage","Corrente na tensão de ruptura","A","2e-2",""],
+["r_breakdown","Resistance in breakdown","Resistência na ruptura","Ω","1",""],
+["i_rev","Reverse current","Corrente reversa","A","1e-6",""],
+["i_sat","Saturation current","Corrente de saturação","A","1e-12",""],
+["n_forward","Forward emission coefficient","Coeficiente de emissão direto","","1",""],
+["limit_switch","True: limits the steps, to help finding a solution","True: limita os passos, para ajudar a achar a solução","","false",""]
+]
+}

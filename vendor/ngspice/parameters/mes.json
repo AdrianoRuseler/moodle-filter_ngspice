@@ -1,0 +1,16 @@
+[
+["VT0 VTO","Pinch-off voltage","Tensão de estrangulamento","V","-2","-1.3"],
+["ALPHA","Saturation voltage parameter","Parâmetro da tensão de saturação","1/V","2","2.5"],
+["BETA","Transconductance parameter","Parâmetro de transcondutância","A/V²","0.0025","30m"],
+["LAMBDA","Channel length modulation","Modulação do comprimento de canal","1/V","0","50m"],
+["B","Doping tail extending parameter","Parâmetro da extensão da cauda de dopagem","1/V","0.3","0.3"],
+["RD","Drain resistance","Resistência de dreno","Ω","0","2"],
+["RS","Source resistance","Resistência de fonte","Ω","0","2"],
+["CGS","G-S junction capacitance at 0 V","Capacitância da junção G-S em 0 V","F","0","1p"],
+["CGD","G-D junction capacitance at 0 V","Capacitância da junção G-D em 0 V","F","0","0.1p"],
+["PB","Gate junction potential","Potencial da junção de porta","V","1","0.6"],
+["IS","Junction saturation current","Corrente de saturação da junção","A","1e-14",""],
+["FC","Coefficient for the capacitance in forward bias","Coeficiente da capacitância em polarização direta","","0.5",""],
+["KF","Flicker noise coefficient","Coeficiente do ruído flicker (1/f)","","",""],
+["AF","Flicker noise exponent","Expoente do ruído flicker (1/f)","","",""]
+]

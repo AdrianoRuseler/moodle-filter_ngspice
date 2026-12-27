@@ -1,0 +1,5 @@
+[
+["L1","Inductance of the first winding","Indutância do primeiro enrolamento","H","10m","10m"],
+["L2","Inductance of the second winding","Indutância do segundo enrolamento","H","40m","40m"],
+["K","Coupling coefficient (0 to 1)","Coeficiente de acoplamento (0 a 1)","","0.999","0.98"]
+]

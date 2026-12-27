@@ -1,0 +1,758 @@
+# What parameters.mjs adds to the parameter tables of ngspice.
+# Lines for people who read the board, not a copy of the ngspice manual.
+# text | better English (empty: as in ngspice) | Portuguese
+sheet resistance||Resistência de folha
+narrowing of resistor|Narrowing due to side etching, on each side|Estreitamento por corrosão lateral, de cada lado
+shortening of resistor|Shortening due to side etching, at each end|Encurtamento por corrosão lateral, em cada ponta
+first order temp. coefficient|First order temperature coefficient|Coeficiente de temperatura de 1ª ordem
+second order temp. coefficient|Second order temperature coefficient|Coeficiente de temperatura de 2ª ordem
+exponential temp. coefficient|Exponential temperature coefficient|Coeficiente de temperatura exponencial
+default device width|Default width|Largura padrão
+default device length|Default length|Comprimento padrão
+default width||Largura padrão
+default length||Comprimento padrão
+flicker noise coefficient||Coeficiente do ruído flicker (1/f)
+flicker noise exponent||Expoente do ruído flicker (1/f)
+parameter measurement temperature|Temperature at which the values were measured|Temperatura em que os valores foram medidos
+resistor model default value|Resistance if the part has no value|Resistência se o componente não tem valor
+maximum voltage over resistor|Maximum voltage, for the warning of .option warn=1|Tensão máxima, para o aviso de .option warn=1
+maximum voltage over capacitance|Maximum voltage, for the warning of .option warn=1|Tensão máxima, para o aviso de .option warn=1
+noise area length exponent|Flicker noise length exponent|Expoente do comprimento no ruído flicker
+noise area width exponent|Flicker noise width exponent|Expoente da largura no ruído flicker
+noise frequency exponent|Flicker noise frequency exponent|Expoente da frequência no ruído flicker
+ac resistance value|Resistance in the AC analysis|Resistência na análise AC
+instance operating temperature|Temperature of the part|Temperatura do componente
+instance temperature difference with the rest of the circuit|Temperature above that of the circuit|Temperatura acima da do circuito
+instance temperature difference from the rest of the circuit|Temperature above that of the circuit|Temperatura acima da do circuito
+length||Comprimento
+width||Largura
+device width|Width|Largura
+device length|Length|Comprimento
+parallel multiplier|Number of equal parts in parallel|Número de componentes iguais em paralelo
+length of transmission line|Length of the line|Comprimento da linha
+number of lumps|Number of sections|Número de seções
+multiplication factor|Number of equal parts in parallel|Número de componentes iguais em paralelo
+scale factor|Factor for the value|Fator que multiplica o valor
+model capacitance|Capacitance if the part has no value|Capacitância se o componente não tem valor
+bottom capacitance per area||Capacitância do fundo por área
+sidewall capacitance per meter||Capacitância lateral por metro
+width correction factor|Narrowing due to side etching|Estreitamento por corrosão lateral
+length correction factor|Shortening due to side etching|Encurtamento por corrosão lateral
+length and width correction factor|Narrowing and shortening due to side etching|Estreitamento e encurtamento por corrosão lateral
+relative dielectric constant||Constante dielétrica relativa
+insulator thickness||Espessura do isolante
+initial capacitor voltage|Voltage at the start (with uic)|Tensão no início (com uic)
+initial current through inductor|Current at the start (with uic)|Corrente no início (com uic)
+model inductance|Inductance if the part has no value|Indutância se o componente não tem valor
+inductor cross section|Cross section|Seção transversal
+inductor diameter|Diameter|Diâmetro
+inductor length|Length|Comprimento
+model number of turns|Number of turns|Número de espiras
+number of turns||Número de espiras
+relative magnetic permeability||Permeabilidade magnética relativa
+diode level selector|Diode model: 1, 3 with metal and polysilicon capacitors, 6 JUNCAP2|Modelo do diodo: 1, 3 com capacitores de metal e polissilício, 6 JUNCAP2
+saturation current||Corrente de saturação
+sidewall saturation current||Corrente de saturação lateral
+ohmic resistance|Series resistance|Resistência série
+ohmic resistance sidewall|Sidewall series resistance|Resistência série lateral
+ohmic resistance 1st order temp. coeff.|First order temperature coefficient of RS|Coeficiente de temperatura de 1ª ordem de RS
+ohmic resistance 2nd order temp. coeff.|Second order temperature coefficient of RS|Coeficiente de temperatura de 2ª ordem de RS
+emission coefficient||Coeficiente de emissão
+sidewall emission coefficient||Coeficiente de emissão lateral
+transit time||Tempo de trânsito
+transit time 1st order temp. coeff.|First order temperature coefficient of TT|Coeficiente de temperatura de 1ª ordem de TT
+transit time 2nd order temp. coeff.|Second order temperature coefficient of TT|Coeficiente de temperatura de 2ª ordem de TT
+junction capacitance|Junction capacitance at 0 V|Capacitância de junção em 0 V
+junction potential||Potencial de junção
+grading coefficient|Junction grading coefficient|Coeficiente de graduação da junção
+grading coefficient 1st temp. coeff.|First order temperature coefficient of M|Coeficiente de temperatura de 1ª ordem de M
+grading coefficient 2nd temp. coeff.|Second order temperature coefficient of M|Coeficiente de temperatura de 2ª ordem de M
+sidewall junction capacitance||Capacitância de junção lateral
+sidewall junction potential||Potencial de junção lateral
+sidewall grading coefficient||Coeficiente de graduação lateral
+forward knee current||Corrente de joelho direta
+reverse knee current||Corrente de joelho reversa
+forward sw knee current|Sidewall forward knee current|Corrente de joelho direta lateral
+breakdown emission coefficient||Coeficiente de emissão na ruptura
+area factor||Fator de área
+perimeter factor||Fator de perímetro
+diode temperature equation selector|Choice of the temperature equations|Escolha das equações de temperatura
+activation energy|Activation energy (band gap)|Energia de ativação (banda proibida)
+first bandgap correction factor|First band gap correction factor|Primeiro fator de correção da banda proibida
+second bandgap correction factor|Second band gap correction factor|Segundo fator de correção da banda proibida
+saturation current temperature exp.|Temperature exponent of the saturation current|Expoente de temperatura da corrente de saturação
+area junction temperature coefficient|Temperature coefficient of CJO|Coeficiente de temperatura de CJO
+perimeter junction capacitance temperature coefficient|Temperature coefficient of CJP|Coeficiente de temperatura de CJP
+area junction potential temperature coefficient|Temperature coefficient of VJ|Coeficiente de temperatura de VJ
+perimeter junction potential temperature coefficient|Temperature coefficient of PHP|Coeficiente de temperatura de PHP
+tunneling saturation current||Corrente de saturação de tunelamento
+tunneling sidewall saturation current||Corrente de saturação de tunelamento lateral
+tunneling emission coefficient||Coeficiente de emissão de tunelamento
+tunneling saturation current exponential|Temperature exponent of the tunneling current|Expoente de temperatura da corrente de tunelamento
+eg correction factor for tunneling|Correction factor of EG for tunneling|Fator de correção de EG para tunelamento
+forward bias junction fit parameter|Coefficient for the capacitance in forward bias|Coeficiente da capacitância em polarização direta
+forward bias sidewall junction fit parameter|Coefficient for the sidewall capacitance in forward bias|Coeficiente da capacitância lateral em polarização direta
+reverse breakdown voltage||Tensão de ruptura reversa
+current at reverse breakdown voltage|Current at the breakdown voltage|Corrente na tensão de ruptura
+reverse breakdown voltage temperature coefficient|Temperature coefficient of BV|Coeficiente de temperatura de BV
+recombination saturation current||Corrente de saturação de recombinação
+recombination current emission coefficient||Coeficiente de emissão da corrente de recombinação
+soft reverse recovery parameter||Parâmetro da recuperação reversa suave
+maximum voltage in forward direction|Maximum forward voltage, for the warning of .option warn=1|Tensão direta máxima, para o aviso de .option warn=1
+maximum voltage in reverse direction|Maximum reverse voltage, for the warning of .option warn=1|Tensão reversa máxima, para o aviso de .option warn=1
+maximum current|Maximum current, for the warning of .option warn=1|Corrente máxima, para o aviso de .option warn=1
+temperature|Maximum temperature, for the warning of .option warn=1|Temperatura máxima, para o aviso de .option warn=1
+maximum temperature|Maximum temperature, for the warning of .option warn=1|Temperatura máxima, para o aviso de .option warn=1
+maximum power dissipation|Maximum power, for the warning of .option warn=1|Potência máxima, para o aviso de .option warn=1
+maximum device power dissipation|Maximum power, for the warning of .option warn=1|Potência máxima, para o aviso de .option warn=1
+self-heating thermal resistance||Resistência térmica do autoaquecimento
+self-heating thermal capacitance||Capacitância térmica do autoaquecimento
+length of metal capacitor (level=3)||Comprimento do capacitor de metal (LEVEL=3)
+length of polysilicon capacitor (level=3)||Comprimento do capacitor de polissilício (LEVEL=3)
+width of metal capacitor (level=3)||Largura do capacitor de metal (LEVEL=3)
+width of polysilicon capacitor (level=3)||Largura do capacitor de polissilício (LEVEL=3)
+thickness of the metal to bulk oxide (level=3)||Espessura do óxido entre metal e substrato (LEVEL=3)
+thickness of the polysilicon to bulk oxide (level=3)||Espessura do óxido entre polissilício e substrato (LEVEL=3)
+masking and etching effects in metal (level=3)||Efeito de máscara e corrosão no metal (LEVEL=3)
+masking and etching effects in polysilicon (level=3)||Efeito de máscara e corrosão no polissilício (LEVEL=3)
+masking and etching effects (level=3)||Efeito de máscara e corrosão (LEVEL=3)
+vertical or lateral device|1 vertical, -1 lateral transistor|1 transistor vertical, -1 lateral
+base-emitter saturation current||Corrente de saturação base-emissor
+base-collector saturation current||Corrente de saturação base-coletor
+ideal forward beta|Ideal forward current gain|Ganho de corrente direto ideal
+forward emission coefficient||Coeficiente de emissão direto
+forward early voltage||Tensão de Early direta
+forward beta roll-off corner current|Current where the forward gain begins to fall|Corrente em que o ganho direto começa a cair
+b-e leakage saturation current||Corrente de saturação de fuga B-E
+b-e leakage emission coefficient||Coeficiente de emissão de fuga B-E
+ideal reverse beta|Ideal reverse current gain|Ganho de corrente reverso ideal
+reverse emission coefficient||Coeficiente de emissão reverso
+reverse early voltage||Tensão de Early reversa
+reverse beta roll-off corner current|Current where the reverse gain begins to fall|Corrente em que o ganho reverso começa a cair
+b-c leakage saturation current||Corrente de saturação de fuga B-C
+b-c leakage emission coefficient||Coeficiente de emissão de fuga B-C
+zero bias base resistance|Base resistance at zero bias|Resistência de base sem polarização
+current for base resistance=(rb+rbm)/2|Current where the base resistance is halfway to RBM|Corrente em que a resistência de base está a meio caminho de RBM
+minimum base resistance|Base resistance at high current|Resistência de base em corrente alta
+emitter resistance||Resistência de emissor
+collector resistance||Resistência de coletor
+zero bias b-e depletion capacitance|B-E junction capacitance at 0 V|Capacitância da junção B-E em 0 V
+b-e built in potential|B-E junction potential|Potencial da junção B-E
+b-e junction grading coefficient||Coeficiente de graduação da junção B-E
+ideal forward transit time||Tempo de trânsito direto ideal
+coefficient for bias dependence of tf||Coeficiente da dependência de TF com a polarização
+voltage giving vbc dependence of tf|Voltage for the dependence of TF on VBC|Tensão da dependência de TF com VBC
+high current dependence of tf|Current for the dependence of TF on IC|Corrente da dependência de TF com IC
+excess phase|Excess phase at 1/(2π TF)|Fase em excesso em 1/(2π TF)
+zero bias b-c depletion capacitance|B-C junction capacitance at 0 V|Capacitância da junção B-C em 0 V
+b-c built in potential|B-C junction potential|Potencial da junção B-C
+b-c junction grading coefficient||Coeficiente de graduação da junção B-C
+fraction of b-c cap to internal base|Part of CJC at the internal base|Parte de CJC na base interna
+ideal reverse transit time||Tempo de trânsito reverso ideal
+zero bias substrate capacitance|Substrate junction capacitance at 0 V|Capacitância da junção do substrato em 0 V
+substrate junction built in potential|Substrate junction potential|Potencial da junção do substrato
+substrate junction grading coefficient||Coeficiente de graduação da junção do substrato
+forward and reverse beta temp. exp.|Temperature exponent of the current gain|Expoente de temperatura do ganho de corrente
+energy gap for is temp. dependency|Band gap for the temperature dependence of IS|Banda proibida para a dependência de IS com a temperatura
+temp. exponent for is|Temperature exponent of IS|Expoente de temperatura de IS
+substrate jct. saturation current|Substrate junction saturation current|Corrente de saturação da junção do substrato
+substrate current emission coefficient||Coeficiente de emissão da corrente do substrato
+intrinsic coll. resistance|Collector resistance of the epitaxial layer|Resistência de coletor da camada epitaxial
+epi drift saturation voltage|Carrier saturation voltage of the epitaxial layer|Tensão de saturação dos portadores na camada epitaxial
+epi doping parameter|Doping factor of the epitaxial layer|Fator de dopagem da camada epitaxial
+epi charge parameter|Charge factor of the epitaxial layer|Fator de carga da camada epitaxial
+temperature equation selector|Choice of the temperature equations|Escolha das equações de temperatura
+quasimod|Quasi-saturation: temperature equations|Quase-saturação: equações de temperatura
+nkf high current beta rolloff exponent|Exponent of the gain fall at high current|Expoente da queda do ganho em corrente alta
+energy gap for qs temp. dependency|Band gap for the quasi-saturation|Banda proibida para a quase-saturação
+temperature exponent of rci|Temperature exponent of RCO|Expoente de temperatura de RCO
+temperature exponent of vo||Expoente de temperatura de VO
+maximum voltage b-e junction|Maximum B-E voltage, for the warning of .option warn=1|Tensão B-E máxima, para o aviso de .option warn=1
+maximum voltage b-c junction|Maximum B-C voltage, for the warning of .option warn=1|Tensão B-C máxima, para o aviso de .option warn=1
+maximum voltage c-e branch|Maximum C-E voltage, for the warning of .option warn=1|Tensão C-E máxima, para o aviso de .option warn=1
+maximum collector current|Maximum collector current, for the warning of .option warn=1|Corrente de coletor máxima, para o aviso de .option warn=1
+maximum base current|Maximum base current, for the warning of .option warn=1|Corrente de base máxima, para o aviso de .option warn=1
+thermal resistance juntion to ambient|Thermal resistance from junction to ambient|Resistência térmica da junção ao ambiente
+threshold voltage||Tensão de limiar
+transconductance parameter||Parâmetro de transcondutância
+channel length modulation param.|Channel length modulation|Modulação do comprimento de canal
+channel length modulation parm.|Channel length modulation|Modulação do comprimento de canal
+channel length modulation||Modulação do comprimento de canal
+channel length modulation param. 0||Parâmetro 0 da modulação do comprimento de canal
+channel length modulation param. 1||Parâmetro 1 da modulação do comprimento de canal
+drain ohmic resistance|Drain resistance|Resistência de dreno
+source ohmic resistance|Source resistance|Resistência de fonte
+gate ohmic resistance|Gate resistance|Resistência de porta
+g-s junction capactance|G-S junction capacitance at 0 V|Capacitância da junção G-S em 0 V
+g-s junction capacitance|G-S junction capacitance at 0 V|Capacitância da junção G-S em 0 V
+g-d junction cap|G-D junction capacitance at 0 V|Capacitância da junção G-D em 0 V
+g-d junction capacitance|G-D junction capacitance at 0 V|Capacitância da junção G-D em 0 V
+gate junction potential||Potencial da junção de porta
+gate junction saturation current||Corrente de saturação da junção de porta
+junction saturation current||Corrente de saturação da junção
+emission coefficient for gate-drain and gate-source diodes|Emission coefficient of the gate diodes|Coeficiente de emissão dos diodos de porta
+forward bias junction fit parm.|Coefficient for the capacitance in forward bias|Coeficiente da capacitância em polarização direta
+forward bias jct. fit parm.|Coefficient for the capacitance in forward bias|Coeficiente da capacitância em polarização direta
+doping tail parameter||Parâmetro da cauda de dopagem
+doping tail extending parameter||Parâmetro da extensão da cauda de dopagem
+threshold voltage temperature coefficient|Temperature coefficient of the threshold voltage|Coeficiente de temperatura da tensão de limiar
+threshold voltage temperature coefficient alternative|Temperature coefficient of the threshold voltage, instead of TCV|Coeficiente de temperatura da tensão de limiar, no lugar de TCV
+mobility temperature exponent|Temperature exponent of the mobility|Expoente de temperatura da mobilidade
+mobility temperature exponent alternative|Temperature coefficient of BETA in %/°C, instead of BEX|Coeficiente de temperatura de BETA em %/°C, no lugar de BEX
+gate junction saturation current temperature exponent|Temperature exponent of IS|Expoente de temperatura de IS
+bandgap voltage|Band gap|Banda proibida
+noise equation selector|Choice of the noise equations|Escolha das equações de ruído
+noise model selection|Choice of the noise equations|Escolha das equações de ruído
+channel noise coefficient||Coeficiente do ruído do canal
+channel shot noise coefficient||Coeficiente do ruído do canal
+d-s junction capacitance|D-S capacitance|Capacitância D-S
+coef of thermal current reduction|Coefficient of the current fall due to heating|Coeficiente da queda de corrente por aquecimento
+drain feedback modulation||Modulação da realimentação do dreno
+modulation index for subtreshold current|Modulation index for the subthreshold current|Índice de modulação da corrente abaixo do limiar
+saturation potential modulation parameter||Parâmetro de modulação do potencial de saturação
+breakdown current of diode jnc|Breakdown current of the gate junction|Corrente de ruptura da junção de porta
+breakdown potential of diode jnc|Breakdown potential of the gate junction|Potencial de ruptura da junção de porta
+drain feedback parameter||Parâmetro da realimentação do dreno
+gate junction ideality factor||Fator de idealidade da junção de porta
+power law (triode region)|Exponent in the triode region|Expoente na região de triodo
+power law (saturated region)|Exponent in the saturation region|Expoente na região de saturação
+thermal relaxation time||Tempo de relaxação térmica
+drain feedback relaxation time||Tempo de relaxação da realimentação do dreno
+version number of ps model|Version of the model|Versão do modelo
+crit poten subthreshold conductn|Critical potential of the subthreshold conduction|Potencial crítico da condução abaixo do limiar
+amount of cap. red at pinch-off|Capacitance reduction at pinch-off|Redução da capacitância no estrangulamento
+velocity saturation index||Índice de saturação de velocidade
+rate of velocity saturation||Taxa de saturação de velocidade
+high freq drain feedback parm|Drain feedback at high frequency|Realimentação do dreno em alta frequência
+pinch-off voltage||Tensão de estrangulamento
+saturation voltage parameter||Parâmetro da tensão de saturação
+bulk threshold parameter|Body effect|Efeito de corpo
+bulk threshold parameter 1|Body effect, parameter 1|Efeito de corpo, parâmetro 1
+surface potential||Potencial de superfície
+b-d junction capacitance||Capacitância da junção B-D
+b-s junction capacitance||Capacitância da junção B-S
+bulk junction sat. current|Bulk junction saturation current|Corrente de saturação da junção do substrato
+bulk junction potential||Potencial da junção do substrato
+gate-source overlap cap.|Gate-source overlap capacitance per width|Capacitância de sobreposição G-S por largura
+gate-drain overlap cap.|Gate-drain overlap capacitance per width|Capacitância de sobreposição G-D por largura
+gate-bulk overlap cap.|Gate-bulk overlap capacitance per length|Capacitância de sobreposição G-B por comprimento
+bottom junction cap per area|Bottom junction capacitance per area|Capacitância de junção do fundo por área
+bottom grading coefficient||Coeficiente de graduação do fundo
+side junction cap per area|Sidewall junction capacitance per perimeter|Capacitância de junção lateral por perímetro
+side grading coefficient|Sidewall grading coefficient|Coeficiente de graduação lateral
+bulk jct. sat. current density|Bulk junction saturation current per area|Corrente de saturação da junção do substrato por área
+oxide thickness|Gate oxide thickness|Espessura do óxido de porta
+lateral diffusion||Difusão lateral
+surface mobility||Mobilidade na superfície
+substrate doping||Dopagem do substrato
+gate type|Gate material: 1 opposite to the substrate, -1 the same, 0 aluminium|Material da porta: 1 oposto ao substrato, -1 igual, 0 alumínio
+surface state density||Densidade de estados de superfície
+width effect on threshold|Effect of the width on the threshold voltage|Efeito da largura na tensão de limiar
+crit. field exp for mob. deg.|Critical field exponent of the mobility|Expoente do campo crítico da mobilidade
+crit. field for mob. degradation|Critical field of the mobility|Campo crítico da mobilidade
+maximum carrier drift velocity||Velocidade máxima dos portadores
+junction depth||Profundidade da junção
+total channel charge coeff.|Coefficient of the channel charge|Coeficiente da carga do canal
+fast surface state density||Densidade de estados rápidos de superfície
+length mask adjustment||Ajuste de máscara do comprimento
+width narrowing (diffusion)|Width narrowing by diffusion|Estreitamento da largura por difusão
+width mask adjustment||Ajuste de máscara da largura
+threshold voltage adjust|Shift of the threshold voltage|Deslocamento da tensão de limiar
+depletion layer width|Depletion layer width coefficient|Coeficiente da largura da camada de depleção
+alpha||Alfa
+vds dependence of threshold voltage|Effect of VDS on the threshold voltage|Efeito de VDS na tensão de limiar
+vgs dependence on mobility|Effect of VGS on the mobility|Efeito de VGS na mobilidade
+kappa|Saturation field factor|Fator do campo de saturação
+saturation voltage factor||Fator da tensão de saturação
+saturation voltage coeff.|Saturation voltage exponent|Expoente da tensão de saturação
+saturation current factor||Fator da corrente de saturação
+saturation current coeff.|Saturation current exponent|Expoente da corrente de saturação
+threshold voltage coeff.|Threshold voltage coefficient|Coeficiente da tensão de limiar
+sat. current modification par.|Correction of the saturation current|Correção da corrente de saturação
+static feedback effect par.|Static feedback|Realimentação estática
+quasi saturation resistance fitting parameter|Resistance of the quasi-saturation|Resistência da quase-saturação
+quasi saturation voltage fitting parameter|Voltage of the quasi-saturation|Tensão da quase-saturação
+conductance multiplier in triode region|Factor of KP in the triode region|Fator de KP na região de triodo
+linear vth0 temperature coefficient|Temperature coefficient of the threshold voltage|Coeficiente de temperatura da tensão de limiar
+exponent of gain temperature dependency|Temperature exponent of KP|Expoente de temperatura de KP
+drain resistance rd0 temperature exponent|Temperature exponent of RD|Expoente de temperatura de RD
+drain resistance rd1 temperature exponent|Temperature exponent of RQ|Expoente de temperatura de RQ
+drain resistance linear temperature coefficient|First order temperature coefficient of RD|Coeficiente de temperatura de 1ª ordem de RD
+drain resistance quadratic temperature coefficient|Second order temperature coefficient of RD|Coeficiente de temperatura de 2ª ordem de RD
+gate resistance linear temperature coefficient|First order temperature coefficient of RG|Coeficiente de temperatura de 1ª ordem de RG
+gate resistance quadratic temperature coefficient|Second order temperature coefficient of RG|Coeficiente de temperatura de 2ª ordem de RG
+source resistance linear temperature coefficient|First order temperature coefficient of RS|Coeficiente de temperatura de 1ª ordem de RS
+source resistance quadratic temperature coefficient|Second order temperature coefficient of RS|Coeficiente de temperatura de 2ª ordem de RS
+body resistance linear temperature coefficient|First order temperature coefficient of RB|Coeficiente de temperatura de 1ª ordem de RB
+body resistance quadratic temperature coefficient|Second order temperature coefficient of RB|Coeficiente de temperatura de 2ª ordem de RB
+shift of weak inversion plot on the vgs axis|Shift of the weak inversion along VGS|Deslocamento da inversão fraca em VGS
+slope of weak inversion log current versus vgs|Slope of the weak inversion|Inclinação da inversão fraca
+linear temperature coefficient of ksubthres|First order temperature coefficient of KSUBTHRES|Coeficiente de temperatura de 1ª ordem de KSUBTHRES
+quadratic temperature coefficient of ksubthres|Second order temperature coefficient of KSUBTHRES|Coeficiente de temperatura de 2ª ordem de KSUBTHRES
+vds breakdown voltage|Drain-source breakdown voltage|Tensão de ruptura dreno-fonte
+current at vds=bv|Current at the breakdown voltage|Corrente na tensão de ruptura
+vds breakdown emission coefficient|Emission coefficient of the breakdown|Coeficiente de emissão da ruptura
+drain-source shunt resistance|Resistance between drain and source when off|Resistência entre dreno e fonte quando desligado
+body diode ohmic resistance|Series resistance of the body diode|Resistência série do diodo de corpo
+body diode emission coefficient||Coeficiente de emissão do diodo de corpo
+body diode transit time||Tempo de trânsito do diodo de corpo
+body diode activation energy for temperature effect on is|Activation energy of the body diode|Energia de ativação do diodo de corpo
+body diode saturation current temperature exponent|Temperature exponent of IS|Expoente de temperatura de IS
+body diode saturation current||Corrente de saturação do diodo de corpo
+body diode junction potential||Potencial de junção do diodo de corpo
+zero-bias body diode junction capacitance|Body diode capacitance at 0 V|Capacitância do diodo de corpo em 0 V
+body diode grading coefficient||Coeficiente de graduação do diodo de corpo
+body diode coefficient for forward-bias depletion capacitance formula|Coefficient for the body diode capacitance in forward bias|Coeficiente da capacitância do diodo de corpo em polarização direta
+minimum non-linear g-d capacitance|Lowest gate-drain capacitance|Menor capacitância porta-dreno
+maximum non-linear g-d capacitance|Highest gate-drain capacitance|Maior capacitância porta-dreno
+non-linear cgd capacitance parameter|Slope of the gate-drain capacitance|Inclinação da capacitância porta-dreno
+gate-source capacitance||Capacitância porta-fonte
+self-heating thermal resistance, junction-to-case|Thermal resistance from junction to case|Resistência térmica da junção ao encapsulamento
+self-heating thermal resistance, case-to-ambient|Thermal resistance from case to ambient|Resistência térmica do encapsulamento ao ambiente
+maximum voltage g-s branch|Maximum G-S voltage, for the warning of .option warn=1|Tensão G-S máxima, para o aviso de .option warn=1
+maximum voltage g-d branch|Maximum G-D voltage, for the warning of .option warn=1|Tensão G-D máxima, para o aviso de .option warn=1
+maximum voltage d-s branch|Maximum D-S voltage, for the warning of .option warn=1|Tensão D-S máxima, para o aviso de .option warn=1
+maximum drain/source current|Maximum drain current, for the warning of .option warn=1|Corrente de dreno máxima, para o aviso de .option warn=1
+maximum drain/source reverse current|Maximum reverse drain current, for the warning of .option warn=1|Corrente de dreno reversa máxima, para o aviso de .option warn=1
+thermal resistance case to ambient, incl. heat sink|Thermal resistance from case to ambient with heat sink|Resistência térmica do encapsulamento ao ambiente com dissipador
+thermal derating for power|Fall of the maximum power with temperature|Queda da potência máxima com a temperatura
+hysteresis voltage|Hysteresis voltage: closes at VT+VH, opens at VT-VH|Tensão de histerese: fecha em VT+VH, abre em VT-VH
+resistance when closed||Resistência quando fechada
+resistance when open||Resistência quando aberta
+threshold current||Corrente de limiar
+hysterisis current|Hysteresis current: closes at IT+IH, opens at IT-IH|Corrente de histerese: fecha em IT+IH, abre em IT-IH
+closed resistance|Resistance when closed|Resistência quando fechada
+open resistance|Resistance when open|Resistência quando aberta
+propagation constant||Constante de propagação
+maximum frequency of interest||Maior frequência de interesse
+resistance per unit length||Resistência por comprimento
+capacitance per unit length||Capacitância por comprimento
+saturation current per length|Saturation current per length (makes diodes of the capacitors)|Corrente de saturação por comprimento (transforma os capacitores em diodos)
+diode resistance per length||Resistência dos diodos por comprimento
+resistance per metre|Resistance per length|Resistência por comprimento
+inductance per metre|Inductance per length|Indutância por comprimento
+conductance per metre|Conductance per length|Condutância por comprimento
+capacitance per metre|Capacitance per length|Capacitância por comprimento
+length of line||Comprimento da linha
+special reltol for straight line checking|Relative tolerance for shortening the history|Tolerância relativa para encurtar o histórico
+special abstol for straight line checking|Absolute tolerance for shortening the history|Tolerância absoluta para encurtar o histórico
+resistance per length||Resistência por comprimento
+inductance per length||Indutância por comprimento
+conductance per length||Condutância por comprimento
+capacitance per length||Capacitância por comprimento
+input offset||Deslocamento somado à entrada
+gain||Ganho
+output upper delta|Distance below the upper limit|Distância abaixo do limite superior
+output lower delta|Distance above the lower limit|Distância acima do limite inferior
+upper & lower sm. range|Range of the smooth transition at the limits|Faixa da transição suave nos limites
+smoothing %/abs switch|true: the smoothing is a fraction, false: an absolute value|true: a suavização é uma fração, false: um valor absoluto
+smoothing percent/abs switch|true: the smoothing is a fraction, false: an absolute value|true: a suavização é uma fração, false: um valor absoluto
+smoothing fraction/absolute value switch|true: the smoothing is a fraction, false: an absolute value|true: a suavização é uma fração, false: um valor absoluto
+smoothing fractional/abs switch|true: the smoothing is a fraction, false: an absolute value|true: a suavização é uma fração, false: um valor absoluto
+output offset||Deslocamento somado à saída
+output lower limit||Limite inferior da saída
+output upper limit||Limite superior da saída
+time delay||Atraso
+size of delay buffer|Number of points that the delay line keeps|Número de pontos que a linha de atraso guarda
+controlled delay|true: the pin ctl sets the delay|true: o pino ctl define o atraso
+min delay|Lowest delay|Menor atraso
+max delay|Highest delay|Maior atraso
+numerator offset||Deslocamento do numerador
+numerator gain||Ganho do numerador
+denominator offset||Deslocamento do denominador
+denominator gain||Ganho do denominador
+denominator lower limit|Lowest value of the denominator|Menor valor do denominador
+denominator smoothing domain|Range of the smooth transition of the denominator|Faixa da transição suave do denominador
+output gain||Ganho da saída
+noise voltage||Tensão de ruído
+noise current||Corrente de ruído
+1/f corner freq|Corner frequency of the 1/f noise|Frequência de canto do ruído 1/f
+1/f exponent|Exponent of the 1/f noise|Expoente do ruído 1/f
+input low value|Input where the output leaves the lower limit|Entrada em que a saída deixa o limite inferior
+input high value|Input where the output reaches the upper limit|Entrada em que a saída atinge o limite superior
+hysteresis||Histerese
+input smoothing domain|Range of the smooth transition of the input|Faixa da transição suave da entrada
+input sm. domain|Range of the smooth transition of the input|Faixa da transição suave da entrada
+sourcing resistance|Output resistance when the output gives current|Resistência de saída ao fornecer corrente
+sinking resistance|Output resistance when the output takes current|Resistência de saída ao absorver corrente
+current sourcing limit|Highest current that the output gives|Maior corrente que a saída fornece
+current sinking limit|Highest current that the output takes|Maior corrente que a saída absorve
+pwr. smoothing range|Smooth range of the supply|Faixa suave da alimentação
+sourcing cur sm. rng|Smooth range of the given current|Faixa suave da corrente fornecida
+sinking cur sm. rng|Smooth range of the taken current|Faixa suave da corrente absorvida
+output resistance sm. domain|Smooth range of the output resistance|Faixa suave da resistência de saída
+output initial condition|Output at the start|Saída no início
+input offset array|Offset of each input|Deslocamento de cada entrada
+input gain array|Gain of each input|Ganho de cada entrada
+x array|Input values of the curve|Valores de entrada da curva
+y array|Output values of the curve|Valores de saída da curva
+model type|Kind of model|Tipo de modelo
+control in array|Control values|Valores do controle
+pulse width array|Pulse width for each control value|Largura do pulso para cada valor do controle
+clock trigger value|Clock value that starts the pulse|Valor do clock que inicia o pulso
+pos/neg edge trigger switch|true: rising edge, false: falling edge|true: borda de subida, false: borda de descida
+output low value||Valor baixo da saída
+output high value||Valor alto da saída
+output rise time|Rise or fall time of the output|Tempo de subida ou descida da saída
+output delay from trigger|Delay from the trigger to the output|Atraso do disparo até a saída
+output delay from pw|Delay from the end of the pulse to the output|Atraso do fim do pulso até a saída
+retrigger switch|true: a new trigger starts the pulse again|true: um novo disparo reinicia o pulso
+transconductance||Transcondutância
+output resistance||Resistência de saída
+input resistance||Resistência de entrada
+input voltage noise density v/rthz|Input voltage noise density|Densidade da tensão de ruído na entrada
+input current noise density a/rthz|Input current noise density|Densidade da corrente de ruído na entrada
+voltage noise 1/f corner hz|1/f corner frequency of the voltage noise|Frequência de canto 1/f da tensão de ruído
+current noise 1/f corner hz|1/f corner frequency of the current noise|Frequência de canto 1/f da corrente de ruído
+cm current noise density a/rthz|Common mode current noise density|Densidade da corrente de ruído de modo comum
+cm current noise 1/f corner hz|1/f corner frequency of the common mode noise|Frequência de canto 1/f do ruído de modo comum
+enable programmatic noise sources|true: the noise sources are on|true: as fontes de ruído estão ligadas
+x-element array|Input values of the curve|Valores de entrada da curva
+y-element array|Output values of the curve|Valores de saída da curva
+const or linearily extrapolated output|true: the output stays constant outside the curve|true: a saída fica constante fora da curva
+numerator poly coef|Coefficients of the numerator, highest power first|Coeficientes do numerador, da maior potência à menor
+denominator poly coef|Coefficients of the denominator, highest power first|Coeficientes do denominador, da maior potência à menor
+int stage init. cond|State of each integrator at the start|Estado de cada integrador no início
+frequency (radians/second) at which to denormalize coefficients|Frequency for normalized coefficients|Frequência para coeficientes normalizados
+frequency array|Frequency for each control value|Frequência para cada valor do controle
+rising slew limit|Highest rising slope|Maior inclinação de subida
+falling slew limit|Highest falling slope|Maior inclinação de descida
+duty cycle|Duty cycle (0 to 1)|Ciclo de trabalho (0 a 1)
+rise time||Tempo de subida
+fall time||Tempo de descida
+rise time duty cycle|Part of the period with rising output (0 to 1)|Parte do período com saída subindo (0 a 1)
+pwl table: frequency/magnitude/phase|Points: frequency, magnitude, phase|Pontos: frequência, módulo, fase
+table is in real/imaginary format|true: the table has real and imaginary parts|true: a tabela tem partes real e imaginária
+table is in magnitude(db)/phase format|true: the magnitude is in dB|true: o módulo está em dB
+phase in radians, not degrees|true: the phase is in radians|true: a fase está em radianos
+length of table rows|Numbers in each row of the table|Números em cada linha da tabela
+offset within row|Position of the values in a row|Posição dos valores na linha
+rise delay|Delay when the output rises|Atraso na subida da saída
+fall delay|Delay when the output falls|Atraso na descida da saída
+input load value (f)|Capacitance of each input|Capacitância de cada entrada
+swallow short pulses|true: pulses shorter than the delay do not pass|true: pulsos mais curtos que o atraso não passam
+delay from clk|Delay from the clock or enable input|Atraso a partir do clock ou da habilitação
+delay from set|Delay from set|Atraso a partir de set
+delay from reset|Delay from reset|Atraso a partir de reset
+delay from data|Delay from the data input|Atraso a partir da entrada de dados
+output initial state|Output at the start: 0, 1, or 2 for unknown|Saída no início: 0, 1, ou 2 para desconhecida
+data load value (f)|Capacitance of the data input|Capacitância da entrada de dados
+clk load value (f)|Capacitance of the clock or enable input|Capacitância da entrada de clock ou habilitação
+set load value (f)|Capacitance of set|Capacitância de set
+reset load value (f)|Capacitance of reset|Capacitância de reset
+divide factor|Division factor|Fator de divisão
+number of high clock cycles|Clock cycles with high output|Ciclos de clock com saída alta
+output initial count value|Count at the start|Contagem no início
+freq_in load value (f)|Capacitance of the input|Capacitância da entrada
+input delay|Delay of each input|Atraso de cada entrada
+lookup table values|Output for each combination of the inputs|Saída para cada combinação das entradas
+j,k load values (f)|Capacitance of J and K|Capacitância de J e K
+open delay|Delay when the output opens|Atraso na abertura da saída
+control array|Control values|Valores do controle
+output duty cycle|Duty cycle (0 to 1)|Ciclo de trabalho (0 a 1)
+initial phase of output|Phase at the start|Fase no início
+load value (f)|Capacitance of the output|Capacitância da saída
+duty cycle array|Duty cycle for each control value (0 to 1)|Ciclo de trabalho para cada valor do controle (0 a 1)
+oscillator frequency||Frequência do oscilador
+decimal active value for select line comparison|Number at the select inputs that activates the memory|Número nas entradas de seleção que ativa a memória
+initial bit state @ dc|Bits at the start: 0, 1, or 2 for unknown|Bits no início: 0, 1, ou 2 para desconhecido
+read delay from address/select/write_en active|Delay from address, select or write enable|Atraso a partir de endereço, seleção ou escrita
+data_in load value (f)|Capacitance of the data inputs|Capacitância das entradas de dados
+address line load value (f)|Capacitance of the address inputs|Capacitância das entradas de endereço
+select load value (f)|Capacitance of the select inputs|Capacitância das entradas de seleção
+enable line load value (f)|Capacitance of the write enable input|Capacitância da entrada de escrita
+s,r load values (f)|Capacitance of S and R|Capacitância de S e R
+s & r load values (f)|Capacitance of S and R|Capacitância de S e R
+delay from s or r input change|Delay from S or R|Atraso a partir de S ou R
+toggle load value (f)|Capacitance of T|Capacitância de T
+delay||Atraso
+enable load value (f)|Capacitance of the enable input|Capacitância da entrada de habilitação
+characteristic impedance||Impedância característica
+characteristic impedance of even mode|Impedance of the even mode|Impedância do modo par
+characteristic impedance of odd mode|Impedance of the odd mode|Impedância do modo ímpar
+attenuation per length (db)|Attenuation per length|Atenuação por comprimento
+attenuation per length (db) even mode|Attenuation per length, even mode|Atenuação por comprimento, modo par
+attenuation per length (db) odd mode|Attenuation per length, odd mode|Atenuação por comprimento, modo ímpar
+dielectric constant even mode|Dielectric constant of the even mode|Constante dielétrica do modo par
+dielectric constant odd mode|Dielectric constant of the odd mode|Constante dielétrica do modo ímpar
+gap|Gap between the lines|Distância entre as linhas
+dispersion type|Dispersion model|Modelo de dispersão
+substrate dielectric permittivity|Dielectric constant of the substrate|Constante dielétrica do substrato
+substrate thickness||Espessura do substrato
+metal strip thickness|Thickness of the metal|Espessura do metal
+substrate dielectric loss|Loss tangent of the substrate|Tangente de perdas do substrato
+metal resistance|Resistivity of the metal|Resistividade do metal
+rms substrate roughness|Roughness of the substrate|Rugosidade do substrato
+tran model dc/full|Model over time: 0 DC, 1 full|Modelo no tempo: 0 CC, 1 completo
+msopen model|Model of the open end|Modelo da extremidade aberta
+control 'off' val|Control value for off|Valor do controle para desligada
+control 'on' val|Control value for on|Valor do controle para ligada
+log-linear switch|true: logarithmic, false: linear|true: logarítmica, false: linear
+off resistance|Resistance when off|Resistência quando desligada
+on resistance|Resistance when on|Resistência quando ligada
+set upper and lower limits to resistance|true: the resistance stays between r_on and r_off|true: a resistência fica entre r_on e r_off
+capacitance||Capacitância
+voltage initial condition|Voltage at the start|Tensão no início
+c to voltage conversion factor|Volts per farad|Volts por farad
+l to voltage conversion factor|Volts per henry|Volts por henry
+magnetic field array|Magnetic field of the curve|Campo magnético da curva
+flux density array|Flux density of the curve|Densidade de fluxo da curva
+cross-sectional area|Cross section|Seção transversal
+core length|Length of the core|Comprimento do núcleo
+mode switch (1 = pwl, 2 = hyst)|1: curve, 2: hysteresis|1: curva, 2: histerese
+inductance||Indutância
+current initial condition|Current at the start|Corrente no início
+number of inductor turns|Number of turns|Número de espiras
+minimum resistance|Lowest resistance|Menor resistência
+maximum resistance|Highest resistance|Maior resistência
+initial resistance|Resistance at the start|Resistência no início
+model parameter 1|Model parameter 1 (slope below the threshold)|Parâmetro 1 do modelo (inclinação abaixo do limiar)
+model parameter 2|Model parameter 2 (slope above the threshold)|Parâmetro 2 do modelo (inclinação acima do limiar)
+threshold||Limiar
+position of wiper connection (0.0 to 1.0)|Position of the wiper (0 to 1)|Posição do cursor (0 a 1)
+total resistance||Resistência total
+multiplier constant for log resistance|Factor of the logarithmic curve|Fator da curva logarítmica
+input resistance for control terminal|Input resistance of the control|Resistência de entrada do controle
+pulse fall time|Fall time of the pulse|Tempo de descida do pulso
+pulse rise time|Rise time of the pulse|Tempo de subida do pulso
+pulse delay|Delay of the first pulse|Atraso do primeiro pulso
+max current|Highest current|Maior corrente
+pulse repetition|Time between pulses|Tempo entre pulsos
+control voltage threshold|Threshold of the control voltage|Limiar da tensão de controle
+lin energy transfer|Linear energy transfer|Transferência linear de energia
+charge collection depth|Depth of the charge collection|Profundidade da coleta de carga
+particle angle|Angle of the particle|Ângulo da partícula
+scale the current|Factor of the current|Fator da corrente
+delay scaled pulses individually|Delay of the pulse at each output|Atraso do pulso em cada saída
+resistance on-state|Resistance when conducting|Resistência ao conduzir
+resistance off-state|Resistance when blocking|Resistência ao bloquear
+forward voltage||Tensão direta
+limit of on-current|Highest forward current|Maior corrente direta
+limit of breakdown current|Highest current in breakdown|Maior corrente na ruptura
+width quadrat. r 1|Width of the smooth transition, forward|Largura da transição suave, direta
+width quadratic region 2|Width of the smooth transition, breakdown|Largura da transição suave, ruptura
+resistance in breakdown||Resistência na ruptura
+breakdown voltage||Tensão de ruptura
+breakdown current|Current at the breakdown voltage|Corrente na tensão de ruptura
+breakdown resistance|Resistance in breakdown|Resistência na ruptura
+reverse current||Corrente reversa
+forward emission co|Forward emission coefficient|Coeficiente de emissão direto
+switch for on-board limiting (convergence aid)|true: limits the steps, to help finding a solution|true: limita os passos, para ajudar a achar a solução
+value for 0|Output for 0|Saída para 0
+value for 1|Output for 1|Saída para 1
+delay from clk to out|Delay from the clock to the output|Atraso do clock até a saída
+initial condition|Output at the start|Saída no início
+output transition time|Time of a step of the output|Tempo de um degrau da saída
+
+# Parts that the board writes by itself: @part, then name | unit | default | example | English | Portuguese
+@OPAMP
+GAIN||1e5|2e5|Gain at low frequency|Ganho em baixa frequência
+GBW|Hz|–|1meg|Gain-bandwidth product. Without it the gain is the same at every frequency|Produto ganho-banda. Sem ele o ganho é igual em todas as frequências
+SR|V/s|–|5e5|Slew rate. It needs GBW|Taxa de variação da saída (slew rate). Precisa de GBW
+RIN|Ω|–|2meg|Input resistance|Resistência de entrada
+ROUT|Ω|–|75|Output resistance|Resistência de saída
+VOS|V|0|1m|Input offset voltage|Tensão de offset na entrada
+@K
+L1|H|10m|10m|Inductance of the first winding|Indutância do primeiro enrolamento
+L2|H|40m|40m|Inductance of the second winding|Indutância do segundo enrolamento
+K||0.999|0.98|Coupling coefficient (0 to 1)|Coeficiente de acoplamento (0 a 1)
+@T
+Z0|Ω|50|75|Characteristic impedance|Impedância característica
+TD|s|10n|5n|Delay of the line|Atraso da linha
+F|Hz|–|100meg|Frequency for NL, instead of TD|Frequência para NL, no lugar de TD
+NL|λ|0.25|0.5|Length in wavelengths at F|Comprimento em comprimentos de onda em F
+@CPL
+R|Ω/m|0.1|0.2|Resistance of each line per length|Resistência de cada linha por comprimento
+L|H/m|250n|300n|Inductance of each line per length|Indutância de cada linha por comprimento
+LM|H/m|50n|60n|Mutual inductance per length|Indutância mútua por comprimento
+C|F/m|100p|120p|Capacitance of each line per length|Capacitância de cada linha por comprimento
+CM|F/m|10p|20p|Capacitance between the lines per length|Capacitância entre as linhas por comprimento
+LENGTH|m|1|0.5|Length of the lines|Comprimento das linhas
+
+# Units: =model (or * for the blocks), then unit: names
+=r
+Ω/□: rsh
+m: narrow short defw l w
+1/°C: tc1
+1/°C²: tc2
+%/°C: tce
+°C: tnom temp dtemp
+Ω: r ac
+V: bv_max
+=c
+F: cap
+F/m²: cj
+F/m: cjsw
+m: defw defl narrow short del thick w l
+1/°C: tc1
+1/°C²: tc2
+°C: tnom temp dtemp
+V: bv_max ic
+=l
+H: ind
+1/°C: tc1
+1/°C²: tc2
+°C: tnom temp dtemp
+m²: csect
+m: dia length
+A: ic
+=d
+A: is jsw ikf ikr ikp jtun jtunsw ibv isr id_max
+°C: tnom te_max
+Ω: rs rsw
+1/°C: trs ttt1 tm1 cta ctp
+1/°C²: trs2 ttt2 tm2
+s: tt
+F: cjo cjp
+V: vj php bv fv_max bv_max
+eV: eg
+eV/K: gap1
+K: gap2
+V/°C: tpb tphp tcv
+W: pd_max
+K/W: rth0
+J/K: cth0
+m: lm lp wm wp xm xp xw
+Å: xom xoi
+=bjt
+°C: tnom te_max
+A: is ibe ibc ikf ise ikr isc irb itf iss ic_max ib_max
+V: vaf var vje vtf vjc vjs vo vbe_max vbc_max vce_max
+Ω: rb rbm re rc rco
+F: cje cjc cjs
+s: tf tr
+°: ptf
+C: qco
+eV: eg vg
+W: pd_max
+K/W: rth0
+=jfet
+V: vt0 pb
+A/V²: beta
+1/V: lambda
+Ω: rd rs
+F: cgs cgd
+A: is
+°C: tnom
+V/°C: tcv vtotc
+%/°C: betatce
+eV: eg
+=jfet2
+V: vt0 vbi vbd vst
+A/V²: beta
+1/V: lambda
+Ω: rd rs
+F: cds cgd cgs
+A: is ibd
+s: taud taug
+°C: tnom
+1/W: delta
+=mes
+V: vt0 pb
+1/V: alpha lambda b
+A/V²: beta
+Ω: rd rs
+F: cgs cgd
+A: is
+=mos1 mos2 mos3 mos6 mos9
+V: vto phi pb delvto
+A/V²: kp
+√V: gamma gamma1
+1/V: lambda theta
+Ω: rd rs
+F: cbd cbs
+A: is
+F/m: cgso cgdo cgbo cjsw
+Ω/□: rsh
+F/m²: cj
+A/m²: js
+m: tox ld xj xl wd xw w l
+cm²/(V·s): u0
+1/cm³: nsub
+1/cm²: nss nfs
+V/cm: ucrit
+m/s: vmax
+°C: tnom
+=vdmos
+V: vto phi vq bv vj vgs_max vgd_max vds_max vgsr_max vgdr_max
+A/V²: kp
+1/V: lambda theta
+Ω: rd rs rg rq rds rb
+°C: tnom te_max
+V/°C: tcvth
+1/°C: trd1 trg1 trs1 trb1 tksubthres1
+1/°C²: trd2 trg2 trs2 trb2 tksubthres2
+A: ibv is id_max idr_max
+s: tt
+eV: eg
+F: cjo cgdmin cgdmax cgs
+K/W: rthjc rthca rth_ext
+J/K: cthj
+W: pd_max
+W/K: derating
+=sw
+V: vt vh
+Ω: ron roff
+=csw
+A: it ih
+Ω: ron roff
+=urc
+Hz: fmax
+Ω/m: rperl rsperl
+F/m: cperl
+A/m: isperl
+m: l
+=ltra
+Ω/m: r
+H/m: l
+S/m: g
+F/m: c
+m: len
+=txl
+Ω/m: r
+H/m: l
+S/m: g
+F/m: c
+m: length
+=*
+s: delay delmin delmax rise_time fall_time rise_delay fall_delay clk_delay set_delay reset_delay enable_delay data_delay sr_delay open_delay input_delay read_delay tfall trise tdelay tperiod perlim scdelay transition_time pw_array
+Hz: noise_corner enk ink incmk freq_array frequency
+F: input_load data_load clk_load set_load reset_load enable_load freq_in_load jk_load load address_load select_load sr_load t_load
+1/s: rise_slope fall_slope
+rad/s: denormalized_freq
+S: gm
+Ω: rout rin r_out_source r_out_sink ze zo z r_off r_on rmin rmax rinit r_cntl_in ron roff rrev r_breakdown
+Ω·m: rho
+V/√Hz: en
+A/√Hz: in_noise incm
+A: i_limit_source i_limit_sink i_source_range i_sink_range inull ilimit revilimit i_breakdown i_rev i_sat
+V: v_pwr_range vfwd vrev v_breakdown ctrlthres
+dB/m: a ae ao
+m: w s h t d length
+m²: area
+A/m: h_array
+T: b_array
+°: init_phase angle
+µm: cdepth
+MeV·cm²/mg: let
+
+# Examples: +model NAME=value
++r TC1=0.001 TC2=1e-6 RSH=50 DEFW=2e-6 NARROW=1e-7 SHORT=1e-7 TNOM=50 KF=1e-25 AF=1 R=1000 L=10u W=1u AC=2k TEMP=85 DTEMP=20 M=2 SCALE=1.1
++c CAP=1n CJ=50u CJSW=20p DEFW=2u DEFL=10u NARROW=0.1u SHORT=0.1u TC1=0.001 TC2=1e-6 TNOM=50 DI=3.9 THICK=100n IC=2 L=10u W=10u TEMP=85 DTEMP=20 M=2 SCALE=1.1
++l IND=1m TC1=0.001 TC2=1e-6 TNOM=50 CSECT=1e-6 DIA=5m LENGTH=10m NT=50 MU=100 IC=1m TEMP=85 DTEMP=20 M=2 SCALE=1.1
++d IS=2.5n RS=0.6 N=1.75 TT=20n CJO=4p VJ=0.7 M=0.4 IKF=50m EG=1.11 XTI=3 BV=100 IBV=5m ISR=1n NR=2 FC=0.5 KF=1e-16 AF=1 TNOM=25
++bjt IS=1e-14 BF=200 NF=1 VAF=75 IKF=0.3 ISE=10f NE=1.5 BR=3 NR=1 VAR=20 IKR=0.1 ISC=10f NC=2 RB=10 IRB=1m RBM=2 RE=0.2 RC=0.5 CJE=25p VJE=0.75 MJE=0.33 TF=0.4n XTF=3 VTF=4 ITF=0.4 PTF=30 CJC=8p VJC=0.75 MJC=0.33 XCJC=0.6 TR=50n CJS=2p XTB=1.5 EG=1.11 XTI=3 FC=0.5 KF=1e-15 AF=1 TNOM=25
++jfet VT0=-3 BETA=1.3m LAMBDA=2m RD=1 RS=1 CGS=2p CGD=1.6p PB=1 IS=33f N=1 FC=0.5 B=0.6 KF=1e-17 AF=1 TNOM=25
++jfet2 VT0=-2 BETA=1m LAMBDA=10m RD=1 RS=1 CGS=2p CGD=1p IS=10f
++mes VT0=-1.3 BETA=30m ALPHA=2.5 LAMBDA=50m B=0.3 RD=2 RS=2 CGS=1p CGD=0.1p PB=0.6
++mos1 VTO=1 KP=100u GAMMA=0.5 PHI=0.7 LAMBDA=0.02 RD=1 RS=1 CBD=20f CBS=20f IS=1e-15 PB=0.8 CGSO=40p CGDO=40p CGBO=200p RSH=10 CJ=0.2m MJ=0.5 CJSW=1n MJSW=0.33 JS=10n TOX=20n LD=0.1u U0=600 NSUB=1e16 TPG=1 NSS=1e10 W=10u L=1u KF=1e-26 AF=1.2 TNOM=25
++mos2 VTO=1 KP=100u GAMMA=0.5 PHI=0.7 LAMBDA=0.02 TOX=20n U0=600 NSUB=1e16 UCRIT=1e4 UEXP=0.1 VMAX=5e4 XJ=0.2u NFS=1e10 LD=0.1u DELTA=1 W=10u L=1u
++mos3 VTO=1 KP=100u GAMMA=0.5 PHI=0.7 TOX=20n U0=600 NSUB=1e16 VMAX=5e4 XJ=0.2u NFS=1e10 LD=0.1u DELTA=1 ETA=0.1 THETA=0.1 KAPPA=0.5 W=10u L=1u
++mos6 VTO=1 KV=0.9 NV=0.9 KC=50u NC=1.1 NVTH=0.5 GAMMA=0.5 PHI=0.7 LAMBDA0=0.02 W=10u L=1u
++mos9 VTO=1 KP=100u GAMMA=0.5 PHI=0.7 TOX=20n U0=600 NSUB=1e16 VMAX=5e4 XJ=0.2u DELTA=1 ETA=0.1 THETA=0.1 KAPPA=0.5 W=10u L=1u
++vdmos VTO=3 KP=5 LAMBDA=2m RD=20m RS=10m RG=3 BV=60 CGS=1n CGDMAX=1n CGDMIN=0.1n A=0.5 CJO=1n IS=10p RB=10m TT=50n N=1.1 VJ=0.8 M=0.5 RDS=1e7 MTRIODE=1.2 KSUBTHRES=0.1
++sw VT=2.5 VH=0.1 RON=1 ROFF=1meg
++csw IT=1m IH=0.1m RON=1 ROFF=1meg
++urc K=2 FMAX=1e9 RPERL=1k CPERL=100n L=1 N=10
++ltra R=0.1 L=250n G=1n C=100p LEN=10
++txl R=0.1 L=250n G=0 C=100p LENGTH=10

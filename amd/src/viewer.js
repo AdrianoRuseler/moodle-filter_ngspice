@@ -44,8 +44,9 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded', 'copied', 'copy',
         'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'details', 'downloadcsv',
         'downloadfailed', 'downloadlog', 'downloadsvg', 'downloadvega', 'edit', 'exitfullscreen', 'fewerparts', 'formula',
-        'frequency', 'from', 'fromfrequency',
-        'fullscreen', 'gain', 'gainratio', 'gate', 'givenpart', 'gridhint', 'help', 'hidelog', 'hidepoints', 'high',
+        'frequency', 'from', 'fromfrequency', 'defaultvalue', 'example', 'modelparameters', 'parameter',
+        'parametersearch', 'parametersenglish', 'parametersfailed', 'fullscreen',
+        'gain', 'gainratio', 'gate', 'givenpart', 'gridhint', 'help', 'hidelog', 'hidepoints', 'high',
         'hint', 'hintempty', 'hintplace', 'hintsim', 'hintwire', 'imaginarypart', 'inputnoise', 'inputresistance', 'kindac',
         'kindacsweep', 'kindcustom', 'kinddc', 'kinddcsweep', 'kindop', 'kindpulse', 'kindsine', 'kindtran', 'level',
         'low', 'measurements', 'mirror', 'model', 'modelexample', 'modeltype', 'moreparts', 'moveview', 'netlist',
@@ -581,7 +582,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
             if (!first && options.onChange) {
                 options.onChange(text);
             }
-        }, options);
+        }, Object.assign({folder: vendorFolder()}, options));
         box.append(editor.root);
         if (!options.norun) {
             box.append(runner(out, texts, () => {

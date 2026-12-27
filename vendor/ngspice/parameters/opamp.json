@@ -1,0 +1,8 @@
+[
+["GAIN","Gain at low frequency","Ganho em baixa frequência","","1e5","2e5"],
+["GBW","Gain-bandwidth product. Without it the gain is the same at every frequency","Produto ganho-banda. Sem ele o ganho é igual em todas as frequências","Hz","","1meg"],
+["SR","Slew rate. It needs GBW","Taxa de variação da saída (slew rate). Precisa de GBW","V/s","","5e5"],
+["RIN","Input resistance","Resistência de entrada","Ω","","2meg"],
+["ROUT","Output resistance","Resistência de saída","Ω","","75"],
+["VOS","Input offset voltage","Tensão de offset na entrada","V","0","1m"]
+]

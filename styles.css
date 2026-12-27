@@ -166,6 +166,27 @@
     color: #86efac;
 }
 
+.filter-ngspice-info {
+    /* Beside the field, which has its name above it. */
+    margin-top: 1.35em;
+}
+
+.filter-ngspice-parameters {
+    max-height: 340px;
+    overflow: auto;
+}
+
+.filter-ngspice-parameters thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bs-body-bg, #fff);
+}
+
+.filter-ngspice-parameters tbody th {
+    white-space: nowrap;
+}
+
 /* High contrast: the browser chooses the colours, so the text area shows its own letters over the line numbers. */
 @media (forced-colors: active) {
     .filter-ngspice-code-line {

@@ -1,0 +1,6 @@
+[
+["VT","Threshold voltage","Tensão de limiar","V","0","2.5"],
+["VH","Hysteresis voltage: closes at VT+VH, opens at VT-VH","Tensão de histerese: fecha em VT+VH, abre em VT-VH","V","0","0.1"],
+["RON","Resistance when closed","Resistência quando fechada","Ω","1","1"],
+["ROFF","Resistance when open","Resistência quando aberta","Ω","1e12","1meg"]
+]

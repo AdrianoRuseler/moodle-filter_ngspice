@@ -83,6 +83,11 @@ A teacher is anyone with the capability moodle/course:viewhiddenactivities.
 transformers, transmission lines and 68 XSPICE blocks. "Model" of a transistor chooses its LEVEL, such as BSIM4 or VBIC. Parts of
 ngspice that read files are not there.
 
+The ⓘ button beside "Model values" shows a table with all parameters of that model: name, meaning, unit, default and an example.
+Names, defaults and the texts of the large models (BSIM, HiSIM, VBIC, HICUM...) come from ngspice itself, in English; the others are
+also in Portuguese. `tools/ngspice-wasm/parameters.mjs` writes these tables. A resistor, capacitor or inductor without a value takes
+it from the model values, for example `RSH=50 L=10u W=1u`.
+
 Transistors, diodes, LEDs and op-amps start as generic teaching models. "Model values" of a part takes SPICE parameters
 such as IS=2.5n N=1.75; empty goes back to the generic model. Op-amps know GAIN, GBW, SR, RIN, ROUT and VOS.
 
