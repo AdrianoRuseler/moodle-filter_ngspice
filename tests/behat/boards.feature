@@ -257,3 +257,9 @@ Feature: Simulate circuits in a page
     And "Model values" "field" should not exist
     And I set the field "Model" to "Custom (own values)"
     And "Model values" "field" should exist
+
+  Scenario: The circuit can be saved as a picture
+    Given I am on the "Block" "page activity" page logged in as student1
+    When I press "Download circuit (SVG)"
+    Then "Download circuit (SVG)" "button" should exist
+    And "//*[name()='svg' and contains(@style, 'visibility:hidden')]" "xpath_element" should not exist

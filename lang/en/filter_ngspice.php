@@ -123,6 +123,7 @@ $string['cut'] = 'Cut';
 $string['defaultvalue'] = 'Default';
 $string['delete'] = 'Delete';
 $string['details'] = 'Details';
+$string['downloadcircuit'] = 'Download circuit (SVG)';
 $string['downloadcsv'] = 'Download CSV';
 $string['downloadfailed'] = 'The file could not be made. Reload the page and try again.';
 $string['downloadlog'] = 'Download log';

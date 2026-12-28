@@ -42,7 +42,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         'blocksdevices', 'blocksdigital', 'blockseegen', 'blocksidiode', 'blocksine', 'blockslew', 'blockslines',
         'blocksquare', 'blocksummer', 'blocktline', 'blocktriangle', 'blockxfer', 'blockzener', 'board', 'chip',
         'commandanalysis', 'commanddot', 'commandforbidden', 'commands', 'commandsungraded', 'copied', 'copy',
-        'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'details', 'downloadcsv',
+        'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'details', 'downloadcircuit', 'downloadcsv',
         'downloadfailed', 'downloadlog', 'downloadsvg', 'downloadvega', 'edit', 'exitfullscreen', 'fewerparts', 'formula',
         'frequency', 'from', 'fromfrequency', 'defaultvalue', 'example', 'modelparameters', 'parameter',
         'opampcustom', 'opampsupply', 'realfast', 'realrectifier', 'realschottky',
@@ -608,6 +608,8 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
             box.append(copyButton(texts.copypagecode, texts, () =>
                 `<pre class="${options.code}">${editor.text().replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre>`));
         }
+        editor.pictureButton.classList.add(...(options.readonly ? ['mt-2'] : ['ms-2', 'ml-2']));
+        box.append(editor.pictureButton);
         const full = fullScreenButton(box, editor.board, texts);
         if (options.readonly) {
             full.classList.add('mt-2');
