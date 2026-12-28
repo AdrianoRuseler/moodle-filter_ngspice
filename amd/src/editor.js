@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/devices', 'filter_ngspice/opamps',
-    'filter_ngspice/highlight', 'filter_ngspice/parameters'],
-function(S, Logic, Devices, Opamps, Highlight, Parameters) {
+    'filter_ngspice/models', 'filter_ngspice/highlight', 'filter_ngspice/parameters'],
+function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
     const GRID = 20;
     // How many boxes for extra lines there are in the page: each needs its own id.
     let areas = 0;
@@ -118,7 +118,7 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             const text = {B: part.value.slice(0, 22), K: `${values.L1}:${values.L2}`, T: `${values.Z0}\u03a9 ${values.TD}s`};
             return text[part.type];
         }
-        const real = Devices.findReal(part.type, part.value);
+        const real = Models.find(part.type, part.value);
         if (real) {
             return real.name;
         }
@@ -845,26 +845,31 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             }
         };
 
-        // The model of a transistor: each LEVEL has values of its own. A real transistor is chosen by its name; where the
+        // The model of a transistor: each LEVEL has values of its own. A real part is chosen by its name; where the
         // circuit is fixed, it can only become another real one.
         const levelField = (part) => {
             const list = Devices.levels(part.type);
-            const real = Devices.findReal(part.type, part.value);
-            if (!list.length || options.fixed && !real) {
+            const real = Models.find(part.type, part.value);
+            if (options.fixed ? !real : !list.length && !Models.list(part.type).length) {
                 return;
             }
-            const names = Devices.realParts(part.type).map((p) => [p.name, `${p.name} \u2013 ${p.about}`]);
+            const groups = {};
+            Models.list(part.type).forEach((p) => {
+                groups[p.group] = groups[p.group] || [];
+                groups[p.group].push([p.name, `${p.name} \u2013 ${p.about}`]);
+            });
             const old = S.split(part);
             const key = real ? real.name : Devices.levelKey(part.type, S.readModel(old.model) || {});
             const choices = options.fixed ? [] : list.map((l) => [l.key, l.name]);
-            if (names.length) {
-                choices.push([texts.realtransistors, names]);
+            if (!list.length && !options.fixed) {
+                choices.push(['', texts.opampcustom]);
             }
+            Object.keys(groups).forEach((g) => choices.push([texts['real' + g.toLowerCase()], groups[g]]));
             inspector.append(field(texts.modeltype, key, (k) => {
                 const level = list.find((l) => l.key === k);
-                part.value = level ? S.join(part, old.value, level.text) : k;
+                part.value = level ? S.join(part, old.value, level.text) : k || S.TYPES[part.type].value;
                 commit();
-            }, key ? choices : [['', '\u2013']].concat(choices)));
+            }, key || !list.length ? choices : [['', '\u2013']].concat(choices)));
         };
 
         // The model of an op-amp: one with values of its own, or a real one. Only real ones have supply pins, so where the circuit
@@ -1013,7 +1018,8 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
                         !(options.fixed && part.type === 'LABEL')) {
                     valueField(part);
                 }
-                const info = S.realOpamp(part) ? null : S.MODELS[part.type];
+                const circuitModel = S.realOpamp(part) || (Models.find(part.type, part.value) || {}).lines;
+                const info = circuitModel ? null : S.MODELS[part.type];
                 levelField(part);
                 if (info) {
                     const old = S.split(part);

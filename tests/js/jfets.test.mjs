@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {load, simulate} from './load.mjs';
 
 const S = load('schematic');
-const D = load('devices');
+const M = load('models');
 const near = (value, expected, part) => assert.ok(Math.abs(value - expected) <= Math.abs(expected) * part, `${value}, not ${expected}`);
 const board = (type, value, gate) => {
     const sign = type === 'NJF' ? 1 : -1;
@@ -20,15 +20,15 @@ const current = async(type, value, gate) => {
 };
 
 test('there are 21 N-channel and 8 P-channel JFETs, each once', () => {
-    const names = ['NJF', 'PJF'].map((type) => D.realParts(type).map((p) => p.name));
+    const names = ['NJF', 'PJF'].map((type) => M.list(type).map((p) => p.name));
     assert.deepEqual(names.map((n) => n.length), [21, 8]);
     assert.equal(new Set([].concat(...names)).size, 29);
-    assert.deepEqual(D.realParts('NMOS'), []);
-    assert.equal(D.findReal('PJF', 'J201'), null);
-    assert.equal(D.findReal('NJF', ' j201 ').name, 'J201');
+    assert.deepEqual(M.list('NMF'), []);
+    assert.equal(M.find('PJF', 'J201'), null);
+    assert.equal(M.find('NJF', ' j201 ').name, 'J201');
 });
 
-['NJF', 'PJF'].forEach((type) => D.realParts(type).forEach(({name, about}) => test(`${name} has the current of its text`, async() => {
+['NJF', 'PJF'].forEach((type) => M.list(type).forEach(({name, about}) => test(`${name} has the current of its text`, async() => {
     const [, idss, off] = /^IDSS (\S+) mA, VGS\(off\) (\S+) V$/.exec(about);
     near(await current(type, name, 0), idss / 1000, 0.02);
     // It is off just beyond VGS(off), and conducts just before it.
@@ -48,7 +48,7 @@ test('other values make a transistor with values of its own', async() => {
     const {model} = S.split(part);
     assert.match(model, /^VTO=-2\.342435 /);
     part.value = S.join(part, '', model.replace(/VTO=\S+/, 'VTO=-0.7'));
-    assert.equal(D.findReal(part.type, part.value), null);
+    assert.equal(M.find(part.type, part.value), null);
     near(await current('NJF', part.value, 0), 0.775e-3, 0.02);
     assert.ok(S.netlist(S.parse('part NJF J1 10 10 0 J999\n.op')).problems.some(([key]) => key === 'badmodel'));
 });

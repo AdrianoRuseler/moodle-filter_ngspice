@@ -21,7 +21,7 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['filter_ngspice/devices', 'filter_ngspice/schematic'], function(Devices, S) {
+define(['filter_ngspice/devices', 'filter_ngspice/schematic', 'filter_ngspice/models'], function(Devices, S, Models) {
     // Raise it when the tables change: browsers keep the old files.
     const VERSION = '1';
     // The tables of the transistor models, by the key of Devices.levels.
@@ -47,7 +47,7 @@ define(['filter_ngspice/devices', 'filter_ngspice/schematic'], function(Devices,
      * @returns {Object|null} {file, block, title, ptype, start}: start has the values that the board writes by itself
      */
     const find = (part) => {
-        if (S.realOpamp(part)) {
+        if (S.realOpamp(part) || (Models.find(part.type, part.value) || {}).lines) {
             // Its model is a whole circuit without values to change.
             return null;
         }
