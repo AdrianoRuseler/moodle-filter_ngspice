@@ -54,7 +54,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         'nothingtopaste', 'offset', 'ontime', 'openpin', 'optionalpins', 'outputnoise', 'outputresistance', 'partam',
         'partb', 'partc', 'partcpl', 'partcsw', 'partd', 'parte', 'partf', 'partg', 'partgnd', 'parth', 'parti',
         'partic', 'partk', 'partl', 'partlabel', 'partled', 'partltra', 'partname', 'partnjf', 'partnmf', 'partnmos',
-        'partnmos4', 'partnpn', 'partnvdmos', 'partopamp', 'partpjf', 'partpmf', 'partpmos', 'partpmos4', 'partpnp',
+        'partnmos4', 'partnpn', 'partnvdmos', 'parttimer', 'partopamp', 'partpjf', 'partpmf', 'partpmos', 'partpmos4', 'partpnp',
         'partpvdmos', 'partr', 'parts', 'partsw', 'partt', 'parttxl', 'parturc', 'partv', 'partxs', 'partzener',
         'paste', 'pasteskipped', 'period', 'pins', 'plotfailed', 'realpart', 'redo', 'reset', 'rotate', 'run',
         'running', 'secondharmonic', 'select', 'selectedcount', 'sensitivity', 'shape', 'showlog', 'showpoints',

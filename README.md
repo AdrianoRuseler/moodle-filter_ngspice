@@ -83,6 +83,8 @@ A teacher is anyone with the capability moodle/course:viewhiddenactivities.
 transformers, transmission lines and 68 XSPICE blocks. "Model" of a transistor chooses its LEVEL, such as BSIM4 or VBIC. Parts of
 ngspice that read files are not there.
 
+The 555 timer (UA555) has its eight pins. RESET, VCC, GND, TRIG and THRES must be connected.
+
 The op-amp has a "Model" menu: "Custom" with values of its own (gain, GBW, SR...), or the models of LM324, LM358, TL072, TL082 and
 OPA171 from their manufacturers. These have pins for the supply. Their texts are in `amd/src/opamps.js` with the notices of the
 manufacturers, whose terms apply to them, not the licence of this plugin.

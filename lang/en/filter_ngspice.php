@@ -232,6 +232,7 @@ $string['partr'] = 'Resistor';
 $string['parts'] = 'Parts';
 $string['partsw'] = 'Voltage-controlled switch';
 $string['partt'] = 'Transmission line, lossless';
+$string['parttimer'] = '555 timer';
 $string['parttxl'] = 'Transmission line with losses (TXL)';
 $string['parturc'] = 'Distributed RC line (URC)';
 $string['partv'] = 'Voltage source';
