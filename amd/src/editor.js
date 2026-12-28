@@ -20,9 +20,9 @@
  * @copyright  2026 Adriano Ruseler
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/devices', 'filter_ngspice/highlight',
-    'filter_ngspice/parameters'],
-function(S, Logic, Devices, Highlight, Parameters) {
+define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/devices', 'filter_ngspice/opamps',
+    'filter_ngspice/highlight', 'filter_ngspice/parameters'],
+function(S, Logic, Devices, Opamps, Highlight, Parameters) {
     const GRID = 20;
     // How many boxes for extra lines there are in the page: each needs its own id.
     let areas = 0;
@@ -379,6 +379,19 @@ function(S, Logic, Devices, Highlight, Parameters) {
             const [cx, cy] = [part.x * GRID, part.y * GRID];
             if (part.type === 'LABEL') {
                 write(cx + 7, cy - 8, part.value, 'start');
+            } else if (S.realOpamp(part)) {
+                const lying = part.turn % 2 === 0;
+                // The texts stand beside the tip, where nothing else is.
+                const [tipX, tipY] = S.pinsOf(part)[2];
+                const [side, high] = [tipX < part.x ? -1 : 1, tipY < part.y];
+                const lines = lying ? [-17, 27] : [high ? -32 : 26, high ? -18 : 40];
+                [part.name, S.realOpamp(part).name].forEach((text, i) =>
+                    write(cx + side * (lying ? 22 : 17), cy + lines[i], text, side < 0 ? 'end' : 'start'));
+                S.pinsOf(part).slice(3).forEach(([x, y], i) => {
+                    const place = lying ? {x: cx - 5, y: y * GRID + (y * GRID > cy ? -4 : 11), 'text-anchor': 'end'} :
+                        {x: (x * GRID * 4 + cx) / 5, y: cy - 5, 'text-anchor': 'middle'};
+                    outer.append(svgEl('text', Object.assign(place, {'font-size': 9, fill: colour}), i ? 'V\u2212' : 'V+'));
+                });
             } else if (part.type === 'OPAMP') {
                 write(cx, cy + 40, part.name, 'middle');
             } else if (S.boxed(part)) {
@@ -795,6 +808,25 @@ function(S, Logic, Devices, Highlight, Parameters) {
             }, key ? choices : [['', '\u2013']].concat(choices)));
         };
 
+        // The model of an op-amp: one with values of its own, or a real one. Only real ones have supply pins, so where the circuit
+        // is fixed, a real one can only become another real one.
+        const opampField = (part) => {
+            const real = S.realOpamp(part);
+            if (options.fixed && !real) {
+                return;
+            }
+            const choices = Opamps.NAMES.map((name) => [name, `${name} \u2013 ${Opamps.find(name).about}`]);
+            inspector.append(field(texts.modeltype, real ? real.name : '', (name) => {
+                const next = Object.assign({}, part, {value: name || S.TYPES.OPAMP.value});
+                keepInside(next);
+                S.change(circuit, part, {value: next.value, x: next.x, y: next.y});
+                commit();
+            }, options.fixed ? choices : [['', texts.opampcustom]].concat(choices)));
+            if (real) {
+                inspector.append(el('span', 'small text-muted align-self-end', texts.opampsupply));
+            }
+        };
+
         // The value of a part that is a single number or name.
         const valueField = (part) => {
             const title = {LABEL: texts.nodename, NPN: texts.gain, PNP: texts.gain, OPAMP: texts.supply,
@@ -902,11 +934,16 @@ function(S, Logic, Devices, Highlight, Parameters) {
                     pairFields(part, Object.assign({}, start, own), start, own, (next) => {
                         part.value = Devices.writePairs(next);
                     });
+                } else if (part.type === 'OPAMP') {
+                    opampField(part);
+                    if (!S.realOpamp(part)) {
+                        valueField(part);
+                    }
                 } else if (S.TYPES[part.type].value && !S.onlyModel(part.type) && !hasOwnGain(part) &&
                         !(options.fixed && part.type === 'LABEL')) {
                     valueField(part);
                 }
-                const info = S.MODELS[part.type];
+                const info = S.realOpamp(part) ? null : S.MODELS[part.type];
                 levelField(part);
                 if (info) {
                     const old = S.split(part);

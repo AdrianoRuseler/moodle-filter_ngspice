@@ -29,6 +29,7 @@ Feature: Simulate circuits in a page
       | page     | Noise   | C1     | 1             | <pre class="ngspice-netlist">RC<br>V1 in 0 DC 0 AC 1<br>R1 in out 10k<br>C1 out 0 1n<br>.noise v(out) V1 dec 20 1 10meg<br>.end</pre>                                                                                                           |
       | page     | Block   | C1     | 1             | <pre class="ngspice-draw">part V V1 12 12 0 1.5<br>part GND - 12 14 0<br>part XS A1 20 10 0 gain gain=4<br>part LABEL - 23 10 0 out<br>part R R1 28 12 1 1k<br>wire 12 10 17 10 h<br>wire 23 10 28 10 h<br>wire 28 14 12 14 h<br>.op</pre>      |
       | page     | Table   | C1     | 1             | <pre class="ngspice-draw">part R R1 20 11 0 1k<br>.op</pre>                                                                                                                                                                                     |
+      | page     | Opamp   | C1     | 1             | <pre class="ngspice-draw">part OPAMP XU1 20 11 0 15<br>.op</pre>                                                                                                                                                                                |
 
   Scenario: A student simulates digital chips
     Given the following "activities" exist:
@@ -200,3 +201,14 @@ Feature: Simulate circuits in a page
       | NARROW (DW)    | Narrowing due to side etching, on each side    | 1e-7    |
     And I press "Model parameters"
     And I should not see "Sheet resistance"
+
+  Scenario: An op-amp has its own values or a real model
+    Given I am on the "Opamp" "page activity" page logged in as student1
+    And I press "Fit circuit"
+    And I click on "//div[contains(@class, 'filter-ngspice-draw')]//*[name()='svg' and @role='application']" "xpath_element"
+    And the field "Output limit (V)" matches value "15"
+    When I set the field "Model" to "TL072 – 3 MHz, 13 V/µs"
+    Then I should see "V+ and V− need a supply"
+    And "Output limit (V)" "field" should not exist
+    And I set the field "Model" to "Custom (own values)"
+    And the field "Output limit (V)" matches value "15"

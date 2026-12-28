@@ -83,6 +83,10 @@ A teacher is anyone with the capability moodle/course:viewhiddenactivities.
 transformers, transmission lines and 68 XSPICE blocks. "Model" of a transistor chooses its LEVEL, such as BSIM4 or VBIC. Parts of
 ngspice that read files are not there.
 
+The op-amp has a "Model" menu: "Custom" with values of its own (gain, GBW, SR...), or the models of LM324, LM358, TL072, TL082 and
+OPA171 from their manufacturers. These have pins for the supply. Their texts are in `amd/src/opamps.js` with the notices of the
+manufacturers, whose terms apply to them, not the licence of this plugin.
+
 The ⓘ button beside "Model values" shows a table with all parameters of that model: name, meaning, unit, default and an example.
 Names, defaults and the texts of the large models (BSIM, HiSIM, VBIC, HICUM...) come from ngspice itself, in English; the others are
 also in Portuguese. `tools/ngspice-wasm/parameters.mjs` writes these tables. A resistor, capacitor or inductor without a value takes

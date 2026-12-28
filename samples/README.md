@@ -37,6 +37,7 @@ Use one analysis in each circuit. With several, only the last result is shown.
 |---|---|
 | [transistors](parts/transistors.md) | JFET, MESFET, MOSFET with substrate, power MOSFET, and the models BSIM, HiSIM, VBIC, HICUM |
 | [switches-and-sources](parts/switches-and-sources.md) | switches, controlled sources, sources with a formula |
+| [op-amps](parts/op-amps.md) | custom op-amp, LM324, LM358, TL072, TL082, OPA171 |
 | [transformers-and-lines](parts/transformers-and-lines.md) | transformer, transmission lines |
 | [xspice-blocks](parts/xspice-blocks.md) | 68 analog and digital blocks |
 
