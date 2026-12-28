@@ -31,6 +31,7 @@ Feature: Simulate circuits in a page
       | page     | Table   | C1     | 1             | <pre class="ngspice-draw">part R R1 20 11 0 1k<br>.op</pre>                                                                                                                                                                                     |
       | page     | Opamp   | C1     | 1             | <pre class="ngspice-draw">part OPAMP XU1 20 11 0 15<br>.op</pre>                                                                                                                                                                                |
       | page     | Timer   | C1     | 1             | <pre class="ngspice-draw">part TIMER XT1 20 11 0 UA555<br>.op</pre>                                                                                                                                                                             |
+      | page     | Pwm     | C1     | 1             | <pre class="ngspice-draw">part PWM XP1 20 11 0 TL494<br>.op</pre>                                                                                                                                                                               |
 
   Scenario: A student simulates digital chips
     Given the following "activities" exist:
@@ -222,3 +223,12 @@ Feature: Simulate circuits in a page
     Then I should see "1 GND · 2 TRIG · 3 OUT"
     And I press "Run simulation"
     And I should see "XT1 has a pin that is not connected."
+
+  Scenario: A PWM controller can be a TL494 or an SG3525A
+    Given I am on the "Pwm" "page activity" page logged in as student1
+    And "PWM controller" "button" should exist
+    And I press "Fit circuit"
+    When I click on "//div[contains(@class, 'filter-ngspice-draw')]//*[name()='svg' and @role='application']" "xpath_element"
+    Then I should see "3 FB · 4 DTC"
+    And I set the field "Model" to "SG3525A"
+    And I should see "3 SYNC · 4 OSC"

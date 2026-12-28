@@ -33,7 +33,7 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
     const INK = '#1f2937';
     const PICK = '#0f6cbf';
     const PALETTE = ['R', 'C', 'L', 'V', 'I', 'GND', 'LABEL', 'AM', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP',
-        'TIMER', 'IC'];
+        'TIMER', 'PWM', 'IC'];
     // The button "More parts" shows these.
     const MORE = [['NMOS4', 'PMOS4', 'NVDMOS', 'PVDMOS', 'NJF', 'PJF', 'NMF', 'PMF'], ['SW', 'CSW', 'E', 'G', 'F', 'H', 'B'],
         ['K', 'T', 'LTRA', 'TXL', 'CPL', 'URC'], ['XS']];
@@ -371,7 +371,7 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             const [cx, cy] = [part.x * GRID, part.y * GRID];
             const put = (x, y, anchor, size, text) => outer.append(svgEl('text', {x, y, 'text-anchor': anchor, 'font-size': size,
                 fill: colour}, text));
-            const {pins, timer} = S.boxed(part);
+            const {pins, whole} = S.boxed(part);
             S.pinsOf(part).forEach(([px, py], i) => {
                 const [x, y] = [px * GRID, py * GRID];
                 const [right, down] = [Math.sign(x - cx), Math.sign(y - cy)];
@@ -384,7 +384,30 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
                 }
             });
             put(cx + 4, cy - 14, 'middle', 12, part.name);
-            put(cx + 4, cy + 22, 'middle', 12, timer);
+            put(cx + 4, cy + 22, 'middle', 12, whole);
+        };
+
+        // The same for a PWM controller, whose pins are so close that the names of a turned one have to stand.
+        const drawController = (part, outer, colour) => {
+            const [cx, cy] = [part.x * GRID, part.y * GRID];
+            const {pins, whole} = S.boxed(part);
+            const standing = part.turn % 2 === 1;
+            const put = (x, y, anchor, text) => outer.append(svgEl('text', {'text-anchor': anchor, 'font-size': 9, fill: colour,
+                transform: `translate(${x} ${y})${standing ? ' rotate(-90)' : ''}`}, text));
+            S.pinsOf(part).forEach(([px, py], i) => {
+                const [x, y] = [px * GRID, py * GRID];
+                if (standing) {
+                    const up = py < part.y;
+                    put(x + 3, cy + (up ? -76 : 76), up ? 'end' : 'start', pins[i].name);
+                    put(x - 3, cy + (up ? -90 : 90), 'middle', pins[i].number);
+                } else {
+                    const left = px < part.x;
+                    put(cx + (left ? -76 : 76), y + 3, left ? 'start' : 'end', pins[i].name);
+                    put(cx + (left ? -90 : 90), y - 3, 'middle', pins[i].number);
+                }
+            });
+            [[-14, part.name], [6, whole]].forEach(([down, text]) =>
+                outer.append(svgEl('text', {x: cx, y: cy + down, 'text-anchor': 'middle', 'font-size': 12, fill: colour}, text)));
         };
 
         // eslint-disable-next-line complexity
@@ -415,6 +438,8 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
                 });
             } else if (part.type === 'OPAMP') {
                 write(cx, cy + 40, part.name, 'middle');
+            } else if (part.type === 'PWM' && S.boxed(part)) {
+                drawController(part, outer, colour);
             } else if (part.type === 'TIMER' && S.boxed(part)) {
                 drawTimer(part, outer, colour);
             } else if (S.boxed(part)) {
@@ -516,7 +541,7 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             }
             if (ghost && S.TYPES[tool]) {
                 layer.append(drawPart(Object.assign({type: tool, name: '', turn: 0, mirror: false,
-                    value: ['IC', 'XS', 'TIMER'].includes(tool) ? S.TYPES[tool].value : ''}, ghost), true));
+                    value: ['IC', 'XS', 'TIMER', 'PWM'].includes(tool) ? S.TYPES[tool].value : ''}, ghost), true));
             }
             if (marquee) {
                 const [p, q] = [marquee.from, marquee.to];
@@ -957,7 +982,14 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
                     pairFields(part, Object.assign({}, start, own), start, own, (next) => {
                         part.value = Devices.writePairs(next);
                     });
-                } else if (part.type === 'TIMER') {
+                } else if (part.type === 'TIMER' || part.type === 'PWM') {
+                    // The two controllers have other functions at most pins, so a fixed circuit keeps its own.
+                    if (part.type === 'PWM' && !options.fixed) {
+                        inspector.append(field(texts.modeltype, part.value, (v) => {
+                            part.value = v;
+                            commit();
+                        }, Opamps.CONTROLLERS.map((name) => [name, name])));
+                    }
                     const sorted = (S.boxed(part) || {pins: []}).pins.slice().sort((a, b) => a.number - b.number);
                     inspector.append(el('span', 'small text-muted align-self-end', `${texts.pins}: ` +
                         sorted.map((p) => `${p.number} ${p.name}`).join(' \u00b7 ')));

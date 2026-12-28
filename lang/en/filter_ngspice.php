@@ -228,6 +228,7 @@ $string['partpmos'] = 'PMOS transistor';
 $string['partpmos4'] = 'PMOS transistor with substrate';
 $string['partpnp'] = 'PNP transistor';
 $string['partpvdmos'] = 'P-channel power MOSFET (VDMOS)';
+$string['partpwm'] = 'PWM controller';
 $string['partr'] = 'Resistor';
 $string['parts'] = 'Parts';
 $string['partsw'] = 'Voltage-controlled switch';
