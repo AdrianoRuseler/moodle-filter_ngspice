@@ -247,6 +247,7 @@ $string['plotfailed'] = 'Not plotted: %. Check the names of the nodes and source
 $string['pluginname'] = 'ngspice circuits';
 $string['privacy:metadata'] = 'The ngspice filter stores no personal data on the server. Circuits run in the browser, and a copy of a student\'s own drawing is kept in that browser.';
 $string['realpart'] = 'Real part';
+$string['realtransistors'] = 'Real transistors';
 $string['redo'] = 'Redo';
 $string['reset'] = 'Reset';
 $string['rotate'] = 'Rotate';

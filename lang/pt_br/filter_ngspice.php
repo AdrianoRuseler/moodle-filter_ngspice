@@ -247,6 +247,7 @@ $string['plotfailed'] = 'Gráfico não gerado: %. Confira os nomes dos nós e da
 $string['pluginname'] = 'Circuitos ngspice';
 $string['privacy:metadata'] = 'O filtro ngspice não armazena dados pessoais no servidor. Os circuitos são simulados no navegador, e uma cópia do desenho do estudante fica guardada nesse navegador.';
 $string['realpart'] = 'Parte real';
+$string['realtransistors'] = 'Transistores reais';
 $string['redo'] = 'Refazer';
 $string['reset'] = 'Restaurar';
 $string['rotate'] = 'Girar';

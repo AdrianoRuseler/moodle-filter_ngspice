@@ -83,6 +83,10 @@ A teacher is anyone with the capability moodle/course:viewhiddenactivities.
 transformers, transmission lines and 68 XSPICE blocks. "Model" of a transistor chooses its LEVEL, such as BSIM4 or VBIC. Parts of
 ngspice that read files are not there.
 
+The "Model" menu of a JFET also has 29 real transistors, such as J201, 2N3819 and J175. "Model values" shows their values; a change
+makes a transistor with values of its own. They come from JFET.LIB of Spectrum Software, which has one model for each manufacturing
+process: see `samples/parts/jfets.md`.
+
 The 555 timer (UA555) has its eight pins. RESET, VCC, GND, TRIG and THRES must be connected.
 
 The PWM controller is a TL494 or an SG3525A with its 16 pins, whose numbers are those of the chip.
