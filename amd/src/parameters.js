@@ -47,6 +47,10 @@ define(['filter_ngspice/devices', 'filter_ngspice/schematic'], function(Devices,
      * @returns {Object|null} {file, block, title, ptype, start}: start has the values that the board writes by itself
      */
     const find = (part) => {
+        if (S.realOpamp(part)) {
+            // Its model is a whole circuit without values to change.
+            return null;
+        }
         if (part.type === 'XS') {
             const found = S.boxed(part);
             return found && {file: 'blocks', block: found.block.name, title: found.block.name, ptype: false,

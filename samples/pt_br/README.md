@@ -37,6 +37,7 @@ Use uma só análise em cada circuito. Com várias, só o último resultado apar
 |---|---|
 | [Transistores](parts/transistors.md) | JFET, MESFET, MOSFET com substrato, MOSFET de potência, e os modelos BSIM, HiSIM, VBIC, HICUM |
 | [Chaves e fontes](parts/switches-and-sources.md) | chaves, fontes controladas, fontes com fórmula |
+| [Amplificadores operacionais](parts/op-amps.md) | personalizado, LM324, LM358, TL072, TL082, OPA171 |
 | [Transformadores e linhas](parts/transformers-and-lines.md) | transformador, linhas de transmissão |
 | [Blocos XSPICE](parts/xspice-blocks.md) | 68 blocos analógicos e digitais |
 
