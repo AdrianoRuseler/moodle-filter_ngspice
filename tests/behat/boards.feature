@@ -33,6 +33,7 @@ Feature: Simulate circuits in a page
       | page     | Timer   | C1     | 1             | <pre class="ngspice-draw">part TIMER XT1 20 11 0 UA555<br>.op</pre>                                                                                                                                                                             |
       | page     | Pwm     | C1     | 1             | <pre class="ngspice-draw">part PWM XP1 20 11 0 TL494<br>.op</pre>                                                                                                                                                                               |
       | page     | Jfet    | C1     | 1             | <pre class="ngspice-draw">part NJF J1 20 11 0 VTO=-2 BETA=1m<br>.op</pre>                                                                                                                                                                       |
+      | page     | Diode   | C1     | 1             | <pre class="ngspice-draw">part D D1 20 11 0<br>.op</pre>                                                                                                                                                                                        |
 
   Scenario: A student simulates digital chips
     Given the following "activities" exist:
@@ -244,3 +245,15 @@ Feature: Simulate circuits in a page
     And I set the field "Model values" to "VTO=-0.7 BETA=3m"
     And the field "Model" matches value "LEVEL 1 – Shichman-Hodges"
     And "//*[name()='text' and text()='J201']" "xpath_element" should not exist
+
+  Scenario: A diode can be a real part
+    Given I am on the "Diode" "page activity" page logged in as student1
+    And I press "Fit circuit"
+    And I click on "//div[contains(@class, 'filter-ngspice-draw')]//*[name()='svg' and @role='application']" "xpath_element"
+    And the field "Model" matches value "Custom (own values)"
+    When I set the field "Model" to "1N4007 – 1 kV, 1 A"
+    Then "//*[name()='text' and text()='1N4007']" "xpath_element" should exist
+    And I set the field "Model" to "3.0SMCJ22A – VBR 25.3 V"
+    And "Model values" "field" should not exist
+    And I set the field "Model" to "Custom (own values)"
+    And "Model values" "field" should exist

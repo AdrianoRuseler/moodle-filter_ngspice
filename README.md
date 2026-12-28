@@ -87,6 +87,10 @@ The "Model" menu of a JFET also has 29 real transistors, such as J201, 2N3819 an
 makes a transistor with values of its own. They come from JFET.LIB of Spectrum Software, which has one model for each manufacturing
 process: see `samples/parts/jfets.md`.
 
+A diode, NPN, PNP or NMOS has real parts in its "Model" menu too, 95 of them, such as 1N4007, 1N5819, BC847B and 2N7002: see
+`samples/parts/diodes-and-transistors.md`. They are models of Diodes Incorporated. Their texts are in `amd/src/models.js` with the
+notices of the manufacturer, whose terms apply to them, not the licence of this plugin.
+
 The 555 timer (UA555) has its eight pins. RESET, VCC, GND, TRIG and THRES must be connected.
 
 The PWM controller is a TL494 or an SG3525A with its 16 pins, whose numbers are those of the chip.

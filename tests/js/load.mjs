@@ -10,7 +10,7 @@ export const load = (name) => {
     const source = readFileSync(new URL(`../../amd/src/${name}.js`, import.meta.url), 'utf8');
     new Function('define', source)((needs, make) => {
         // Of the modules that others need, only these work without a page.
-        modules[name] = make(...needs.map((need) => (/\/(logic|devices|opamps|schematic)$/.test(need) ? load(need.split('/')[1]) : null)));
+        modules[name] = make(...needs.map((need) => (/\/(logic|devices|opamps|models|schematic)$/.test(need) ? load(need.split('/')[1]) : null)));
     });
     return modules[name];
 };
