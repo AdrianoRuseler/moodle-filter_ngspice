@@ -51,6 +51,8 @@ shows an empty board; the plugin writes the netlist. To give students a starting
 for a Moodle page", and paste that code into the HTML source of a page. Only people who can edit activities
 (moodle/course:manageactivities) see that button.
 
+"Download circuit (SVG)" saves the drawing as a picture for a report: only the circuit, as large as it is, on white.
+
 "Help" under the board shows how to draw and which keys there are.
 
 Drag over an area, or use Shift+click, to select several parts. Ctrl+C, Ctrl+X and Ctrl+V work between boards and pages,

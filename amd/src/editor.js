@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['filter_ngspice/schematic', 'filter_ngspice/logic', 'filter_ngspice/devices', 'filter_ngspice/opamps',
-    'filter_ngspice/models', 'filter_ngspice/highlight', 'filter_ngspice/parameters'],
-function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
+    'filter_ngspice/models', 'filter_ngspice/highlight', 'filter_ngspice/parameters', 'filter_ngspice/csv'],
+function(S, Logic, Devices, Opamps, Models, Highlight, Parameters, Csv) {
     const GRID = 20;
     // How many boxes for extra lines there are in the page: each needs its own id.
     let areas = 0;
@@ -415,8 +415,8 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
         };
 
         // eslint-disable-next-line complexity
-        const drawPart = (part, faint) => {
-            const colour = selected.parts.includes(part) ? PICK : INK;
+        const drawPart = (part, faint, plain) => {
+            const colour = selected.parts.includes(part) && !plain ? PICK : INK;
             const outer = svgEl('g', {opacity: faint ? 0.4 : 1, 'data-part': part.name});
             const g = symbol(part, colour);
             g.setAttribute('transform', `translate(${part.x * GRID} ${part.y * GRID}) rotate(${part.turn * 90})` +
@@ -501,10 +501,10 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
                 'stroke-dasharray': dash || 'none'});
         };
 
-        const render = () => {
-            layer.replaceChildren();
-            circuit.wires.forEach((w) => layer.append(drawWire(w, selected.wires.includes(w) ? PICK : INK)));
-            circuit.parts.forEach((p) => layer.append(drawPart(p)));
+        // Draws the circuit. plain: without what helps only while drawing, for a picture.
+        const paint = (target, plain) => {
+            circuit.wires.forEach((w) => target.append(drawWire(w, selected.wires.includes(w) && !plain ? PICK : INK)));
+            circuit.parts.forEach((p) => target.append(drawPart(p, false, plain)));
             // Dots where three or more ends meet, small circles on open pins.
             const ends = {};
             const add = (p, pin) => {
@@ -518,9 +518,9 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
             Object.keys(ends).forEach((k) => {
                 const {p, n} = ends[k];
                 if (n > 2) {
-                    layer.append(svgEl('circle', {cx: p[0] * GRID, cy: p[1] * GRID, r: 4, fill: INK}));
-                } else if (n === 1) {
-                    layer.append(svgEl('circle', {cx: p[0] * GRID, cy: p[1] * GRID, r: 4, fill: '#fff', stroke: '#c2410c',
+                    target.append(svgEl('circle', {cx: p[0] * GRID, cy: p[1] * GRID, r: 4, fill: INK}));
+                } else if (n === 1 && !plain) {
+                    target.append(svgEl('circle', {cx: p[0] * GRID, cy: p[1] * GRID, r: 4, fill: '#fff', stroke: '#c2410c',
                         'stroke-width': 1.5}));
                 }
             });
@@ -536,10 +536,48 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
                 const [p, q] = S.wirePath(w);
                 const upright = p[0] === q[0];
                 const [x, y] = [(p[0] + q[0]) / 2 * GRID, (p[1] + q[1]) / 2 * GRID];
-                layer.append(svgEl('text', {x: x + (upright ? 5 : 0), y: y - (upright ? 0 : 5),
+                target.append(svgEl('text', {x: x + (upright ? 5 : 0), y: y - (upright ? 0 : 5),
                     'text-anchor': upright ? 'start' : 'middle', fill: '#7e22ce', 'font-size': 11,
                     stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke'}, name));
             });
+        };
+
+        // The circuit as the text of an SVG file, as large as the circuit.
+        const picture = () => {
+            const drawing = svgEl('g', {});
+            paint(drawing, true);
+            const file = svgEl('svg', {xmlns: NS, 'font-family': 'Arial, Helvetica, sans-serif', 'font-size': 12});
+            file.append(drawing);
+            drawing.querySelectorAll('[data-part]').forEach((g) => g.removeAttribute('data-part'));
+            drawing.querySelectorAll('text').forEach((text) => {
+                if (!text.textContent) {
+                    text.remove();
+                } else if (text.hasAttribute('paint-order')) {
+                    // Some programs do not know paint-order and would put the white edge over the letters. So it is a text below.
+                    const edge = text.cloneNode(true);
+                    edge.removeAttribute('paint-order');
+                    edge.setAttribute('fill', '#fff');
+                    text.before(edge);
+                    ['paint-order', 'stroke', 'stroke-width'].forEach((name) => text.removeAttribute(name));
+                }
+            });
+            // Only a picture in the page can be measured.
+            file.setAttribute('style', 'position:absolute;visibility:hidden');
+            document.body.append(file);
+            const box = drawing.getBBox();
+            file.remove();
+            file.removeAttribute('style');
+            const space = GRID / 2;
+            const [x, y] = [Math.floor(box.x - space), Math.floor(box.y - space)];
+            const [width, height] = [Math.ceil(box.x + box.width + space) - x, Math.ceil(box.y + box.height + space) - y];
+            Object.entries({viewBox: `${x} ${y} ${width} ${height}`, width, height}).forEach(([k, v]) => file.setAttribute(k, v));
+            file.prepend(svgEl('rect', {x, y, width, height, fill: '#fff'}));
+            return new XMLSerializer().serializeToString(file);
+        };
+
+        const render = () => {
+            layer.replaceChildren();
+            paint(layer);
             if (draft && !S.same(draft.a, draft.b)) {
                 layer.append(drawWire(S.chooseCorner(circuit, {a: draft.a, b: draft.b}), PICK, '5 4'));
             }
@@ -553,6 +591,7 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
                     width: Math.abs(p[0] - q[0]) * GRID, height: Math.abs(p[1] - q[1]) * GRID, fill: PICK, 'fill-opacity': 0.1,
                     stroke: PICK, 'stroke-dasharray': '4 3'}));
             }
+            pictureButton.disabled = !circuit.parts.length && !circuit.wires.length;
             rotateButton.disabled = mirrorButton.disabled = !selected.parts.length;
             copyButton.disabled = !count();
             deleteButton.disabled = cutButton.disabled = !selected.wires.length && selected.parts.every(isGiven);
@@ -1665,6 +1704,7 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
         const mirrorButton = button(texts.mirror, mirror);
         const deleteButton = button(texts.delete, remove, 'btn btn-outline-danger btn-sm');
         const cutButton = button(texts.cut, cut);
+        const pictureButton = button(texts.downloadcircuit, () => Csv.download(picture(), 'ngspice-circuit.svg', 'image/svg+xml'));
         const copyButton = button(texts.copy, copy);
         const pasteButton = button(texts.paste, paste);
         const editRow = el('div', 'd-flex flex-wrap');
@@ -1745,6 +1785,7 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters) {
             root,
             palette,
             board: svg,
+            pictureButton,
             circuit: () => circuit,
             commandProblems,
             text: () => history[at],
