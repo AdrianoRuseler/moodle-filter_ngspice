@@ -118,6 +118,10 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             const text = {B: part.value.slice(0, 22), K: `${values.L1}:${values.L2}`, T: `${values.Z0}\u03a9 ${values.TD}s`};
             return text[part.type];
         }
+        const real = Devices.findReal(part.type, part.value);
+        if (real) {
+            return real.name;
+        }
         const unit = {R: '\u03a9', C: 'F', L: 'H', ZENER: 'V'}[part.type] || '';
         return unit ? S.cleanNumber(S.split(part).value).replace('meg', 'M') + unit : '';
     };
@@ -841,17 +845,24 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             }
         };
 
-        // The model of a transistor: each LEVEL has values of its own.
+        // The model of a transistor: each LEVEL has values of its own. A real transistor is chosen by its name; where the
+        // circuit is fixed, it can only become another real one.
         const levelField = (part) => {
             const list = Devices.levels(part.type);
-            if (!list.length || options.fixed) {
+            const real = Devices.findReal(part.type, part.value);
+            if (!list.length || options.fixed && !real) {
                 return;
             }
+            const names = Devices.realParts(part.type).map((p) => [p.name, `${p.name} \u2013 ${p.about}`]);
             const old = S.split(part);
-            const key = Devices.levelKey(part.type, S.readModel(old.model) || {});
-            const choices = list.map((l) => [l.key, l.name]);
+            const key = real ? real.name : Devices.levelKey(part.type, S.readModel(old.model) || {});
+            const choices = options.fixed ? [] : list.map((l) => [l.key, l.name]);
+            if (names.length) {
+                choices.push([texts.realtransistors, names]);
+            }
             inspector.append(field(texts.modeltype, key, (k) => {
-                part.value = S.join(part, old.value, list.find((l) => l.key === k).text);
+                const level = list.find((l) => l.key === k);
+                part.value = level ? S.join(part, old.value, level.text) : k;
                 commit();
             }, key ? choices : [['', '\u2013']].concat(choices)));
         };

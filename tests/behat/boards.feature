@@ -32,6 +32,7 @@ Feature: Simulate circuits in a page
       | page     | Opamp   | C1     | 1             | <pre class="ngspice-draw">part OPAMP XU1 20 11 0 15<br>.op</pre>                                                                                                                                                                                |
       | page     | Timer   | C1     | 1             | <pre class="ngspice-draw">part TIMER XT1 20 11 0 UA555<br>.op</pre>                                                                                                                                                                             |
       | page     | Pwm     | C1     | 1             | <pre class="ngspice-draw">part PWM XP1 20 11 0 TL494<br>.op</pre>                                                                                                                                                                               |
+      | page     | Jfet    | C1     | 1             | <pre class="ngspice-draw">part NJF J1 20 11 0 VTO=-2 BETA=1m<br>.op</pre>                                                                                                                                                                       |
 
   Scenario: A student simulates digital chips
     Given the following "activities" exist:
@@ -232,3 +233,14 @@ Feature: Simulate circuits in a page
     Then I should see "3 FB · 4 DTC"
     And I set the field "Model" to "SG3525A"
     And I should see "3 SYNC · 4 OSC"
+
+  Scenario: A JFET can be a real transistor
+    Given I am on the "Jfet" "page activity" page logged in as student1
+    And I press "Fit circuit"
+    And I click on "//div[contains(@class, 'filter-ngspice-draw')]//*[name()='svg' and @role='application']" "xpath_element"
+    And the field "Model values" matches value "VTO=-2 BETA=1m"
+    When I set the field "Model" to "J201 – IDSS 4.3 mA, VGS(off) −2.3 V"
+    Then "//*[name()='text' and text()='J201']" "xpath_element" should exist
+    And I set the field "Model values" to "VTO=-0.7 BETA=3m"
+    And the field "Model" matches value "LEVEL 1 – Shichman-Hodges"
+    And "//*[name()='text' and text()='J201']" "xpath_element" should not exist

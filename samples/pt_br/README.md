@@ -38,6 +38,7 @@ Use uma só análise em cada circuito. Com várias, só o último resultado apar
 | [Transistores](parts/transistors.md) | JFET, MESFET, MOSFET com substrato, MOSFET de potência, e os modelos BSIM, HiSIM, VBIC, HICUM |
 | [Chaves e fontes](parts/switches-and-sources.md) | chaves, fontes controladas, fontes com fórmula |
 | [Amplificadores operacionais](parts/op-amps.md) | personalizado, LM324, LM358, TL072, TL082, OPA171 |
+| [JFETs](parts/jfets.md) | 29 JFETs com nome comercial: curvas, amplificador, chave, corrente constante |
 | [Controladores PWM](parts/pwm-controllers.md) | TL494 e SG3525A: saídas, conversor de 12 V para 5 V, velocidade de motor |
 | [Temporizador 555](parts/timer-555.md) | oscilador, um pulso, LED piscando, modulação por largura de pulso, Schmitt trigger |
 | [Transformadores e linhas](parts/transformers-and-lines.md) | transformador, linhas de transmissão |
