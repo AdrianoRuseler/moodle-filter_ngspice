@@ -33,7 +33,7 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
     const INK = '#1f2937';
     const PICK = '#0f6cbf';
     const PALETTE = ['R', 'C', 'L', 'V', 'I', 'GND', 'LABEL', 'AM', 'D', 'LED', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP',
-        'IC'];
+        'TIMER', 'IC'];
     // The button "More parts" shows these.
     const MORE = [['NMOS4', 'PMOS4', 'NVDMOS', 'PVDMOS', 'NJF', 'PJF', 'NMF', 'PMF'], ['SW', 'CSW', 'E', 'G', 'F', 'H', 'B'],
         ['K', 'T', 'LTRA', 'TXL', 'CPL', 'URC'], ['XS']];
@@ -366,6 +366,27 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             });
         };
 
+        // The names of the pins of a timer inside its box, their numbers outside, and its own name in the middle.
+        const drawTimer = (part, outer, colour) => {
+            const [cx, cy] = [part.x * GRID, part.y * GRID];
+            const put = (x, y, anchor, size, text) => outer.append(svgEl('text', {x, y, 'text-anchor': anchor, 'font-size': size,
+                fill: colour}, text));
+            const {pins, timer} = S.boxed(part);
+            S.pinsOf(part).forEach(([px, py], i) => {
+                const [x, y] = [px * GRID, py * GRID];
+                const [right, down] = [Math.sign(x - cx), Math.sign(y - cy)];
+                if (Math.abs(px - part.x) === 4) {
+                    put(cx + right * 56, y + 3, right < 0 ? 'start' : 'end', 9, pins[i].name);
+                    put(cx + right * 66, y - 4, 'middle', 9, pins[i].number);
+                } else {
+                    put(x, cy + (down < 0 ? -48 : 55), 'middle', 9, pins[i].name);
+                    put(x + 4, cy + (down < 0 ? -65 : 72), 'start', 9, pins[i].number);
+                }
+            });
+            put(cx + 4, cy - 14, 'middle', 12, part.name);
+            put(cx + 4, cy + 22, 'middle', 12, timer);
+        };
+
         // eslint-disable-next-line complexity
         const drawPart = (part, faint) => {
             const colour = selected.parts.includes(part) ? PICK : INK;
@@ -394,6 +415,8 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
                 });
             } else if (part.type === 'OPAMP') {
                 write(cx, cy + 40, part.name, 'middle');
+            } else if (part.type === 'TIMER' && S.boxed(part)) {
+                drawTimer(part, outer, colour);
             } else if (S.boxed(part)) {
                 if (part.type === 'IC') {
                     drawPinNumbers(part, outer, colour);
@@ -493,7 +516,7 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
             }
             if (ghost && S.TYPES[tool]) {
                 layer.append(drawPart(Object.assign({type: tool, name: '', turn: 0, mirror: false,
-                    value: ['IC', 'XS'].includes(tool) ? S.TYPES[tool].value : ''}, ghost), true));
+                    value: ['IC', 'XS', 'TIMER'].includes(tool) ? S.TYPES[tool].value : ''}, ghost), true));
             }
             if (marquee) {
                 const [p, q] = [marquee.from, marquee.to];
@@ -934,6 +957,10 @@ function(S, Logic, Devices, Opamps, Highlight, Parameters) {
                     pairFields(part, Object.assign({}, start, own), start, own, (next) => {
                         part.value = Devices.writePairs(next);
                     });
+                } else if (part.type === 'TIMER') {
+                    const sorted = (S.boxed(part) || {pins: []}).pins.slice().sort((a, b) => a.number - b.number);
+                    inspector.append(el('span', 'small text-muted align-self-end', `${texts.pins}: ` +
+                        sorted.map((p) => `${p.number} ${p.name}`).join(' \u00b7 ')));
                 } else if (part.type === 'OPAMP') {
                     opampField(part);
                     if (!S.realOpamp(part)) {

@@ -232,6 +232,7 @@ $string['partr'] = 'Resistor';
 $string['parts'] = 'Componentes';
 $string['partsw'] = 'Chave controlada por tensão';
 $string['partt'] = 'Linha de transmissão sem perdas';
+$string['parttimer'] = 'Temporizador 555';
 $string['parttxl'] = 'Linha de transmissão com perdas (TXL)';
 $string['parturc'] = 'Linha RC distribuída (URC)';
 $string['partv'] = 'Fonte de tensão';
