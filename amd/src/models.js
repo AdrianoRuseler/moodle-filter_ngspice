@@ -18,8 +18,9 @@
  *
  * The texts ZETEX and DIODES are not part of the plugin's own code. They are models of Diodes Incorporated, whose notices stand at
  * their beginning and have the terms. The values are unchanged; rulers, empty lines and further copies of the notice are left out.
- * The JFETs are from JFET.LIB of Spectrum Software (Bill Steele). The LEDs and Zener diodes (GENERAL) are typical values from two
- * lists without an author, LED_USO_GERAL.LIB and ZENER_USO_GERAL.LIB, and not from the manufacturers.
+ * The JFETs are from JFET.LIB of Spectrum Software (Bill Steele). The LEDs, Zener diodes and power
+ * MOSFETs (GENERAL) are typical values from lists without an author, LED_USO_GERAL.LIB, ZENER_USO_GERAL.LIB and
+ * MOSFET_POTENCIA_USO_GERAL.LIB, and not from the manufacturers.
  *
  * @module     filter_ngspice/models
  * @copyright  2026 Adriano Ruseler
@@ -597,6 +598,22 @@ L1 1 11 5E-9
 .MODEL BZX84C12  D(IS=1.0e-14 N=1.0 RS=2.0 CJO=75p  BV=12.0 IBV=5m)
 .MODEL BZX84C15  D(IS=1.0e-14 N=1.0 RS=2.5 CJO=60p  BV=15.0 IBV=5m)
 .MODEL BZX84C24  D(IS=1.0e-14 N=1.0 RS=4.0 CJO=45p  BV=24.0 IBV=5m)
+.MODEL IRF540N NMOS (LEVEL=1 VTO=3.5 KP=45 RD=0.025 RS=0.015 CBD=1.5n CBS=2.0n CGSO=1.2n CGDO=0.25n LAMBDA=0.01)
+.MODEL IRFZ44N NMOS (LEVEL=1 VTO=3.5 KP=65 RD=0.009 RS=0.006 CBD=1.2n CBS=1.8n CGSO=1.1n CGDO=0.2n LAMBDA=0.01)
+.MODEL IRF3205 NMOS (LEVEL=1 VTO=3.0 KP=120 RD=0.004 RS=0.003 CBD=3.0n CBS=4.0n CGSO=2.5n CGDO=0.5n LAMBDA=0.01)
+.MODEL IRF1405 NMOS (LEVEL=1 VTO=3.0 KP=160 RD=0.0025 RS=0.002 CBD=4.0n CBS=5.0n CGSO=3.5n CGDO=0.7n LAMBDA=0.01)
+.MODEL IRF3710 NMOS (LEVEL=1 VTO=3.5 KP=75 RD=0.012 RS=0.008 CBD=2.2n CBS=3.0n CGSO=2.0n CGDO=0.4n LAMBDA=0.01)
+.MODEL IRLZ44N NMOS (LEVEL=1 VTO=1.8 KP=60 RD=0.011 RS=0.007 CBD=1.2n CBS=1.8n CGSO=1.1n CGDO=0.2n LAMBDA=0.01)
+.MODEL FQP30N06L NMOS (LEVEL=1 VTO=1.7 KP=40 RD=0.018 RS=0.012 CBD=0.8n CBS=1.2n CGSO=0.8n CGDO=0.15n LAMBDA=0.01)
+.MODEL IRF640 NMOS (LEVEL=1 VTO=3.5 KP=20 RD=0.09 RS=0.06 CBD=0.8n CBS=1.2n CGSO=0.9n CGDO=0.2n LAMBDA=0.01)
+.MODEL IRF740 NMOS (LEVEL=1 VTO=3.5 KP=12 RD=0.3 RS=0.15 CBD=0.6n CBS=1.0n CGSO=0.8n CGDO=0.15n LAMBDA=0.01)
+.MODEL IRF840 NMOS (LEVEL=1 VTO=3.5 KP=10 RD=0.5 RS=0.2 CBD=0.5n CBS=0.9n CGSO=0.7n CGDO=0.12n LAMBDA=0.01)
+.MODEL IRFP260N NMOS (LEVEL=1 VTO=3.5 KP=60 RD=0.02 RS=0.015 CBD=2.5n CBS=3.5n CGSO=2.5n CGDO=0.5n LAMBDA=0.01)
+.MODEL IRFP460 NMOS (LEVEL=1 VTO=3.5 KP=28 RD=0.15 RS=0.08 CBD=2.0n CBS=3.0n CGSO=2.2n CGDO=0.4n LAMBDA=0.01)
+.MODEL IRF9540 PMOS (LEVEL=1 VTO=-3.5 KP=25 RD=0.06 RS=0.04 CBD=1.2n CBS=1.8n CGSO=1.0n CGDO=0.2n LAMBDA=0.01)
+.MODEL IRF5305 PMOS (LEVEL=1 VTO=-3.5 KP=35 RD=0.03 RS=0.02 CBD=1.5n CBS=2.0n CGSO=1.2n CGDO=0.25n LAMBDA=0.01)
+.MODEL IRF4905 PMOS (LEVEL=1 VTO=-3.5 KP=80 RD=0.01 RS=0.007 CBD=2.8n CBS=3.8n CGSO=2.2n CGDO=0.45n LAMBDA=0.01)
+.MODEL IRF9640 PMOS (LEVEL=1 VTO=-3.5 KP=12 RD=0.28 RS=0.14 CBD=0.8n CBS=1.2n CGSO=0.9n CGDO=0.2n LAMBDA=0.01)
 `;
 
     // The models in these texts: {name: {pairs: 'IS=1n N=2'}} or, for a subcircuit, {name: {lines: [...]}}.
@@ -780,6 +797,30 @@ L1 1 11 5E-9
             ['2N7002K', 'DI_2N7002K', 'VTO 2.5 V, RDS(on) 4.7 \u03a9'],
             ['2N7002T', 'DI_2N7002T', 'VTO 1.5 V, RDS(on) 4.2 \u03a9'],
             ['2N7002W', 'DI_2N7002W', 'VTO 1.5 V, RDS(on) 4.6 \u03a9'],
+            ...grouped('Power', [
+                ['IRF540N', 'IRF540N', '100 V, 33 A, RDS(on) 43 m\u03a9'],
+                ['IRFZ44N', 'IRFZ44N', '55 V, 49 A, RDS(on) 17 m\u03a9'],
+                ['IRF3205', 'IRF3205', '55 V, 110 A, RDS(on) 8.2 m\u03a9'],
+                ['IRF1405', 'IRF1405', '55 V, 169 A, RDS(on) 5.4 m\u03a9'],
+                ['IRF3710', 'IRF3710', '100 V, 57 A, RDS(on) 22 m\u03a9'],
+                ['IRF640', 'IRF640', '200 V, 18 A, RDS(on) 158 m\u03a9'],
+                ['IRF740', 'IRF740', '400 V, 10 A, RDS(on) 463 m\u03a9'],
+                ['IRF840', 'IRF840', '500 V, 8 A, RDS(on) 716 m\u03a9'],
+                ['IRFP260N', 'IRFP260N', '200 V, 50 A, RDS(on) 38 m\u03a9'],
+                ['IRFP460', 'IRFP460', '500 V, 20 A, RDS(on) 236 m\u03a9'],
+            ]),
+            ...grouped('Logic', [
+                ['IRLZ44N', 'IRLZ44N', '55 V, 47 A, RDS(on) 20 m\u03a9'],
+                ['FQP30N06L', 'FQP30N06L', '60 V, 32 A, RDS(on) 33 m\u03a9'],
+            ]),
+        ],
+        PMOS: [
+            ...grouped('Power', [
+                ['IRF9540', 'IRF9540', '100 V, 23 A, RDS(on) 106 m\u03a9'],
+                ['IRF5305', 'IRF5305', '55 V, 31 A, RDS(on) 54 m\u03a9'],
+                ['IRF4905', 'IRF4905', '55 V, 74 A, RDS(on) 19 m\u03a9'],
+                ['IRF9640', 'IRF9640', '200 V, 11 A, RDS(on) 433 m\u03a9'],
+            ]),
         ],
     };
 
@@ -822,12 +863,16 @@ L1 1 11 5E-9
     // The model value that is the value of the part on the board: current gain or Zener voltage.
     const MAIN = {NPN: 'BF', PNP: 'BF', ZENER: 'BV'};
 
+    // The gate capacitances of the power MOSFETs are for the whole transistor, but ngspice multiplies them by the width, which is
+    // 0.1 mm if nothing else is given. The width of 1 m makes them right; the length keeps the ratio and so the current.
+    const SIZE = {Power: ' W=1 L=1', Logic: ' W=1 L=1'};
+
     const lists = {};
     Object.keys(PARTS).forEach((type) => {
         lists[type] = PARTS[type].map(([name, model, about, group]) => {
             const {pairs, lines} = written[model];
             const part = {name, about, group: group || 'Transistors', model: lines ? model : name.replace(/\W/g, '_'), value: '',
-                text: pairs || '', lines, order: ORDER[name]};
+                text: (pairs || '') + (SIZE[group] || ''), lines, order: ORDER[name]};
             if (MAIN[type]) {
                 part.text = pairs.replace(new RegExp(`(^| )${MAIN[type]}=(\\S+) ?`), (all, before, value) => {
                     part.value = value;
@@ -845,7 +890,7 @@ L1 1 11 5E-9
     /**
      * The real parts of a type, in the order of the menu.
      *
-     * @param {String} type D, LED, ZENER, NPN, PNP, NMOS, NJF or PJF
+     * @param {String} type D, LED, ZENER, NPN, PNP, NMOS, PMOS, NJF or PJF
      * @returns {Array} [{name, about, group, model, value, text, lines, order}]: value and text are the two halves of the part's
      *     value; a subcircuit has lines instead, and order when its nodes are not in the order of the pins
      */

@@ -45,7 +45,7 @@ function(Str, Schematic, Editor, Plots, Chart, Numbers, DataGrid, Csv, Log, Spec
         'copyfailed', 'copynetlist', 'copypagecode', 'current', 'cut', 'delete', 'details', 'downloadcircuit', 'downloadcsv',
         'downloadfailed', 'downloadlog', 'downloadsvg', 'downloadvega', 'edit', 'exitfullscreen', 'fewerparts', 'formula',
         'frequency', 'from', 'fromfrequency', 'defaultvalue', 'example', 'modelparameters', 'parameter',
-        'opampcustom', 'opampsupply', 'realfast', 'realrectifier', 'realschottky',
+        'opampcustom', 'opampsupply', 'realfast', 'reallogic', 'realpower', 'realrectifier', 'realschottky',
         'realswitching', 'realtransistors', 'realtvs', 'parametersearch', 'parametersenglish', 'parametersfailed', 'fullscreen',
         'gain', 'gainratio', 'gate', 'givenpart', 'gridhint', 'help', 'hidelog', 'hidepoints', 'high',
         'hint', 'hintempty', 'hintplace', 'hintsim', 'hintwire', 'imaginarypart', 'inputnoise', 'inputresistance', 'kindac',
