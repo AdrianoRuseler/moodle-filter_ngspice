@@ -40,6 +40,7 @@ Use one analysis in each circuit. With several, only the last result is shown.
 | [op-amps](parts/op-amps.md) | custom op-amp, LM324, LM358, TL072, TL082, OPA171 |
 | [diodes-and-transistors](parts/diodes-and-transistors.md) | 95 real parts: 1N4007, 1N5819, BC847B, 2N7002 and others |
 | [leds-and-zeners](parts/leds-and-zeners.md) | 8 LEDs and 28 Zener diodes: curves, resistor, regulator, clipper |
+| [power-mosfets](parts/power-mosfets.md) | 16 power MOSFETs: logic level, gate resistor, motor with PWM, high-side switch |
 | [jfets](parts/jfets.md) | 29 JFETs with part numbers: curves, amplifier, switch, constant current |
 | [pwm-controllers](parts/pwm-controllers.md) | TL494 and SG3525A: outputs, converter from 12 V to 5 V, motor speed |
 | [timer-555](parts/timer-555.md) | oscillator, one pulse, blinking LED, pulse width modulation, Schmitt trigger |

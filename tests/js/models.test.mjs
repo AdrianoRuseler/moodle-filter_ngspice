@@ -21,7 +21,8 @@ const number = (text) => Number(text.replace('k', '')) * (text.endsWith('k') ? 1
 
 test('the menus have all parts, each once', () => {
     const count = (type) => M.list(type).length;
-    assert.deepEqual(['D', 'NPN', 'PNP', 'NMOS'].map(count), [57, 16, 15, 7]);
+    assert.deepEqual(['D', 'NPN', 'PNP', 'NMOS'].map(count), [57, 16, 15, 19]);
+    assert.equal(count('PMOS'), 4);
     ['D', 'NPN', 'PNP', 'NMOS'].forEach((type) => assert.equal(new Set(M.list(type).map((p) => p.name)).size, count(type)));
     assert.deepEqual([M.find('D', 'bc847b'), M.find('PNP', 'BC847B'), M.list('constructor')], [null, null, []]);
     assert.equal(M.find('NPN', ' bc847b ').name, 'BC847B');
@@ -45,7 +46,7 @@ M.list('D').forEach(({name, about, group, text, lines}) => test(`${name} conduct
     near(Math.abs(answer.value('i(vc)') / answer.value('i(vb)')), Number(gain), 0.02);
 })));
 
-M.list('NMOS').forEach(({name, about}) => test(`${name} has the resistance of its text`, async() => {
+M.list('NMOS').filter((p) => p.group === 'Transistors').forEach(({name, about}) => test(`${name} has the resistance of its text`, async() => {
     const [, vto, ohms] = /^VTO (\S+) V, RDS\(on\) (\S+) \u03a9$/.exec(about);
     near((await run('NMOS', name, ['d', 'g', '0'], ['I1 0 d 10m', 'VG g 0 10'])).value('v(d)') / 0.01, Number(ohms), 0.05);
     const off = await run('NMOS', name, ['d', 'g', '0'], ['VD d 0 10', `VG g 0 ${vto - 0.5}`]);
@@ -98,3 +99,19 @@ test('another Zener voltage makes a part with values of its own', async() => {
     assert.equal(M.find('ZENER', part.value), null);
     near((await run('ZENER', part.value, ['a', '0'], ['I1 a 0 49m'])).value('v(a)'), -8.2, 0.01);
 });
+
+['NMOS', 'PMOS'].forEach((type) => M.list(type).filter((p) => p.group !== 'Transistors').forEach(({name, about, group, text}) =>
+    test(`${name} has the resistance of its text and the capacitance of its model`, async() => {
+        const sign = type === 'NMOS' ? 1 : -1;
+        const [, ohms, milli] = /^\d+ V, \d+ A, RDS\(on\) (\S+) (m?)\u03a9$/.exec(about);
+        const on = await run(type, name, ['d', 'g', '0'], [`I1 0 d ${sign}`, `VG g 0 ${10 * sign}`]);
+        near(Math.abs(on.value('v(d)')), Number(ohms) / (milli ? 1000 : 1), 0.03);
+        // At a gate voltage of 2.5 V only those for logic levels conduct.
+        const low = await run(type, name, ['d', 'g', '0'], [`VD d 0 ${10 * sign}`, `VG g 0 ${2.5 * sign}`]);
+        assert.equal(Math.abs(low.value('i(vd)')) > 0.1, group === 'Logic');
+        const farads = ['CGSO', 'CGDO'].reduce((sum, key) => sum + S.spiceNumber(new RegExp(`${key}=(\\S+)`).exec(text)[1]), 0);
+        const {netlist} = S.netlist(S.parse(`part ${type} M1 20 11 0 ${name}\npart LABEL - 18 11 0 g\npart GND - 21 9 0\npart GND - 21 13 0\n` +
+            'spice VG g 0 DC 0 AC 1\n.ac lin 1 1meg 1meg'), true);
+        const {real, img} = (await simulate(netlist)).value('i(vg)');
+        near(Math.hypot(real, img) / (2e6 * Math.PI), farads, 0.02);
+    })));

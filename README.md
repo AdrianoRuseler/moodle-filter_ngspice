@@ -94,7 +94,8 @@ A diode, NPN, PNP or NMOS has real parts in its "Model" menu too, 95 of them, su
 notices of the manufacturer, whose terms apply to them, not the licence of this plugin.
 
 An LED has 8 models by colour and a Zener diode has 28 part numbers, such as 1N4733A and BZX55C5V1: see `samples/parts/leds-and-zeners.md`.
-They are typical values from general lists, not models of the manufacturers.
+They are typical values from general lists, not models of the manufacturers. So are the 16 power MOSFETs, such as IRF540N, IRLZ44N and
+IRF9540, in the menus of NMOS and PMOS: see `samples/parts/power-mosfets.md`.
 
 The 555 timer (UA555) has its eight pins. RESET, VCC, GND, TRIG and THRES must be connected.
 
