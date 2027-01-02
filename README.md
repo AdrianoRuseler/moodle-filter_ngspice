@@ -93,6 +93,9 @@ A diode, NPN, PNP or NMOS has real parts in its "Model" menu too, 95 of them, su
 `samples/parts/diodes-and-transistors.md`. They are models of Diodes Incorporated. Their texts are in `amd/src/models.js` with the
 notices of the manufacturer, whose terms apply to them, not the licence of this plugin.
 
+An LED has 8 models by colour and a Zener diode has 28 part numbers, such as 1N4733A and BZX55C5V1: see `samples/parts/leds-and-zeners.md`.
+They are typical values from general lists, not models of the manufacturers.
+
 The 555 timer (UA555) has its eight pins. RESET, VCC, GND, TRIG and THRES must be connected.
 
 The PWM controller is a TL494 or an SG3525A with its 16 pins, whose numbers are those of the chip.

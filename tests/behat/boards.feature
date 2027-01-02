@@ -34,6 +34,7 @@ Feature: Simulate circuits in a page
       | page     | Pwm     | C1     | 1             | <pre class="ngspice-draw">part PWM XP1 20 11 0 TL494<br>.op</pre>                                                                                                                                                                               |
       | page     | Jfet    | C1     | 1             | <pre class="ngspice-draw">part NJF J1 20 11 0 VTO=-2 BETA=1m<br>.op</pre>                                                                                                                                                                       |
       | page     | Diode   | C1     | 1             | <pre class="ngspice-draw">part D D1 20 11 0<br>.op</pre>                                                                                                                                                                                        |
+      | page     | Zener   | C1     | 1             | <pre class="ngspice-draw">part ZENER D1 20 11 0 5.1<br>.op</pre>                                                                                                                                                                                |
 
   Scenario: A student simulates digital chips
     Given the following "activities" exist:
@@ -263,3 +264,13 @@ Feature: Simulate circuits in a page
     When I press "Download circuit (SVG)"
     Then "Download circuit (SVG)" "button" should exist
     And "//*[name()='svg' and contains(@style, 'visibility:hidden')]" "xpath_element" should not exist
+
+  Scenario: A Zener diode can be a real part
+    Given I am on the "Zener" "page activity" page logged in as student1
+    And I press "Fit circuit"
+    And I click on "//div[contains(@class, 'filter-ngspice-draw')]//*[name()='svg' and @role='application']" "xpath_element"
+    And the field "Model" matches value "Custom (own values)"
+    When I set the field "Model" to "1N4742A – 12 V (21 mA)"
+    Then "//*[name()='text' and text()='1N4742A']" "xpath_element" should exist
+    And "//optgroup[@label='1N47xxA, 1 W']" "xpath_element" should exist
+    And the field "Zener voltage (V)" matches value "12.0"

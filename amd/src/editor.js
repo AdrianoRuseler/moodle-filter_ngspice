@@ -487,7 +487,8 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters, Csv) {
                     write(cx, cy - 22, part.name, 'middle');
                     write(cx, cy + 28, value, 'middle');
                 } else {
-                    const x = cx + (three ? 27 : 21);
+                    // Further away from a transistor, and from the arrows of an LED.
+                    const x = cx + (three || part.type === 'LED' ? 27 : 21);
                     write(x, cy + (value ? -3 : 4), part.name, 'start');
                     write(x, cy + 12, value, 'start');
                 }
@@ -903,7 +904,7 @@ function(S, Logic, Devices, Opamps, Models, Highlight, Parameters, Csv) {
             if (!list.length && !options.fixed) {
                 choices.push(['', texts.opampcustom]);
             }
-            Object.keys(groups).forEach((g) => choices.push([texts['real' + g.toLowerCase()], groups[g]]));
+            Object.keys(groups).forEach((g) => choices.push([texts['real' + g.toLowerCase()] || g, groups[g]]));
             inspector.append(field(texts.modeltype, key, (k) => {
                 const level = list.find((l) => l.key === k);
                 part.value = level ? S.join(part, old.value, level.text) : k || S.TYPES[part.type].value;

@@ -72,3 +72,29 @@ test('equal parts share a model, and a diode without a name stays as it was', ()
     assert.match(netlist, /^XD4 \S+ \S+ 30SMCJ22A$/m);
     assert.match(netlist, /^XM1 \S+ \S+ \S+ 2N7002$/m);
 });
+
+test('the LEDs and Zener diodes are all there, each once', () => {
+    assert.deepEqual(['LED', 'ZENER'].map((type) => new Set(M.list(type).map((p) => p.name)).size), [8, 28]);
+    assert.deepEqual([M.find('D', 'LED_RED'), M.find('LED', '1N4733A')], [null, null]);
+});
+
+M.list('LED').forEach(({name, about}) => test(`${name} has the voltage of its text`, async() => {
+    const [, volts, milli] = /^(\S+) V \((\d+) mA\)$/.exec(about);
+    near((await run('LED', name, ['a', '0'], [`I1 0 a ${milli}m`])).value('v(a)'), Number(volts), 0.005);
+}));
+
+M.list('ZENER').forEach(({name, about}) => test(`${name} has the voltage of its text`, async() => {
+    const [, volts, milli] = /^(\S+) V \((\S+) mA\)$/.exec(about);
+    near((await run('ZENER', name, ['a', '0'], [`I1 a 0 ${milli}m`])).value('v(a)'), -Number(volts), 0.015);
+    near((await run('ZENER', name, ['a', '0'], ['I1 0 a 1m'])).value('v(a)'), 0.66, 0.02);
+}));
+
+test('another Zener voltage makes a part with values of its own', async() => {
+    const part = {type: 'ZENER', value: '1N4733A'};
+    const {value, model} = S.split(part);
+    assert.equal(value, '5.1');
+    assert.doesNotMatch(model, /(^| )BV=/);
+    part.value = S.join(part, '8.2', model);
+    assert.equal(M.find('ZENER', part.value), null);
+    near((await run('ZENER', part.value, ['a', '0'], ['I1 a 0 49m'])).value('v(a)'), -8.2, 0.01);
+});
