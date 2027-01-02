@@ -39,6 +39,7 @@ Use uma só análise em cada circuito. Com várias, só o último resultado apar
 | [Chaves e fontes](parts/switches-and-sources.md) | chaves, fontes controladas, fontes com fórmula |
 | [Amplificadores operacionais](parts/op-amps.md) | personalizado, LM324, LM358, TL072, TL082, OPA171 |
 | [Diodos e transistores](parts/diodes-and-transistors.md) | 95 componentes reais: 1N4007, 1N5819, BC847B, 2N7002 e outros |
+| [LEDs e Zeners](parts/leds-and-zeners.md) | 8 LEDs e 28 diodos Zener: curvas, resistor, regulador, limitador |
 | [JFETs](parts/jfets.md) | 29 JFETs com nome comercial: curvas, amplificador, chave, corrente constante |
 | [Controladores PWM](parts/pwm-controllers.md) | TL494 e SG3525A: saídas, conversor de 12 V para 5 V, velocidade de motor |
 | [Temporizador 555](parts/timer-555.md) | oscilador, um pulso, LED piscando, modulação por largura de pulso, Schmitt trigger |
